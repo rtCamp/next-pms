@@ -38,8 +38,12 @@ const COLUMNS = [
     help: TRACKING_HELP.contractHours,
   },
   { key: "hoursLeft", label: "Hours left", width: "88px", right: true },
-  { key: "salesOrder", label: "Sales order", width: "minmax(120px,1fr)" },
-  { key: "salesInvoice", label: "Sales invoice", width: "minmax(120px,1fr)" },
+  { key: "salesOrder", label: "Sales order", width: "minmax(max-content,1fr)" },
+  {
+    key: "salesInvoice",
+    label: "Sales invoice",
+    width: "minmax(max-content,1fr)",
+  },
   { key: "actions", label: "", width: "28px", right: true },
 ] as const;
 
