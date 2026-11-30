@@ -159,6 +159,11 @@ async function saveSystem(): Promise<boolean> {
 const footerClass =
   "flex shrink-0 justify-end border-t border-outline-gray-1 px-8 py-5";
 
+// Below sm, SettingsDialog's panes are w-screen inside a Dialog with 1rem side
+// padding, so they run past its right edge: size them to the dialog.
+// eslint-disable-next-line better-tailwindcss/no-restricted-classes -- no scale step for this width
+const phonePaneClass = "max-sm:w-[calc(100vw-2rem)]";
+
 const confirmClose = ref(false);
 
 function onOpenChange(next: boolean) {
@@ -188,7 +193,7 @@ function discardAndClose() {
 
 <template>
   <SettingsDialog v-model:tab="tab" :open="open" @update:open="onOpenChange">
-    <SettingsSidebar>
+    <SettingsSidebar :class="phonePaneClass">
       <SettingsNavGroup label="User Configuration">
         <SettingsNavItem value="profile">
           <template #prefix>
@@ -219,7 +224,7 @@ function discardAndClose() {
       </SettingsNavGroup>
     </SettingsSidebar>
 
-    <SettingsContent>
+    <SettingsContent :class="phonePaneClass">
       <SettingsPanel value="profile">
         <SettingsHeader
           title="Profile"

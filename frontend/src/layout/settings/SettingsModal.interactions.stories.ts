@@ -162,3 +162,26 @@ export const AsksBeforeClosing: Story = {
     await expect(requests).toHaveLength(0);
   },
 };
+
+/** On a phone the menu and panels stay inside the dialog. */
+export const PhoneMenuFitsDialog: Story = {
+  ...SystemManager,
+  globals: { viewport: { value: "mobile1" } },
+  play: async () => {
+    await userEvent.click(
+      (await screen.findAllByRole("tab", { name: "Timesheets" }))[0],
+    );
+    await expect(window.innerWidth).toBeLessThan(400);
+    const dialog = screen.getByRole("dialog").getBoundingClientRect();
+    const parts = [
+      screen.getByRole("tablist"),
+      screen.getByRole("tabpanel"),
+      ...screen.getAllByRole("tab"),
+    ];
+    for (const part of parts) {
+      const box = part.getBoundingClientRect();
+      await expect(box.left).toBeGreaterThanOrEqual(dialog.left);
+      await expect(box.right).toBeLessThanOrEqual(dialog.right);
+    }
+  },
+};
