@@ -206,7 +206,7 @@ const externalFilterCount = computed(
 
 <template>
   <div class="flex flex-wrap justify-between gap-2 px-5 py-3.5">
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
       <TextInput
         :model-value="search"
         class="w-44 shrink-0"
@@ -259,7 +259,7 @@ const externalFilterCount = computed(
         aria-label="Status"
       />
     </div>
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
       <slot name="actions" />
       <ColumnSelector
         v-if="!props.kanban"
