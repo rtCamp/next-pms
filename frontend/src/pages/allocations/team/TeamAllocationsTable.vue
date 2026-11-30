@@ -29,7 +29,7 @@ const hasRows = computed(() => team.employees.length > 0);
 <template>
   <div class="flex min-h-0 w-full flex-1 flex-col gap-3.5 py-3.5">
     <TeamAllocationsToolbar />
-    <div class="relative min-h-0 w-full flex-1">
+    <div class="relative isolate min-h-0 w-full flex-1">
       <div
         v-if="hasRows"
         class="size-full"
