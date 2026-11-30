@@ -29,7 +29,7 @@ import {
 defineOptions({ inheritAttrs: false });
 
 const COLUMNS = [
-  { label: "Projects", width: "minmax(0, 1fr)" },
+  { label: "Projects", width: "minmax(200px, 1fr)" },
   {
     label: "Remaining",
     width: "96px",
@@ -100,63 +100,64 @@ const rows = computed(() =>
     <p v-if="!rows.length" class="py-8 text-center text-base text-ink-gray-5">
       No assigned projects.
     </p>
-    <List
-      v-else
-      :columns="COLUMNS.map((column) => column.width)"
-      aria-label="Managed projects"
-      :row-height="40"
-      class="list-row-px-2"
-    >
-      <ListHeader>
-        <ListHeaderCell
-          v-for="column in COLUMNS"
-          :key="column.label"
-          :class="column.align === 'right' && 'justify-end'"
-        >
-          <Tooltip :text="column.tooltip" :disabled="!column.tooltip">
-            <span class="truncate text-sm text-ink-gray-5">
-              {{ column.label }}
-            </span>
-          </Tooltip>
-          <template v-if="column.help" #suffix>
-            <InfoHoverCard :help="column.help" />
-          </template>
-        </ListHeaderCell>
-      </ListHeader>
-      <ListRows v-slot="{ item }" :items="rows">
-        <ListRow>
-          <ListCell class="min-w-0 gap-2">
-            <span
-              class="lucide-folder size-4 shrink-0 text-ink-gray-5"
-              aria-hidden="true"
-            />
-            <span class="truncate text-base-medium text-ink-gray-7">
-              {{ item.project_name }}
-            </span>
-          </ListCell>
-          <ListCell class="justify-end">
-            <span class="truncate text-base text-ink-gray-6">
-              {{ formatHours(item.total_hours_remaining) }}
-            </span>
-          </ListCell>
-          <ListCell>
-            <HoursBurnBar
-              :used="item.actual_time"
-              :total="item.total_hours_purchased"
-            />
-          </ListCell>
-          <ListCell class="justify-end">
-            <span class="truncate text-base text-ink-gray-6">
-              {{ formatHours(item.billable_hours) }}
-            </span>
-          </ListCell>
-          <ListCell class="justify-end">
-            <span class="truncate text-base text-ink-gray-6">
-              {{ formatHours(item.non_billable_hours) }}
-            </span>
-          </ListCell>
-        </ListRow>
-      </ListRows>
-    </List>
+    <div v-else class="overflow-x-auto">
+      <List
+        :columns="COLUMNS.map((column) => column.width)"
+        aria-label="Managed projects"
+        :row-height="40"
+        class="min-w-min list-row-px-2"
+      >
+        <ListHeader>
+          <ListHeaderCell
+            v-for="column in COLUMNS"
+            :key="column.label"
+            :class="column.align === 'right' && 'justify-end'"
+          >
+            <Tooltip :text="column.tooltip" :disabled="!column.tooltip">
+              <span class="truncate text-sm text-ink-gray-5">
+                {{ column.label }}
+              </span>
+            </Tooltip>
+            <template v-if="column.help" #suffix>
+              <InfoHoverCard :help="column.help" />
+            </template>
+          </ListHeaderCell>
+        </ListHeader>
+        <ListRows v-slot="{ item }" :items="rows">
+          <ListRow>
+            <ListCell class="min-w-0 gap-2">
+              <span
+                class="lucide-folder size-4 shrink-0 text-ink-gray-5"
+                aria-hidden="true"
+              />
+              <span class="truncate text-base-medium text-ink-gray-7">
+                {{ item.project_name }}
+              </span>
+            </ListCell>
+            <ListCell class="justify-end">
+              <span class="truncate text-base text-ink-gray-6">
+                {{ formatHours(item.total_hours_remaining) }}
+              </span>
+            </ListCell>
+            <ListCell>
+              <HoursBurnBar
+                :used="item.actual_time"
+                :total="item.total_hours_purchased"
+              />
+            </ListCell>
+            <ListCell class="justify-end">
+              <span class="truncate text-base text-ink-gray-6">
+                {{ formatHours(item.billable_hours) }}
+              </span>
+            </ListCell>
+            <ListCell class="justify-end">
+              <span class="truncate text-base text-ink-gray-6">
+                {{ formatHours(item.non_billable_hours) }}
+              </span>
+            </ListCell>
+          </ListRow>
+        </ListRows>
+      </List>
+    </div>
   </template>
 </template>

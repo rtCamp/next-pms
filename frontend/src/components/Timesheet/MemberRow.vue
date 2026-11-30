@@ -40,7 +40,7 @@ const shownStatus = computed(() => toApprovalStatus(props.status));
       <RowToggle :label="`Toggle ${label}`" :collapsed="collapsed" />
       <div class="flex min-w-0 max-w-75 items-center gap-2 sm:max-w-112">
         <Avatar :image="avatarUrl" :label="label" shape="circle" size="xs" />
-        <span class="truncate text-base-medium text-ink-gray-8">
+        <span class="truncate text-base-medium text-ink-gray-8" :title="label">
           {{ label }}
         </span>
         <Badge

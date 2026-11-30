@@ -33,10 +33,10 @@ const periodDate = (date: string) => dayjs(date).format("MMM DD");
   <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's 72vh body height; Tailwind 3 has no scrollbar-width utility -->
   <div
     v-else
-    class="relative -mx-4 -mb-6 flex max-h-[72vh] border-t border-outline-gray-1 sm:-mx-6"
+    class="relative -mx-4 -mb-6 flex max-h-[72vh] flex-col overflow-y-auto border-t border-outline-gray-1 [scrollbar-width:thin] sm:-mx-6 md:flex-row md:overflow-visible"
   >
     <div
-      class="max-h-[72vh] min-w-0 flex-1 overflow-y-auto [scrollbar-width:thin]"
+      class="min-w-0 md:max-h-[72vh] md:min-w-96 md:flex-1 md:overflow-y-auto md:[scrollbar-width:thin]"
     >
       <div class="flex flex-col gap-6 p-6">
         <div class="flex w-full gap-2 overflow-x-auto [scrollbar-width:thin]">
@@ -79,7 +79,7 @@ const periodDate = (date: string) => dayjs(date).format("MMM DD");
     </div>
 
     <aside
-      class="flex w-78 shrink-0 flex-col gap-3.5 border-l border-outline-gray-1 p-5"
+      class="flex shrink-0 flex-col gap-3.5 border-t border-outline-gray-1 p-5 md:w-78 md:border-t-0 md:border-l"
       aria-label="Feedback details"
     >
       <MetaRow label="From">{{ periodDate(detail.data.period_from) }}</MetaRow>

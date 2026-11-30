@@ -29,7 +29,7 @@ import {
 defineOptions({ inheritAttrs: false });
 
 const COLUMNS = [
-  { label: "Members", width: "minmax(0, 1fr)" },
+  { label: "Members", width: "minmax(160px, 1fr)" },
   { label: "Billable h", width: "96px", align: "right" },
   { label: "Non-billable h", width: "112px", align: "right" },
   {
@@ -94,70 +94,71 @@ const timesheets = useDashboardCall<TeamTimesheet[]>(
     >
       No team timesheets.
     </p>
-    <List
-      v-else
-      :columns="COLUMNS.map((column) => column.width)"
-      aria-label="Team timesheets"
-      :row-height="40"
-      class="list-row-px-2"
-    >
-      <ListHeader>
-        <ListHeaderCell
-          v-for="column in COLUMNS"
-          :key="column.label"
-          :class="column.align === 'right' && 'justify-end'"
-        >
-          <span
-            class="truncate text-sm text-ink-gray-5"
-            :class="column.hidden && 'sr-only'"
+    <div v-else class="overflow-x-auto">
+      <List
+        :columns="COLUMNS.map((column) => column.width)"
+        aria-label="Team timesheets"
+        :row-height="40"
+        class="min-w-min list-row-px-2"
+      >
+        <ListHeader>
+          <ListHeaderCell
+            v-for="column in COLUMNS"
+            :key="column.label"
+            :class="column.align === 'right' && 'justify-end'"
           >
-            {{ column.label }}
-          </span>
-          <template v-if="column.help" #suffix>
-            <InfoHoverCard :help="column.help" />
-          </template>
-        </ListHeaderCell>
-      </ListHeader>
-      <ListRows v-slot="{ item }" :items="timesheets.data">
-        <ListRow>
-          <ListCell class="min-w-0 gap-2">
-            <Avatar
-              size="xs"
-              :label="item.employee_name"
-              :image="item.user_image ?? undefined"
-            />
-            <RouterLink
-              :to="teamTimesheetUrl(item.employee)"
-              class="truncate text-base-medium text-ink-gray-7 hover:underline"
+            <span
+              class="truncate text-sm text-ink-gray-5"
+              :class="column.hidden && 'sr-only'"
             >
-              {{ item.employee_name }}
-            </RouterLink>
-          </ListCell>
-          <ListCell class="justify-end">
-            <span class="text-base text-ink-gray-6">
-              {{ formatHours(item.billable_hours) }}
+              {{ column.label }}
             </span>
-          </ListCell>
-          <ListCell class="justify-end">
-            <span class="text-base text-ink-gray-6">
-              {{ formatHours(item.non_billable_hours) }}
-            </span>
-          </ListCell>
-          <ListCell class="justify-end">
-            <span class="text-base text-ink-gray-6">
-              {{ formatHours(item.expected_hours) }}
-            </span>
-          </ListCell>
-          <ListCell class="justify-end">
-            <span class="text-base text-ink-gray-6">
-              {{ formatHours(item.delta) }}
-            </span>
-          </ListCell>
-          <ListCell class="justify-end">
-            <ApprovalStatus :status="item.weekly_approval_status" />
-          </ListCell>
-        </ListRow>
-      </ListRows>
-    </List>
+            <template v-if="column.help" #suffix>
+              <InfoHoverCard :help="column.help" />
+            </template>
+          </ListHeaderCell>
+        </ListHeader>
+        <ListRows v-slot="{ item }" :items="timesheets.data">
+          <ListRow>
+            <ListCell class="min-w-0 gap-2">
+              <Avatar
+                size="xs"
+                :label="item.employee_name"
+                :image="item.user_image ?? undefined"
+              />
+              <RouterLink
+                :to="teamTimesheetUrl(item.employee)"
+                class="truncate text-base-medium text-ink-gray-7 hover:underline"
+              >
+                {{ item.employee_name }}
+              </RouterLink>
+            </ListCell>
+            <ListCell class="justify-end">
+              <span class="text-base text-ink-gray-6">
+                {{ formatHours(item.billable_hours) }}
+              </span>
+            </ListCell>
+            <ListCell class="justify-end">
+              <span class="text-base text-ink-gray-6">
+                {{ formatHours(item.non_billable_hours) }}
+              </span>
+            </ListCell>
+            <ListCell class="justify-end">
+              <span class="text-base text-ink-gray-6">
+                {{ formatHours(item.expected_hours) }}
+              </span>
+            </ListCell>
+            <ListCell class="justify-end">
+              <span class="text-base text-ink-gray-6">
+                {{ formatHours(item.delta) }}
+              </span>
+            </ListCell>
+            <ListCell class="justify-end">
+              <ApprovalStatus :status="item.weekly_approval_status" />
+            </ListCell>
+          </ListRow>
+        </ListRows>
+      </List>
+    </div>
   </template>
 </template>

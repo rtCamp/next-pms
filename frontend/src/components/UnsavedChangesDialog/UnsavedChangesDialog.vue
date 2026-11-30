@@ -25,7 +25,7 @@ function onOpenChange(open: boolean) {
     @update:open="onOpenChange"
   >
     <template #actions>
-      <div class="flex w-full items-center justify-end gap-2">
+      <div class="flex w-full flex-wrap items-center justify-end gap-2">
         <Button
           variant="ghost"
           label="Discard Changes"

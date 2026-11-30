@@ -190,7 +190,10 @@ watch(
         </p>
       </TabPanel>
     </Tabs>
-    <AboutSidebar class="w-1/4 max-md:min-w-60 max-md:shrink-0" />
+    <AboutSidebar
+      v-if="!editorOpen"
+      class="w-1/4 max-md:min-w-60 max-md:shrink-0"
+    />
   </div>
   <StatusMessage
     v-else-if="errorType === 'DoesNotExistError'"

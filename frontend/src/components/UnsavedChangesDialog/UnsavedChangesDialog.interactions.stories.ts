@@ -48,6 +48,23 @@ export const EscapeKeepsEditing: Story = {
   },
 };
 
+/** On a phone the buttons wrap instead of running past the dialog's edge. */
+export const PhoneButtonsFitDialog: Story = {
+  globals: { viewport: { value: "mobile1" } },
+  play: async () => {
+    const box = (await dialog()).getBoundingClientRect();
+    await expect(window.innerWidth).toBeLessThan(400);
+    for (const name of ["Discard Changes", "Keep Editing", "Save Changes"]) {
+      const button = screen
+        .getByRole("button", { name })
+        .getBoundingClientRect();
+      await expect(button.left).toBeGreaterThanOrEqual(box.left);
+      await expect(button.right).toBeLessThanOrEqual(box.right);
+      await expect(button.width).toBeGreaterThan(0);
+    }
+  },
+};
+
 const save = fn();
 const discard = fn();
 const action = fn();

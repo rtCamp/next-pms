@@ -44,10 +44,10 @@ const externalFilterCount = computed(
 
 <template>
   <div class="mb-3.5 flex flex-wrap justify-between gap-2">
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
       <TextInput
         v-model="search"
-        class="w-68 shrink-0"
+        class="w-68 max-w-full shrink-0"
         placeholder="Search members"
         aria-label="Search members"
         :debounce="400"

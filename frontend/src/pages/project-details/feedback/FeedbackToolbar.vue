@@ -21,7 +21,7 @@ const options = FEEDBACK_VIEWS.map((option) => ({
 </script>
 
 <template>
-  <div class="mb-3.5 flex items-center justify-between">
+  <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
     <div class="flex min-w-0 items-center gap-1.5">
       <Dropdown :options="options" side="bottom" align="start">
         <Button
