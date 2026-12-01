@@ -46,15 +46,17 @@ const lookup = useRemoteLookup<SlackChannel[] | null, SlackChannel>({
   toOption: (channel) => ({ label: channel.channel_name, value: channel.name }),
 });
 
+// The combobox shows the query as its text, so dropping what was typed means putting the
+// channel back, not emptying it.
 function startEditing() {
   draft.value = slackChannel.value;
   draftLabel.value = slackChannel.value;
-  query.value = "";
+  query.value = slackChannel.value;
   editing.value = true;
 }
 
 function cancelEditing() {
-  query.value = "";
+  query.value = slackChannel.value;
   editing.value = false;
 }
 
@@ -70,6 +72,7 @@ async function save() {
   try {
     await setValue({ custom_slack_channel_slug: draft.value });
     toast.success("Slack channel updated");
+    query.value = draftLabel.value;
     editing.value = false;
   } catch (error) {
     toast.error(errorMessage(error));
