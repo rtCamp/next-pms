@@ -88,9 +88,10 @@ function clearErrors() {
 
 function resetEntry(patch: Partial<AddTimeEntry> = {}) {
   entry.value = { ...entryFromPrefill(props.prefill), ...patch };
-  employeeQuery.value = "";
-  projectQuery.value = "";
-  taskQuery.value = "";
+  // An input-mode combobox shows its query, so a kept selection keeps its label there.
+  employeeQuery.value = entry.value.employeeLabel;
+  projectQuery.value = entry.value.projectLabel;
+  taskQuery.value = entry.value.taskLabel;
   selectedEventIds = new Set();
   clearErrors();
   entryKey.value += 1;

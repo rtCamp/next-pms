@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
+import { ref } from "vue";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
+import Filter from "./Filter.vue";
 import FilterLinkValue from "./FilterLinkValue.vue";
+import type { FilterCondition } from "./types";
 import {
   EMPLOYEE_FIELD,
   EMPLOYEES,
@@ -87,6 +90,53 @@ export const SearchesCustomMethod: Story = {
     await expect(args.setValue).toHaveBeenCalledWith(
       "ravi@example.com",
       "Ravi Kumar",
+    );
+  },
+};
+
+/** Changing a condition's field in the Filter panel searches the new field's records. */
+export const FollowsTheFieldInAFilter: Story = {
+  render: () => ({
+    components: { Filter, FilterLinkValue },
+    setup: () => ({
+      fields: [USER_FIELD, EMPLOYEE_FIELD],
+      filters: ref<FilterCondition[]>([
+        { id: "1", field: USER_FIELD.name, operator: "=", value: null },
+      ]),
+    }),
+    template: `
+      <Filter v-model="filters" :fields="fields">
+        <template #link-value="slotProps">
+          <FilterLinkValue v-bind="slotProps" />
+        </template>
+      </Filter>
+    `,
+  }),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /^Filter/ }));
+    await userEvent.click(
+      await screen.findByRole("combobox", { name: "Field" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Project Manager" }),
+    );
+    await waitFor(() =>
+      expect(
+        requests.some((url) => url.pathname.includes("get_employee_list")),
+      ).toBe(true),
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "Value" }));
+    await expect(
+      await screen.findByRole("option", { name: "Ravi Kumar" }),
+    ).toBeInTheDocument();
+    await expect(
+      screen.queryByRole("option", { name: "Jane Smith" }),
+    ).toBeNull();
+    await userEvent.click(screen.getByRole("option", { name: "Ravi Kumar" }));
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Value" })).toHaveValue(
+        "Ravi Kumar",
+      ),
     );
   },
 };

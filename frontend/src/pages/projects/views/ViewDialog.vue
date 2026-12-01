@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from "vue";
+import { computed, nextTick, reactive, ref, useTemplateRef, watch } from "vue";
 import { Button, Dialog, FormLabel, Switch, TextInput, toast } from "frappe-ui";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
 import { useSession } from "@/session";
@@ -38,9 +38,16 @@ watch(
     nameError.value = "";
   },
 );
+const nameInput = useTemplateRef("nameInput");
 watch(
   () => form.name,
-  () => (nameError.value = ""),
+  async () => {
+    if (!nameError.value) return;
+    nameError.value = "";
+    // frappe-ui's TextInput remounts its input when the error goes, dropping focus.
+    await nextTick();
+    nameInput.value?.focus();
+  },
 );
 
 async function submit() {
@@ -77,6 +84,7 @@ async function submit() {
         <div class="flex items-start gap-2">
           <EmojiPicker v-model="form.icon" />
           <TextInput
+            ref="nameInput"
             v-model="form.name"
             class="flex-1"
             size="md"

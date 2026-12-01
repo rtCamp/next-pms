@@ -194,8 +194,7 @@ test.describe("Employee: Personal timesheet weeks", () => {
     });
   });
 
-  // Vue: FilterRow's link-value slot has no key, so a row switched from Project to Task keeps searching Projects.
-  test.fixme("TC211: The Filter panel narrows the weeks and rows by task", async () => {
+  test("TC211: The Filter panel narrows the weeks and rows by task", async () => {
     allure.story("Timesheet");
     await weeks.goto();
     await weeks.filterBy("Task", betaTask);

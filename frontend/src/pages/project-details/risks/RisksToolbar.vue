@@ -108,7 +108,7 @@ const LEVEL_OPTIONS = [
         @clear-all="clearQuickFilters()"
       >
         <template #link-value="slotProps">
-          <FilterLinkValue :key="slotProps.field.name" v-bind="slotProps" />
+          <FilterLinkValue v-bind="slotProps" />
         </template>
       </Filter>
       <SortSelector

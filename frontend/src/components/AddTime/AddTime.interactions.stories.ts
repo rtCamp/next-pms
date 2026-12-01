@@ -222,6 +222,35 @@ export const SaveAndAddAnother: Story = {
   },
 };
 
+/** The employee, and a prefilled project and task, keep showing for the next entry. */
+export const SaveAndAddAnotherKeepsTheEmployee: Story = {
+  args: { pickEmployee: true, prefill: PREFILLED },
+  play: async ({ args }) => {
+    await pickOption("Employee", "Asha Rao");
+    await typeDuration("1");
+    await typeComment("Reviewed the redirect");
+    const body = within(await dialog());
+    await userEvent.click(
+      body.getByRole("button", { name: "Save and add another" }),
+    );
+    await waitFor(() => expect(args.save).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(body.getByRole("textbox", { name: /Duration/ })).toHaveValue(
+        "00:00",
+      ),
+    );
+    await expect(body.getByRole("combobox", { name: /^Employee/ })).toHaveValue(
+      "Asha Rao",
+    );
+    await expect(body.getByRole("combobox", { name: /^Project/ })).toHaveValue(
+      "Website Revamp",
+    );
+    await expect(body.getByRole("combobox", { name: /^Task/ })).toHaveValue(
+      "Fix login redirect",
+    );
+  },
+};
+
 export const ShowsTheServerError: Story = {
   args: {
     prefill: PREFILLED,

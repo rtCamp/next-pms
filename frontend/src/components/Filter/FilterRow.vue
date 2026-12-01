@@ -182,15 +182,21 @@ function onRangeChange(value: DateRangeValue) {
       :disabled="valueDisabled"
       @update:model-value="onOptionValueChange"
     />
-    <slot
+    <!-- Keyed by field: the slot's input reads the field's link once, when it mounts. -->
+    <div
       v-else-if="valueKind === 'link' && selectedField"
-      name="link-value"
-      :field="selectedField"
-      :value="stringValue"
-      :displayLabel="filter.displayLabel"
-      :setValue="setValue"
-      :disabled="valueDisabled"
-    />
+      :key="selectedField.name"
+      class="contents"
+    >
+      <slot
+        name="link-value"
+        :field="selectedField"
+        :value="stringValue"
+        :displayLabel="filter.displayLabel"
+        :setValue="setValue"
+        :disabled="valueDisabled"
+      />
+    </div>
     <Combobox
       v-else-if="valueKind === 'options'"
       class="min-w-35"

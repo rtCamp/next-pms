@@ -319,8 +319,7 @@ test.describe("Manager: Team Tab", () => {
     );
   });
 
-  // Vue: FilterRow's link-value slot has no key, so a row switched from Project to Business Unit keeps searching Projects.
-  test.fixme("TC95: Verify multiple filters at a time, with Business Unit", async ({
+  test("TC95: Verify multiple filters at a time, with Business Unit", async ({
     jsonDir,
   }) => {
     allure.story("Team");

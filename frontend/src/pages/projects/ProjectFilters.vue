@@ -288,7 +288,7 @@ const externalFilterCount = computed(
         @clear-all="resetFilters"
       >
         <template #link-value="slotProps">
-          <FilterLinkValue :key="slotProps.field.name" v-bind="slotProps" />
+          <FilterLinkValue v-bind="slotProps" />
         </template>
       </Filter>
     </div>
