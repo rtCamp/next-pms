@@ -153,7 +153,7 @@ test.describe("Manager: Team timesheet actions", () => {
     return dialog;
   };
 
-  test("TC247: Save and add another keeps the date and clears the entry; Save and close closes the dialog", async ({
+  test("TC247: Save and add another keeps the member and the date and clears the entry; Save and close closes the dialog", async ({
     browser,
   }) =>
     asProjectsManager(browser, async () => {
@@ -165,8 +165,10 @@ test.describe("Manager: Team timesheet actions", () => {
       try {
         const dialog = await saveFirstEntryAndAddAnother(thursday);
 
-        // Still open on the same day, with the entry itself cleared. The member is checked
-        // by the 03:00 total below: the second entry lands on the same member.
+        // Still open on the same member and day, with the entry itself cleared.
+        await expect(dialog.getByPlaceholder("Select employee")).toHaveValue(
+          member.TmAddTime,
+        );
         await expect(team.dateField).toHaveValue(fieldDate(thursday));
         await expect(dialog.getByPlaceholder("Select project")).toHaveValue("");
         await expect(dialog.getByPlaceholder("Select task")).toHaveValue("");
@@ -189,26 +191,6 @@ test.describe("Manager: Team timesheet actions", () => {
         await expect(
           team.cells(team.memberRow(LAST, member.TmAddTime)).nth(3),
         ).toHaveText("03:00");
-      } finally {
-        await clearDay(employee, thursday);
-      }
-    }));
-
-  // Vue: AddTime's resetEntry clears the Employee text after Save and add another.
-  test.fixme("TC247: Save and add another keeps the member in the Employee field", async ({
-    browser,
-  }) =>
-    asProjectsManager(browser, async () => {
-      allure.story("Team Timesheet");
-      test.setTimeout(scaleTimeout(80000));
-      const employee = data.employees.TmAddTime.id;
-      const thursday = lastWeek("Thu");
-      await clearDay(employee, thursday);
-      try {
-        const dialog = await saveFirstEntryAndAddAnother(thursday);
-        await expect(dialog.getByPlaceholder("Select employee")).toHaveValue(
-          member.TmAddTime,
-        );
       } finally {
         await clearDay(employee, thursday);
       }
