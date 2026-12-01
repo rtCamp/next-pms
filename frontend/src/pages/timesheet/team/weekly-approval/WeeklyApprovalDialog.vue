@@ -116,10 +116,15 @@ function toggleDay(date: string) {
   collapsedDays.value = next;
 }
 
+const checkedDayList = computed(() =>
+  days.value.filter((day) => checkedDays.value.has(day.date)),
+);
+const checkedHours = computed(() =>
+  checkedDayList.value.reduce((total, day) => total + day.totalHours, 0),
+);
+
 function checkedDates() {
-  return days.value
-    .filter((day) => checkedDays.value.has(day.date))
-    .map((day) => day.date);
+  return checkedDayList.value.map((day) => day.date);
 }
 
 function close() {
@@ -404,7 +409,7 @@ const fade = {
           </span>
         </div>
         <span class="shrink-0 text-ink-red-8">
-          {{ floatToTime(week.totalHours) }}
+          {{ floatToTime(checkedHours) }}
         </span>
       </div>
       <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- frappe-ui's Textarea renders a <label> from `label` -->
