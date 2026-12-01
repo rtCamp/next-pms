@@ -169,7 +169,7 @@ function clearAll() {
         @clear-all="clearAll"
       >
         <template #link-value="slotProps">
-          <FilterLinkValue :key="slotProps.field.name" v-bind="slotProps" />
+          <FilterLinkValue v-bind="slotProps" />
         </template>
       </Filter>
     </div>

@@ -168,8 +168,7 @@ test.describe("Manager: Project timesheet", () => {
     });
   });
 
-  // Vue: FilterRow's link-value slot has no key, so a row switched from Project to Member keeps searching Projects.
-  test.fixme("TC225: The Member filter on the Project tab narrows the weeks and rows", async () => {
+  test("TC225: The Member filter on the Project tab narrows the weeks and rows", async () => {
     allure.story("Timesheet");
     await projects.goto({ search: FIXTURE });
     await projects.filterBy("Member", member.Pending);
