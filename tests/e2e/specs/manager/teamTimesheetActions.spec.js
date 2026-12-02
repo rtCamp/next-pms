@@ -6,7 +6,10 @@ import {
   signedInContext,
 } from "../../helpers/storageStateHelper";
 import { reseedWeek, weekStatuses } from "../../helpers/weekTimeHelper";
-import { TeamTimesheetPage } from "../../pageObjects/teamTimesheetPage";
+import {
+  fieldDate,
+  TeamTimesheetPage,
+} from "../../pageObjects/teamTimesheetPage";
 import { onlyWeek } from "../../pageObjects/timesheetTabPage";
 import { TimesheetWeeksPage } from "../../pageObjects/timesheetWeeksPage";
 import {
@@ -129,7 +132,28 @@ test.describe("Manager: Team timesheet actions", () => {
       }
     }));
 
-  test("TC247: Save and add another keeps the member and date and clears the entry; Save and close closes the dialog", async ({
+  /** Saves a first TmAddTime entry for `day` with Save and add another; the dialog stays open. */
+  const saveFirstEntryAndAddAnother = async (day) => {
+    await team.goto({ search: member.TmAddTime });
+    await team.addTimeButton.click();
+    await team.fillAddTime({
+      employee: member.TmAddTime,
+      project: ALPHA,
+      task: ALPHA_TASK,
+      date: day,
+      duration: "01:00",
+      comment: "TC247 - first entry",
+    });
+    const dialog = team.addTimeDialog;
+    await dialog.getByRole("button", { name: "Save and add another" }).click();
+    await expect(team.toast("Time Entry submitted successfully")).toBeVisible({
+      timeout: scaleTimeout(15000),
+    });
+    await expect(dialog).toBeVisible();
+    return dialog;
+  };
+
+  test("TC247: Save and add another keeps the member and the date and clears the entry; Save and close closes the dialog", async ({
     browser,
   }) =>
     asProjectsManager(browser, async () => {
@@ -139,34 +163,13 @@ test.describe("Manager: Team timesheet actions", () => {
       const thursday = lastWeek("Thu");
       await clearDay(employee, thursday);
       try {
-        await team.goto({ search: member.TmAddTime });
-        await team.addTimeButton.click();
-        await team.fillAddTime({
-          employee: member.TmAddTime,
-          project: ALPHA,
-          task: ALPHA_TASK,
-          date: thursday,
-          duration: "01:00",
-          comment: "TC247 - first entry",
-        });
-        const dialog = team.addTimeDialog;
-        await dialog
-          .getByRole("button", { name: "Save and add another" })
-          .click();
-        await expect(
-          team.toast("Time Entry submitted successfully"),
-        ).toBeVisible({
-          timeout: scaleTimeout(15000),
-        });
+        const dialog = await saveFirstEntryAndAddAnother(thursday);
 
         // Still open on the same member and day, with the entry itself cleared.
-        await expect(dialog).toBeVisible();
         await expect(dialog.getByPlaceholder("Select employee")).toHaveValue(
           member.TmAddTime,
         );
-        await expect(
-          dialog.getByRole("textbox", { name: "Date (required)" }),
-        ).toHaveValue(thursday);
+        await expect(team.dateField).toHaveValue(fieldDate(thursday));
         await expect(dialog.getByPlaceholder("Select project")).toHaveValue("");
         await expect(dialog.getByPlaceholder("Select task")).toHaveValue("");
         await expect(dialog.getByPlaceholder("00:00")).toHaveValue("00:00");
@@ -382,7 +385,7 @@ test.describe("Manager: Team timesheet actions", () => {
       await weeks.expandWeek(week);
       expect(await weeks.weekStatus(week)).toMatch(/rejected/i);
       await weeks.cells(weeks.row(week, ALPHA_TASK)).nth(0).click();
-      const popover = page.getByRole("dialog").last();
+      const popover = weeks.entryPopover;
       await expect(popover.getByText("Rejection reason")).toBeVisible();
       await expect(popover).toContainText(reason);
     } finally {
