@@ -4,6 +4,7 @@ import { Combobox, MultiSelect, TextInput } from "frappe-ui";
 import { ColumnSelector } from "@/components/ColumnSelector";
 import { Filter, type FilterField } from "@/components/Filter";
 import { SortSelector } from "@/components/SortSelector";
+import { useDebouncedSearch } from "@/composables/useDebouncedSearch";
 import { useDoctypeLinkLookup } from "@/composables/useDoctypeLinkLookup";
 import {
   TASK_PRIORITY_OPTIONS,
@@ -57,10 +58,7 @@ const {
 } = useTaskFilters();
 const { selectedColumns, isDefault, reset: resetColumns } = useTaskColumns();
 
-const search = computed({
-  get: () => filters.value.search,
-  set: (value: string | number) => setSearch(String(value)),
-});
+const search = useDebouncedSearch(() => filters.value.search, setSearch);
 
 const status = computed({
   get: () => filters.value.status,
@@ -136,7 +134,6 @@ const externalFilterCount = computed(
         size="sm"
         placeholder="Search task"
         aria-label="Search task"
-        :debounce="400"
       />
       <Combobox
         v-model="project"

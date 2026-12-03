@@ -4,6 +4,7 @@ import { TextInput } from "frappe-ui";
 import { Filter, FilterLinkValue } from "@/components/Filter";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
 import type { ApprovalStatusValue } from "@/components/ApprovalStatus";
+import { useDebouncedSearch } from "@/composables/useDebouncedSearch";
 import ApprovalStatusFilter from "@/pages/timesheet/ApprovalStatusFilter.vue";
 import { TEAM_TIMESHEET_FILTER_FIELDS } from "@/pages/timesheet/constants";
 import { TEAM_TIMESHEET_HELP } from "./help";
@@ -12,10 +13,10 @@ import { useTeamTimesheet } from "./useTeamTimesheet";
 
 const timesheet = useTeamTimesheet();
 
-const search = computed({
-  get: () => timesheet.filters.search,
-  set: (value: string | number) => timesheet.setSearch(String(value)),
-});
+const search = useDebouncedSearch(
+  () => timesheet.filters.search,
+  timesheet.setSearch,
+);
 
 const reportsTo = computed({
   get: () => timesheet.filters.reportsTo ?? null,
@@ -50,7 +51,6 @@ const externalFilterCount = computed(
         class="w-68 max-w-full shrink-0"
         placeholder="Search members"
         aria-label="Search members"
-        :debounce="400"
       />
       <div class="flex items-center gap-1.5">
         <ReportsToFilter v-model="reportsTo" />

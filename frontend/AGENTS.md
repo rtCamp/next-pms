@@ -90,7 +90,7 @@ src/
   composables/     shared use* composables: lookups, the like toggle, URL query updates, editor attributes,
                    values saved in localStorage (useSavedState), notifications (useNotifications reads the shell's),
                    the user's PMS settings (usePmsSettings), the What's new dots (useWhatsNew), infinite scroll,
-                   project phases,
+                   project phases, a search box's debounced text (useDebouncedSearch, not TextInput's `debounce`),
                    the unsaved changes guard, realtime updates (useDocUpdates for one document,
                    useDoctypeListUpdates for a doctype's list)
   icons/           custom icons lucide lacks, as Vue SFCs exported from icons/index.ts; everything else uses lucide-* (P4)

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed } from "vue";
 import { Combobox, MultiSelect, Select, TextInput } from "frappe-ui";
 import { ColumnSelector } from "@/components/ColumnSelector";
 import { Filter, FilterLinkValue, type FilterField } from "@/components/Filter";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
 import { SortSelector } from "@/components/SortSelector";
+import { useDebouncedSearch } from "@/composables/useDebouncedSearch";
 import { useProjectPhases } from "@/composables/useProjectPhases";
 import { useSession } from "@/session";
 import {
@@ -118,26 +119,7 @@ const {
 const session = useSession();
 const projectPhases = useProjectPhases();
 
-// Debounced here rather than with TextInput's `debounce`, which re-emits the typed
-// text on blur and would undo a revert that cleared it in the meantime.
-const SEARCH_DEBOUNCE_MS = 400;
-const search = ref(filters.value.search);
-let searchTimer: ReturnType<typeof setTimeout> | undefined;
-watch(
-  () => filters.value.search,
-  (value) => {
-    clearTimeout(searchTimer);
-    search.value = value;
-  },
-);
-function onSearchInput(value: string | number) {
-  search.value = String(value);
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    if (search.value !== filters.value.search) setSearch(search.value);
-  }, SEARCH_DEBOUNCE_MS);
-}
-onBeforeUnmount(() => clearTimeout(searchTimer));
+const search = useDebouncedSearch(() => filters.value.search, setSearch);
 
 const ragStatus = computed({
   get: () => filters.value.ragStatus,
@@ -208,12 +190,11 @@ const externalFilterCount = computed(
   <div class="flex flex-wrap justify-between gap-2 px-5 py-3.5">
     <div class="flex flex-wrap gap-2">
       <TextInput
-        :model-value="search"
+        v-model="search"
         class="w-44 shrink-0"
         size="sm"
         placeholder="Search project"
         aria-label="Search project"
-        @update:model-value="onSearchInput"
       />
       <MultiSelect
         v-model="ragStatus"
