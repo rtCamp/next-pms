@@ -7,7 +7,7 @@ import {
   shallowRef,
   watch,
 } from "vue";
-import { Alert, Badge, Button, toast, useCall } from "frappe-ui";
+import { Badge, Button, toast, useCall } from "frappe-ui";
 import {
   ApprovalStatus,
   type ApprovalStatusValue,
@@ -22,6 +22,7 @@ import { useUnsavedChangesSource } from "@/composables/useUnsavedChanges";
 import { errorMessage } from "@/utils/errors";
 import { floatToTime } from "@/utils/format";
 import { stripTags } from "@/utils/text";
+import RejectionReason from "./RejectionReason.vue";
 import TimeEntryForm, { type TimeEntryFormErrors } from "./TimeEntryForm.vue";
 
 const props = withDefaults(
@@ -486,13 +487,10 @@ const entryViews = computed(() => displayEntries.value.map(toEntryView));
             :content="entry.description"
             class="prose-sm box-border max-h-40 w-full min-w-64 max-w-[min(680px,calc(90vw-2rem))] resize overflow-auto text-base text-ink-gray-7"
           />
-          <Alert
+          <RejectionReason
             v-if="view.rejected && entry.custom_rejection_reason"
             class="mt-2"
-            title="Rejection reason"
-            :description="entry.custom_rejection_reason"
-            theme="red"
-            :icon="false"
+            :reason="entry.custom_rejection_reason"
           />
         </div>
       </div>

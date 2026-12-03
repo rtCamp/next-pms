@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from "vue";
-import { Alert, Button, ErrorMessage, Tooltip } from "frappe-ui";
+import { Button, ErrorMessage, Tooltip } from "frappe-ui";
 import { Editor, EditorContent } from "frappe-ui/editor";
 import { ApprovalStatus } from "@/components/ApprovalStatus";
 import { DurationInput } from "@/components/DurationInput";
@@ -8,6 +8,7 @@ import { RichText } from "@/components/RichText";
 import { TaskStatus } from "@/components/TaskStatus";
 import { TIME_ENTRY_COMMENT_KIT } from "@/components/Timesheet";
 import { useEditorAttributes } from "@/composables/useEditorAttributes";
+import RejectionReason from "@/pages/timesheet/RejectionReason.vue";
 import {
   DECIDED_ENTRY_TOOLTIP,
   EDIT_ENTRY_TOOLTIP,
@@ -116,12 +117,9 @@ watch(description, () => (descriptionError.value = ""));
           class="prose-sm mt-3 text-ink-gray-7"
           :content="entry.description"
         />
-        <Alert
+        <RejectionReason
           v-if="entry.rejectionReason"
-          title="Rejection reason"
-          :description="entry.rejectionReason"
-          theme="red"
-          :icon="false"
+          :reason="entry.rejectionReason"
         />
       </template>
     </div>
