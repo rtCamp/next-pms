@@ -2,15 +2,16 @@
 import { computed } from "vue";
 import { TextInput } from "frappe-ui";
 import { Filter, FilterLinkValue } from "@/components/Filter";
+import { useDebouncedSearch } from "@/composables/useDebouncedSearch";
 import { PROJECT_TIMESHEET_FILTER_FIELDS } from "@/pages/timesheet/constants";
 import { useProjectTimesheet } from "./useProjectTimesheet";
 
 const timesheet = useProjectTimesheet();
 
-const search = computed({
-  get: () => timesheet.filters.search,
-  set: (value: string | number) => timesheet.setSearch(String(value)),
-});
+const search = useDebouncedSearch(
+  () => timesheet.filters.search,
+  timesheet.setSearch,
+);
 
 const compositeFilters = computed({
   get: () => timesheet.filters.compositeFilters,
@@ -25,7 +26,6 @@ const compositeFilters = computed({
       class="w-68 shrink-0"
       placeholder="Search project"
       aria-label="Search project"
-      :debounce="400"
     />
     <Filter
       v-model="compositeFilters"

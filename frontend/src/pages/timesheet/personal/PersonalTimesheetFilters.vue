@@ -3,16 +3,17 @@ import { computed } from "vue";
 import { TextInput } from "frappe-ui";
 import { Filter, FilterLinkValue } from "@/components/Filter";
 import type { ApprovalStatusValue } from "@/components/ApprovalStatus";
+import { useDebouncedSearch } from "@/composables/useDebouncedSearch";
 import ApprovalStatusFilter from "@/pages/timesheet/ApprovalStatusFilter.vue";
 import { PERSONAL_TIMESHEET_FILTER_FIELDS } from "@/pages/timesheet/constants";
 import { usePersonalTimesheet } from "./usePersonalTimesheet";
 
 const timesheet = usePersonalTimesheet();
 
-const search = computed({
-  get: () => timesheet.filters.search,
-  set: (value: string | number) => timesheet.setSearch(String(value)),
-});
+const search = useDebouncedSearch(
+  () => timesheet.filters.search,
+  timesheet.setSearch,
+);
 
 const approvalStatus = computed({
   get: () => timesheet.filters.approvalStatus ?? [],
@@ -41,7 +42,6 @@ const externalFilterCount = computed(
         class="w-68 max-w-full shrink-0"
         placeholder="Search tasks"
         aria-label="Search tasks"
-        :debounce="400"
       />
       <ApprovalStatusFilter v-model="approvalStatus" />
     </div>
