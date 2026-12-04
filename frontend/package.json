@@ -24,7 +24,7 @@
     "@tiptap/static-renderer": "~3.31.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "frappe-ui": "^1.0.0",
     "lowlight": "^3.3.0",
     "socket.io-client": "^4.8.4",
