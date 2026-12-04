@@ -223,7 +223,7 @@ before_tests = "next_pms.tests.setup"
 
 after_install = "next_pms.install.after_install"
 
-after_migrate = ["next_pms.api.whats_new.refresh_releases"]
+after_migrate = ["next_pms.api.whats_new.refresh_releases", "next_pms.after_migrate.migrate_indexes"]
 
 persistent_cache_keys = ["next_pms:whats_new:*"]
 
