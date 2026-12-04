@@ -1,5 +1,5 @@
-from next_pms.install import setup_project_tech_stack_field
+from next_pms.setup import install
 
 
 def execute():
-    setup_project_tech_stack_field()
+    install()

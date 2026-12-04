@@ -1,5 +1,5 @@
-from next_pms.install import setup_timesheet_weekly_rejection_reason_field
+from next_pms.setup import install
 
 
 def execute():
-    setup_timesheet_weekly_rejection_reason_field()
+    install()
