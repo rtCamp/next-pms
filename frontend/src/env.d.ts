@@ -25,6 +25,8 @@ interface Boot {
   show_rag_trigger_page?: boolean;
   /** Whether the ToDo doctype has the rtcamp title, start and end fields. */
   has_todo_custom_fields?: boolean;
+  /** Whether Comment has frappe_comment_xt's reply link; feedback comments offer Reply only then. */
+  has_comment_replies?: boolean;
   /** The ToDo doctype's status options, in order, e.g. `["Open", "Backlog", "Closed"]`. */
   todo_status_options?: string[];
   /** Whether the GitHub Repository doctype exists; shows a project's repository connections. */

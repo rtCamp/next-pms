@@ -338,7 +338,9 @@ def get_feedback_comments(feedback: str):
     """Threaded comments for a Customer Feedback record.
 
     Comments are stored as Comment documents referencing the feedback; a reply
-    links to its parent through custom_reply_to. Deleting a comment blanks its
+    links to its parent through custom_reply_to. That field comes from the
+    optional frappe_comment_xt app: without it every comment is a root and
+    replies are refused (see has_comment_replies). Deleting a comment blanks its
     content, so a blank comment is a soft-delete tombstone: it stays in the
     thread to keep its replies anchored and is returned with deleted set.
 
@@ -367,7 +369,8 @@ def add_comment_to_feedback(feedback: str, comment: str, project: str, reply_to:
         feedback: Customer Feedback name to comment on.
         comment: Comment body (HTML).
         project: Project the commenter is viewing, used for mention deep-links.
-        reply_to: Name of the parent comment when posting a reply.
+        reply_to: Name of the parent comment when posting a reply. Refused when
+            the site has no Comment.custom_reply_to (see has_comment_replies).
 
     Returns:
         list[dict]: The refreshed comment tree, as in get_feedback_comments.
@@ -378,6 +381,8 @@ def add_comment_to_feedback(feedback: str, comment: str, project: str, reply_to:
     if is_blank(comment):
         frappe.throw(_("Comment cannot be empty"))
     if reply_to:
+        if not has_comment_replies():
+            frappe.throw(_("Replies to comments are not available on this site"))
         parent = frappe.db.get_value(
             "Comment", reply_to, ["comment_type", "reference_doctype", "reference_name"], as_dict=True
         )
@@ -389,18 +394,18 @@ def add_comment_to_feedback(feedback: str, comment: str, project: str, reply_to:
         ):
             frappe.throw(_("Parent comment {0} not found").format(reply_to))
 
-    frappe.get_doc(
-        {
-            "doctype": "Comment",
-            "comment_type": "Comment",
-            "reference_doctype": "Customer Feedback",
-            "reference_name": feedback,
-            "content": comment.replace(' data-type="mention"', ""),
-            "comment_email": frappe.session.user,
-            "comment_by": get_user_fullname(frappe.session.user),
-            "custom_reply_to": reply_to,
-        }
-    ).insert(ignore_permissions=True)
+    doc = {
+        "doctype": "Comment",
+        "comment_type": "Comment",
+        "reference_doctype": "Customer Feedback",
+        "reference_name": feedback,
+        "content": comment.replace(' data-type="mention"', ""),
+        "comment_email": frappe.session.user,
+        "comment_by": get_user_fullname(frappe.session.user),
+    }
+    if reply_to:
+        doc["custom_reply_to"] = reply_to
+    frappe.get_doc(doc).insert(ignore_permissions=True)
 
     enqueue(
         notify_feedback_nextpms_mentions,
@@ -467,6 +472,15 @@ def delete_comment_from_feedback(comment_name: str):
     return get_feedback_comment_tree(doc.reference_name)
 
 
+def has_comment_replies() -> bool:
+    """Whether Comment has custom_reply_to, the reply link frappe_comment_xt adds.
+
+    next_pms doesn't require frappe_comment_xt, so without it feedback comments
+    are flat: no replies can be posted and every comment is listed as a root.
+    """
+    return frappe.get_meta("Comment").has_field("custom_reply_to")
+
+
 def ensure_feedback_exists(feedback: str):
     """throw when the Customer Feedback record does not exist."""
     if not feedback or not frappe.db.exists("Customer Feedback", feedback):
@@ -507,6 +521,9 @@ def is_blank(content: str | None) -> bool:
 
 def get_feedback_comment_tree(feedback: str) -> list[dict]:
     """Fetch and nest all comments of a Customer Feedback record."""
+    fields = ["name", "owner", "content", "creation", "modified"]
+    if has_comment_replies():
+        fields.append("custom_reply_to")
     rows = frappe.get_all(
         "Comment",
         filters={
@@ -514,7 +531,7 @@ def get_feedback_comment_tree(feedback: str) -> list[dict]:
             "reference_name": feedback,
             "comment_type": "Comment",
         },
-        fields=["name", "owner", "content", "creation", "modified", "custom_reply_to"],
+        fields=fields,
         order_by="creation asc",
     )
     user_map = get_user_details_map([row.owner for row in rows])
@@ -522,8 +539,9 @@ def get_feedback_comment_tree(feedback: str) -> list[dict]:
     children_by_parent = {}
     roots = []
     for row in rows:
-        if row.custom_reply_to in names:
-            children_by_parent.setdefault(row.custom_reply_to, []).append(row)
+        parent = row.get("custom_reply_to")
+        if parent in names:
+            children_by_parent.setdefault(parent, []).append(row)
         else:
             roots.append(row)
     return [serialize_feedback_comment(row, user_map, children_by_parent) for row in roots]
@@ -543,7 +561,7 @@ def serialize_feedback_comment(row, user_map: dict, children_by_parent: dict) ->
         "user_full_name": user.get("full_name") or row.owner,
         "user_image": user.get("user_image"),
         "comment": "" if deleted else row.content,
-        "reply_to": row.custom_reply_to,
+        "reply_to": row.get("custom_reply_to"),
         "created_at": row.creation,
         "modified_at": row.modified,
         "edited": not deleted and row.modified != row.creation,

@@ -41,6 +41,8 @@ export interface CommentsProps {
   authorId?: string;
   /** Lets the viewer edit and delete everyone's comments. */
   canManageAllComments?: boolean;
+  /** Shows the Reply action. Turn it off when the backend can't store replies. */
+  allowReplies?: boolean;
   /** Heading above the list. Use the `title` slot to render a different heading. */
   title?: string;
   /** Placeholder of the new-comment input. */

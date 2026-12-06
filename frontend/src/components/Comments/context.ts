@@ -6,6 +6,7 @@ export interface CommentsContext {
   isUpdating: Ref<boolean>;
   authorId: Ref<string | undefined>;
   canManageAllComments: Ref<boolean>;
+  allowReplies: Ref<boolean>;
   replyToComment: CommentsProps["replyToComment"];
   editComment: CommentsProps["editComment"];
   deleteComment: CommentsProps["deleteComment"];
