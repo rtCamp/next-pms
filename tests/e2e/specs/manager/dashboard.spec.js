@@ -4,11 +4,7 @@ import path from "path";
 import { signedInContext } from "../../helpers/storageStateHelper";
 import { DashboardPage } from "../../pageObjects/dashboardPage";
 import { ProjectsListPage } from "../../pageObjects/projectsListPage";
-import {
-  getDocList,
-  getDocument,
-  updateDocument,
-} from "../../utils/api/apiClient";
+import { getDocument, updateDocument } from "../../utils/api/apiClient";
 import { dateInWeek, mondayWeeksAgo } from "../../utils/dateUtils";
 import { readJSONFile } from "../../utils/fileUtils";
 
@@ -156,28 +152,29 @@ test.describe("Manager: Dashboards", () => {
     for (const [id, rag] of seeded) {
       await updateDocument("Project", id, { custom_project_rag_status: rag });
     }
-    // A Projects Manager's count covers every project naming them as project, engineering
-    // or account manager.
-    const managed = await Promise.all(
-      [
-        "custom_project_manager",
-        "custom_engineering_manager",
-        "custom_account_manager_",
-      ].map((field) =>
-        getDocList("Project", [
-          ["is_active", "=", "Yes"],
-          ["custom_project_rag_status", "in", ["Red", "Amber"]],
-          [field, "=", process.env.REP_MAN_EMAIL],
-        ]),
-      ),
+    // The card counts what its link opens: every Open Red or Amber project the manager can
+    // read, so ask the Projects list for its total as the manager, with the link's filters.
+    const res = await page.request.get(
+      "/api/method/next_pms.next_projects.api.project.get_projects_view",
+      {
+        params: {
+          view: "list",
+          limit: 1,
+          filters: JSON.stringify([
+            ["custom_project_rag_status", "in", "red,amber"],
+            ["status", "=", "Open"],
+          ]),
+        },
+      },
     );
-    const atRisk = [...new Set(managed.flat().map((project) => project.name))];
+    expect(res.ok(), `read the projects list: ${res.status()}`).toBe(true);
+    const { total_count: listed } = (await res.json()).message;
     const { get_at_risk_projects_count: count } = await dashboard.goto(
       "manager",
       ["get_at_risk_projects_count"],
     );
     // Counted live, not cached: the card shows the projects that are Red or Amber now.
-    expect(count).toBe(atRisk.length);
+    expect(count).toBe(listed);
     await expect
       .poll(() => dashboard.statValue("At risk projects"))
       .toBe(number(count));
