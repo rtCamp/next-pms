@@ -382,7 +382,7 @@ def add_comment_to_feedback(feedback: str, comment: str, project: str, reply_to:
         frappe.throw(_("Comment cannot be empty"))
     if reply_to:
         if not has_comment_replies():
-            frappe.throw(_("Replies to comments need Comment.custom_reply_to, which the frappe_comment_xt app adds"))
+            frappe.throw(_("Replies are not available on this site"))
         parent = frappe.db.get_value(
             "Comment", reply_to, ["comment_type", "reference_doctype", "reference_name"], as_dict=True
         )
@@ -453,7 +453,9 @@ def delete_comment_from_feedback(comment_name: str):
 
     Only the comment's author (or Administrator) may delete it. The content is
     blanked while the author and thread structure are kept, so replies stay
-    anchored under the tombstone.
+    anchored under the tombstone. Sites without replies (see has_comment_replies)
+    keep the tombstone too: replies stored while frappe_comment_xt was installed
+    still link to it and nest again if the app is reinstalled.
 
     Args:
         comment_name: Name of the Comment to delete.
