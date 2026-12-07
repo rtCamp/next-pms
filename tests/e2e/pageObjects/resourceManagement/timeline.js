@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { getFormattedCurrentDate } from "../../utils/dateUtils";
+import { getFormattedDateNDaysFromToday } from "../../utils/dateUtils";
 import { scaleTimeout } from "../../utils/timeouts";
 
 // Callers pass either an ISO date from getFormattedDate ("2026-09-01") or a
@@ -37,7 +37,8 @@ export class TimelinePage {
     this.dayOfWeek = this.currentDate.toLocaleDateString("en-US", {
       weekday: "short",
     }); // Thu
-    this.formattedDate = getFormattedCurrentDate(); // June 12
+    // Today, or the next Monday at a weekend: the app rejects a range with no weekdays.
+    this.formattedDate = getFormattedDateNDaysFromToday(0).date; // June 12
 
     // header elements
     this.addAllocatioButtton = page.getByRole("button", {
@@ -158,7 +159,6 @@ export class TimelinePage {
       exact: true,
     });
     this.timeAllocationRow = page.locator(".rct-hl-even");
-    this.formattedDate = getFormattedCurrentDate();
     this.clearFilterIcon = page.getByRole("button", { name: "Clear search" });
   }
 
