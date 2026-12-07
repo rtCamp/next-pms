@@ -223,7 +223,7 @@ before_tests = "next_pms.tests.setup"
 
 after_install = "next_pms.install.after_install"
 
-after_migrate = ["next_pms.api.whats_new.refresh_releases"]
+after_migrate = ["next_pms.api.whats_new.refresh_releases", "next_pms.after_migrate.migrate_indexes"]
 
 persistent_cache_keys = ["next_pms:whats_new:*"]
 
@@ -308,6 +308,9 @@ doc_events = {
     },
     "Resource Allocation": {
         "after_insert": "next_pms.next_pms.notifications.ai_allocation_after_insert",
+    },
+    "CRM Deal": {
+        "on_update": "next_pms.resource_management.doc_events.crm_deal.on_update",
     },
     "Risk": {
         "on_update": [
