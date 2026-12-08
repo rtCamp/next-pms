@@ -69,4 +69,4 @@ def install_property_setters():
 
 
 def _load(filename):
-    return json.loads((SETUP_DIR / filename).read_text())
+    return json.loads((SETUP_DIR / filename).read_text(encoding="utf-8"))

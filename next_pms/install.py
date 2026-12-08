@@ -34,6 +34,9 @@ def setup_crm_deal_tech_stack_layout():
 
     import frappe
 
+    if not frappe.db.exists("DocType", "CRM Fields Layout"):
+        return
+
     layout_name = "CRM Deal-Data Fields"
     if not frappe.db.exists("CRM Fields Layout", layout_name):
         return
