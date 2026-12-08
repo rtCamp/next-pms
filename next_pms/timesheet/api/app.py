@@ -21,6 +21,11 @@ def has_industry_field():
     return frappe.get_meta("Project").has_field("custom_industry")
 
 
+def has_reporting_manager_field():
+    """Whether Employee has the Reporting Manager field (added by the rtcamp app, absent elsewhere)."""
+    return frappe.get_meta("Employee").has_field("custom_reporting_manager")
+
+
 @whitelist(methods=["GET"])
 def get_data():
     """returns roles.currencies, has_business_unit, has_industry  data for the current user or passed in user"""
@@ -30,6 +35,7 @@ def get_data():
         "currencies": get_currencies(),
         "has_business_unit": has_bu_field(),
         "has_industry": has_industry_field(),
+        "has_reporting_manager": has_reporting_manager_field(),
         "backdate_restricted_before": get_own_backdate_restriction_boundary(),
     }
 

@@ -34,7 +34,9 @@ def get_llm_urls() -> tuple[str, str] | None:
 
 
 def get_api_key() -> str | None:
-    api_key = get_decrypted_password("Timesheet Settings", "Timesheet Settings", "pm_report_api_key")
+    api_key = get_decrypted_password(
+        "Timesheet Settings", "Timesheet Settings", "pm_report_api_key", raise_exception=False
+    )
     if isinstance(api_key, str):
         api_key = api_key.strip()
     if not api_key:

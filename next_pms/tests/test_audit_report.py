@@ -6,6 +6,8 @@ from next_pms.api.audit import trigger_audit_report
 from next_pms.tasks.scheduled_audit import trigger_weekly_audits
 from next_pms.tests import TestNextPms
 
+AUDIT_URL = "https://example.com/api/audit/run-all"
+
 
 class TestAuditReport(TestNextPms):
     @patch("next_pms.api.audit.get_audit_url")
@@ -36,14 +38,24 @@ class TestAuditReport(TestNextPms):
         with self.assertRaises(frappe.PermissionError):
             trigger_audit_report()
 
+    @patch.dict(frappe.conf, {"llm_audit_url": AUDIT_URL})
     @patch("next_pms.tasks.scheduled_audit.trigger_audit_report")
     def test_trigger_weekly_audits_runs_without_error(self, mock_trigger_audit_report):
         trigger_weekly_audits()
         mock_trigger_audit_report.assert_called_once()
 
+    @patch.dict(frappe.conf, {"llm_audit_url": AUDIT_URL})
     @patch("next_pms.tasks.scheduled_audit.frappe.log_error")
     @patch("next_pms.tasks.scheduled_audit.trigger_audit_report")
     def test_trigger_weekly_audits_logs_errors(self, mock_trigger_audit_report, mock_log_error):
         mock_trigger_audit_report.side_effect = RuntimeError("boom")
         trigger_weekly_audits()
         mock_log_error.assert_called_once()
+
+    @patch.dict(frappe.conf, {"llm_audit_url": ""})
+    @patch("next_pms.tasks.scheduled_audit.frappe.log_error")
+    @patch("next_pms.tasks.scheduled_audit.trigger_audit_report")
+    def test_trigger_weekly_audits_skips_unconfigured_site(self, mock_trigger_audit_report, mock_log_error):
+        trigger_weekly_audits()
+        mock_trigger_audit_report.assert_not_called()
+        mock_log_error.assert_not_called()
