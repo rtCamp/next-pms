@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from "vue";
+import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import {
   Button,
   Combobox,
@@ -14,6 +14,7 @@ import {
   TextInput,
   useCall,
 } from "frappe-ui";
+import { useRefocusOnErrorClear } from "@/composables/useRefocusOnErrorClear";
 import RichTextEditor from "@/pages/project-details/RichTextEditor.vue";
 import DisabledField from "@/pages/project-details/shared/DisabledField.vue";
 import HelpField from "@/pages/project-details/shared/HelpField.vue";
@@ -62,6 +63,10 @@ const readError = computed(() =>
 const today = () => dayjs().format("YYYY-MM-DD");
 const form = reactive<GrowthForm>(growthForm(null, today()));
 const errors = reactive<GrowthFormErrors>({});
+useRefocusOnErrorClear(
+  useTemplateRef("billableInput"),
+  () => errors.billable_outcome,
+);
 /** Which button is saving: "Save and create another" keeps the dialog open. */
 const submitting = ref<"another" | "close" | null>(null);
 const closing = computed(() => growth.isClosing(form.status));
@@ -315,6 +320,7 @@ async function submit(another: boolean) {
         >
           <TextInput
             :id="id"
+            ref="billableInput"
             v-model="form.billable_outcome"
             type="number"
             min="0"
