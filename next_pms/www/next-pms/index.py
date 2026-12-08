@@ -4,6 +4,7 @@ import frappe
 from frappe.utils import cint
 
 from next_pms.api.whats_new import get_whats_new_boot
+from next_pms.next_projects.api.feedback import has_comment_replies
 from next_pms.permissions.capabilities import get_user_capabilities
 from next_pms.timesheet.api.app import has_bu_field, has_industry_field
 from next_pms.timesheet.api.project import get_accessible_project_filter
@@ -44,6 +45,7 @@ def get_context(context):
     boot["has_repository_connections"] = bool(frappe.db.exists("DocType", "GitHub Repository"))
     boot["show_rag_trigger_page"] = show_rag_trigger_page()
     boot["has_todo_custom_fields"] = has_todo_custom_fields()
+    boot["has_comment_replies"] = has_comment_replies()
     boot["todo_status_options"] = todo_status_options()
     boot["optional_project_fields"] = optional_project_fields()
     boot["is_calendar_setup"] = is_google_calendar_enabled()
@@ -75,6 +77,7 @@ def get_boot():
     boot["has_repository_connections"] = bool(frappe.db.exists("DocType", "GitHub Repository"))
     boot["show_rag_trigger_page"] = show_rag_trigger_page()
     boot["has_todo_custom_fields"] = has_todo_custom_fields()
+    boot["has_comment_replies"] = has_comment_replies()
     boot["todo_status_options"] = todo_status_options()
     boot["optional_project_fields"] = optional_project_fields()
     boot["is_calendar_setup"] = is_google_calendar_enabled()

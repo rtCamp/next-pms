@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import frappe
 from erpnext import get_default_company
 from frappe.tests import IntegrationTestCase
@@ -6,6 +8,7 @@ from next_pms.next_projects.api.feedback import (
     add_comment_to_feedback,
     delete_comment_from_feedback,
     get_feedback_comments,
+    has_comment_replies,
     update_comment_in_feedback,
 )
 
@@ -30,7 +33,9 @@ class TestFeedbackComments(IntegrationTestCase):
     """Cover the Customer Feedback threaded comment endpoints.
 
     Comments are Comment documents referencing the feedback record; replies
-    link to their parent through custom_reply_to. Deleting is a soft delete:
+    link to their parent through custom_reply_to, a field from the optional
+    frappe_comment_xt app. Without it comments are flat (TestFeedbackCommentsWithoutReplies)
+    and the reply tests here are skipped. Deleting is a soft delete:
     the content is blanked (the tombstone marker) while the author and thread
     structure are preserved, so replies stay anchored. A deleted comment can
     no longer be edited or deleted again.
@@ -195,7 +200,12 @@ class TestFeedbackComments(IntegrationTestCase):
                 project="PROJ-DOES-NOT-EXIST",
             )
 
+    def require_replies(self):
+        if not has_comment_replies():
+            self.skipTest("Comment.custom_reply_to is missing (frappe_comment_xt not installed)")
+
     def test_add_reply_nests_under_parent(self):
+        self.require_replies()
         parent, _ = self.add_comment("<p>parent</p>")
         reply, tree = self.add_comment("<p>reply</p>", reply_to=parent, user=self.other_user)
         root = find_comment(tree, parent)
@@ -240,6 +250,7 @@ class TestFeedbackComments(IntegrationTestCase):
         self.assertEqual(find_comment(tree, name)["comment"], "<p>moderated</p>")
 
     def test_delete_is_soft_and_keeps_replies(self):
+        self.require_replies()
         parent, _ = self.add_comment("<p>parent</p>")
         reply, _ = self.add_comment("<p>reply</p>", reply_to=parent, user=self.other_user)
         frappe.set_user(self.author_user)
@@ -320,3 +331,67 @@ class TestFeedbackComments(IntegrationTestCase):
         self.assertEqual(nextpms[0].url, expected_path)
         self.assertEqual(nextpms[0].title, "You got a Feedback mention")
         self.assertIn("Feedback Comment Project", nextpms[0].label)
+
+
+class TestFeedbackCommentsWithoutReplies(TestFeedbackComments):
+    """Feedback comments on a site without Comment.custom_reply_to.
+
+    Runs the whole suite again with has_comment_replies() off, so it covers a
+    site without frappe_comment_xt even when CI installs it. The reply tests
+    skip themselves; the ones below check the flat behaviour.
+    """
+
+    def setUp(self):
+        super().setUp()
+        replies_off = patch("next_pms.next_projects.api.feedback.has_comment_replies", return_value=False)
+        replies_off.start()
+        self.addCleanup(replies_off.stop)
+
+    def require_replies(self):
+        self.skipTest("replies are off in this class")
+
+    def test_reply_is_refused(self):
+        parent, _ = self.add_comment("<p>parent</p>")
+        frappe.set_user(self.other_user)
+        with self.assertRaises(frappe.ValidationError):
+            add_comment_to_feedback(
+                feedback=self.feedback,
+                comment="<p>reply</p>",
+                project=self.project,
+                reply_to=parent,
+            )
+        count = frappe.db.count("Comment", {"reference_doctype": "Customer Feedback", "reference_name": self.feedback})
+        self.assertEqual(count, 1)
+
+    def test_comments_are_flat_roots(self):
+        first, _ = self.add_comment("<p>first</p>")
+        second, tree = self.add_comment("<p>second</p>", user=self.other_user)
+        self.assertEqual([c["name"] for c in tree], [first, second])
+        for comment in tree:
+            self.assertIsNone(comment["reply_to"])
+            self.assertEqual(comment["reply_count"], 0)
+            self.assertEqual(comment["replies"], [])
+
+    def test_existing_replies_are_listed_flat(self):
+        """Replies stored before frappe_comment_xt was removed show as roots."""
+        if not frappe.get_meta("Comment").has_field("custom_reply_to"):
+            self.skipTest("needs Comment.custom_reply_to to store the reply")
+        parent, _ = self.add_comment("<p>parent</p>")
+        frappe.set_user(self.other_user)
+        reply = (
+            frappe.get_doc(
+                {
+                    "doctype": "Comment",
+                    "comment_type": "Comment",
+                    "reference_doctype": "Customer Feedback",
+                    "reference_name": self.feedback,
+                    "content": "<p>old reply</p>",
+                    "custom_reply_to": parent,
+                }
+            )
+            .insert(ignore_permissions=True)
+            .name
+        )
+        tree = get_feedback_comments(feedback=self.feedback)
+        self.assertEqual([c["name"] for c in tree], [parent, reply])
+        self.assertIsNone(tree[1]["reply_to"])

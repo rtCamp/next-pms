@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
 import CommentItem from "./CommentItem.vue";
+import { useCommentsContext } from "./context";
 import type { CommentNode } from "./types";
 
 const MAX_COMMENT_DEPTH = 5;
@@ -10,8 +11,12 @@ const props = withDefaults(
   { depth: 0 },
 );
 
+const ctx = useCommentsContext();
+
 const replies = computed(() => props.comment.replies ?? []);
-const canReply = computed(() => props.depth < MAX_COMMENT_DEPTH);
+const canReply = computed(
+  () => ctx.allowReplies.value && props.depth < MAX_COMMENT_DEPTH,
+);
 
 const open = ref(true);
 const panelId = useId();

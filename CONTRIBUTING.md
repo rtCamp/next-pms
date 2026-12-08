@@ -17,6 +17,8 @@ bench --site [site-name] install-app erpnext hrms frappe_gmail_thread frappe_com
 bench --site [site-name] migrate
 ```
 
+`frappe_comment_xt` is optional. Without it, Customer Feedback comments have no replies.
+
 2. Set up [pre-commit](https://pre-commit.com/) in the app.
 
 ```bash
