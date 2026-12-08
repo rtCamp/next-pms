@@ -5,7 +5,7 @@ import frappe
 from erpnext import get_default_company
 from frappe.tests import IntegrationTestCase
 
-from next_pms.install import setup_time_report_frequency
+from next_pms.install import create_default_time_report_frequencies
 
 # On IntegrationTestCase, the doctype test records and all
 # link-field test record dependencies are recursively loaded
@@ -26,7 +26,7 @@ class IntegrationTestProjectTimeReportFrequency(IntegrationTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        setup_time_report_frequency()
+        create_default_time_report_frequencies()
         cls.company = get_default_company()
         cls.customer = cls._ensure_customer()
 
@@ -97,12 +97,12 @@ class IntegrationTestProjectTimeReportFrequency(IntegrationTestCase):
         self.assertFalse(frappe.db.exists(FREQUENCY_DOCTYPE, "_Test Time Report Frequency Deletable"))
 
     def test_setup_creates_default_frequencies(self):
-        setup_time_report_frequency()
+        create_default_time_report_frequencies()
         for frequency in DEFAULT_FREQUENCIES:
             self.assertTrue(frappe.db.exists(FREQUENCY_DOCTYPE, frequency))
 
     def test_setup_is_idempotent(self):
-        setup_time_report_frequency()
-        setup_time_report_frequency()
+        create_default_time_report_frequencies()
+        create_default_time_report_frequencies()
         for frequency in DEFAULT_FREQUENCIES:
             self.assertEqual(frappe.db.count(FREQUENCY_DOCTYPE, {"name": frequency}), 1)
