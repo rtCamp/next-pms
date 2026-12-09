@@ -10,7 +10,6 @@ import {
   ListRows,
 } from "frappe-ui/list";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
-import { LINKED_RECORD_ICON } from "@/pages/project-details/to-do/constants";
 import { formatProjectDate } from "@/utils/date";
 import AvatarStack from "./AvatarStack.vue";
 import { isOverdue } from "./calendar";
@@ -66,12 +65,7 @@ function hasColumn(key: TableColumn["key"]) {
       </ListHeader>
       <ListRows v-slot="{ item }" :items="items" row-key="name">
         <ListRow class="col-span-full py-3 hover:bg-surface-gray-1">
-          <ListCell class="min-w-0 gap-2 text-ink-gray-8">
-            <span
-              class="size-3.5 shrink-0"
-              :class="LINKED_RECORD_ICON[item.type]"
-              aria-hidden="true"
-            />
+          <ListCell class="min-w-0 text-ink-gray-8">
             <ItemHoverCard :item="item">
               <span class="flex min-w-0 items-center gap-2">
                 <span class="max-w-56 truncate text-base-medium">
