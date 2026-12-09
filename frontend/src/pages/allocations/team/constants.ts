@@ -9,8 +9,12 @@ export type TeamListParam = (typeof TEAM_LIST_PARAMS)[number];
 export const TEAM_ALLOCATION_TYPE_OPTIONS = ALLOCATION_TYPE_OPTIONS;
 
 export const BUSINESS_UNIT_FIELD = "business_unit";
+export const REPORTING_MANAGER_FIELD = "reporting_manager";
 
-/** Fields of the Team page's Filter; Business Unit only where the site has one. */
+/**
+ * Fields of the Team page's Filter; Business Unit and Reporting Manager only where
+ * the site has them.
+ */
 export const TEAM_FILTER_FIELDS: FilterField[] = [
   { name: "skills", label: "Skill", type: "string" },
   {
@@ -28,7 +32,7 @@ export const TEAM_FILTER_FIELDS: FilterField[] = [
     operators: EQUALITY_OPERATORS,
   },
   {
-    name: "reporting_manager",
+    name: REPORTING_MANAGER_FIELD,
     label: "Reporting Manager",
     type: "link",
     link: {

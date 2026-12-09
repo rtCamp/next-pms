@@ -12,6 +12,12 @@ export interface AppData {
   currencies: string[];
   has_business_unit: boolean;
   has_industry: boolean;
+  /** Whether Employee has `custom_reporting_manager` (from another app). */
+  has_reporting_manager?: boolean;
+  /** Whether Leave Application has `custom_first_halfsecond_half` (from another app). */
+  has_leave_half_field?: boolean;
+  /** Whether the Slack app and the PM report LLM settings are present. */
+  can_generate_pm_reports?: boolean;
   /** Earliest date the user may still log their own time for; `null` without an employee record. */
   backdate_restricted_before: string | null;
 }

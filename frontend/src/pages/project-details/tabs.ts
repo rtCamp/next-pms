@@ -10,13 +10,20 @@ interface TabFlags {
   showRagStats: boolean;
   /** The project's `custom_enable_project_report_generation` */
   reportsEnabled: boolean;
+  /** `session.canGeneratePmReports`: the Slack app and the report LLM settings are present */
+  canGeneratePmReports: boolean;
 }
 
-/** The tabs this project shows: RAG stats and Reports only when enabled. */
+/**
+ * The tabs this project shows: RAG stats and Reports only when enabled, and Reports
+ * only where the site can generate them.
+ */
 export function visibleTabs(flags: TabFlags): ProjectTab[] {
   return PROJECT_TABS.filter((tab) => {
     if (tab.value === "rag-stats") return flags.showRagStats;
-    if (tab.value === "reports") return flags.reportsEnabled;
+    if (tab.value === "reports") {
+      return flags.canGeneratePmReports && flags.reportsEnabled;
+    }
     return true;
   });
 }
