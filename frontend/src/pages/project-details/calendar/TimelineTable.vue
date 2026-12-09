@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Avatar } from "frappe-ui";
+import { Avatar, ScrollArea } from "frappe-ui";
 import {
   List,
   ListCell,
@@ -41,7 +41,9 @@ function hasColumn(key: TableColumn["key"]) {
   <p v-if="!items.length" class="py-10 text-center text-sm text-ink-gray-4">
     {{ emptyMessage }}
   </p>
-  <div v-else class="overflow-x-auto">
+  <!-- ScrollArea draws a scrollbar on hover in every browser; the native one
+       hides on macOS, which left the actions column out of reach. -->
+  <ScrollArea v-else orientation="horizontal">
     <!-- Rows are separate grids; as subgrids they share the List's tracks, so each
          column fits its widest cell, as React's table does. -->
     <List
@@ -134,5 +136,5 @@ function hasColumn(key: TableColumn["key"]) {
         </ListRow>
       </ListRows>
     </List>
-  </div>
+  </ScrollArea>
 </template>
