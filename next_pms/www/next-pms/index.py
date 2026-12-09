@@ -117,6 +117,9 @@ OPTIONAL_PROJECT_FIELDS = (
     "custom_restricted_under_nda",
     "custom_permission_for_case_study",
     "custom_permission_for_testimonial",
+    "custom_business_unit",
+    "custom_industry",
+    "custom_account_manager_",
 )
 
 

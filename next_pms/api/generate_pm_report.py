@@ -33,6 +33,19 @@ def get_llm_urls() -> tuple[str, str] | None:
     return summarize_url, status_url
 
 
+def is_pm_report_configured() -> bool:
+    """Whether PM reports can be generated here: the Slack app is installed and the LLM service and its
+    API key are configured. Checked quietly, without the config-error logs of the helpers below."""
+    return bool(
+        frappe.db.exists("DocType", "Slack Channel")
+        and frappe.conf.get("llm_summarize_url")
+        and frappe.conf.get("llm_status_url")
+        and get_decrypted_password(
+            "Timesheet Settings", "Timesheet Settings", "pm_report_api_key", raise_exception=False
+        )
+    )
+
+
 def get_api_key() -> str | None:
     api_key = get_decrypted_password(
         "Timesheet Settings", "Timesheet Settings", "pm_report_api_key", raise_exception=False

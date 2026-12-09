@@ -12,7 +12,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
-from next_pms.api.generate_pm_report import get_api_key
+from next_pms.api.generate_pm_report import get_api_key, is_pm_report_configured
 from next_pms.next_pms.report.profit_report import profit_report
 from next_pms.next_projects.api.project import get_projects_view
 from next_pms.next_projects.api.utils import drop_missing_project_field_filters
@@ -20,6 +20,7 @@ from next_pms.resource_management.api.utils.helpers import normalize_team_view_f
 from next_pms.resource_management.report.capacity_planning import capacity_planning
 from next_pms.resource_management.report.over_capacity import over_capacity
 from next_pms.resource_management.report.spare_capacity_report import spare_capacity_report
+from next_pms.timesheet.api.app import get_data
 
 ABSENT_FIELD = "custom_qa_absent_field"
 
@@ -131,3 +132,25 @@ class TestPmReportApiKeyMissing(IntegrationTestCase):
         )
 
         self.assertIsNone(get_api_key())
+
+
+class TestFrontendFlagsForOptionalApps(IntegrationTestCase):
+    def test_get_data_reports_missing_fields(self):
+        with (
+            hide_fields("frappe.get_meta", "Employee", "custom_reporting_manager"),
+            patch("next_pms.timesheet.api.app.has_leave_half_field", return_value=False),
+        ):
+            data = get_data()
+
+        self.assertFalse(data["has_reporting_manager"])
+        self.assertFalse(data["has_leave_half_field"])
+
+    def test_optional_project_fields_lists_filter_fields(self):
+        fields = frappe.get_module("next_pms.www.next-pms.index").optional_project_fields()
+
+        for fieldname in ("custom_business_unit", "custom_industry", "custom_account_manager_"):
+            self.assertIn(fieldname, fields)
+
+    def test_pm_reports_need_llm_urls(self):
+        with patch.dict(frappe.conf, {"llm_summarize_url": "", "llm_status_url": ""}):
+            self.assertFalse(is_pm_report_configured())
