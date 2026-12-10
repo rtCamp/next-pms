@@ -2,6 +2,7 @@ import frappe
 from frappe.utils import add_days, datetime, getdate
 
 from next_pms.timesheet.api.employee import get_employee_daily_working_norm
+from next_pms.utils.user import get_user_emails
 
 BATCH_SIZE = 500
 INITIAL_OFFSET = 0
@@ -28,6 +29,7 @@ def send_reminder(start=INITIAL_OFFSET, limit=BATCH_SIZE):
     if not employees:
         return
     employee_names = [e.name for e in employees]
+    emails = get_user_emails(e.user_id for e in employees)
     email_message = ""
     if reminder_template.use_html:
         email_message = reminder_template.response_html
@@ -52,7 +54,9 @@ def send_reminder(start=INITIAL_OFFSET, limit=BATCH_SIZE):
         hour = reported_time_by_employee(date, daily_norm, employee_hour, employee_leaves)
         if hour >= daily_norm:
             continue
-        user = employee.user_id
+        user = emails.get(employee.user_id)
+        if not user:
+            continue
         args = {
             "date": date,
             "employee": employee,

@@ -400,7 +400,6 @@ def add_comment_to_feedback(feedback: str, comment: str, project: str, reply_to:
         "reference_doctype": "Customer Feedback",
         "reference_name": feedback,
         "content": comment.replace(' data-type="mention"', ""),
-        "comment_email": frappe.session.user,
         "comment_by": get_user_fullname(frappe.session.user),
     }
     if reply_to:

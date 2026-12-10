@@ -15,7 +15,8 @@ PM_USER = "threshold-reminder-pm@example.com"
 VIEWER_USER = "threshold-reminder-viewer@example.com"
 TEMPLATE_NAME = "Project Threshold Reminder Test Template"
 PROJECT_PREFIX = "Threshold Reminder"
-BATCH_QUERY_COUNT = 5
+# Projects, budgets, templates, shares, Projects Managers and their emails: one query each
+BATCH_QUERY_COUNT = 6
 
 
 class TestSendReminderMail(IntegrationTestCase):
@@ -137,8 +138,10 @@ class TestSendReminderMail(IntegrationTestCase):
         sent = self._run_job()
 
         self.assertEqual(set(sent), {self.retainer_over, self.tm_over})
-        self.assertEqual(sent[self.retainer_over]["recipients"], [PM_USER])
-        self.assertEqual(sent[self.tm_over]["recipients"], [PM_USER])
+        # Mailed at the user's address, which from Frappe v17 is not their user ID
+        pm_email = frappe.db.get_value("User", PM_USER, "email")
+        self.assertEqual(sent[self.retainer_over]["recipients"], [pm_email])
+        self.assertEqual(sent[self.tm_over]["recipients"], [pm_email])
 
     def test_template_receives_project_with_budget_rows(self):
         sent = self._run_job()

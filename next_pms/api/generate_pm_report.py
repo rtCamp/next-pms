@@ -121,7 +121,8 @@ def generate_pm_report(
         **({"previous_doc_url": previous_doc_url} if previous_doc_url else {}),
         "user_metadata": {
             "user_name": frappe.utils.get_fullname(frappe.session.user),
-            "user_email": frappe.session.user,
+            # A user ID is not an email address: from Frappe v17 a new user's ID is random
+            "user_email": frappe.get_cached_value("User", frappe.session.user, "email"),
         },
         "github_metadata": get_github_metadata(project_doc, selected_repo=selected_repo, selected_board=selected_board),
         "slack_metadata": {"channel_slug": project_doc.get("custom_slack_channel_slug") or ""},
