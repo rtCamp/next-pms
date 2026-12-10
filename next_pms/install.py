@@ -26,6 +26,8 @@ def after_app_install(app_name):
     if app_name in ("crm", "frappe_crm_xt"):
         install_custom_fields()
         setup_crm_deal_tech_stack_layout()
+    elif app_name == "frappe_slack_connector":
+        install_custom_fields()
 
 
 def setup_crm_deal_tech_stack_layout():

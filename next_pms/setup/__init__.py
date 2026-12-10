@@ -25,10 +25,11 @@ def install_custom_fields():
         if not frappe.db.exists("DocType", doctype):
             continue
         # System generated rows survive Customize Form's "Reset to Defaults".
-        custom_fields[doctype] = [{**df, "is_system_generated": 1} for df in fields]
+        custom_fields[doctype] = [{**df, "is_system_generated": 1} for df in fields if _target_exists(df)]
 
-    # Project.custom_slack_channel_slug links to Slack Channel from frappe_slack_connector, which isn't a
-    # required app. Skip the Link target check, as the fixture import this replaces did.
+    # A site can already hold a link to a missing doctype on these doctypes (our Slack field from before
+    # this check, or another app's field), and saving any field there validates them all. Skip that check
+    # so migrate doesn't fail on it, as the fixture import this replaces did.
     in_fixtures = frappe.flags.in_fixtures
     frappe.flags.in_fixtures = True
     try:
@@ -66,6 +67,15 @@ def install_property_setters():
             validate_fields_for_doctype=False,
             module=ps["module"],
         )
+
+
+def _target_exists(df):
+    """False for a Link or Table field whose doctype isn't installed, e.g. Project.custom_slack_channel_slug
+    → Slack Channel without frappe_slack_connector. A dangling link breaks Customize Form on that doctype.
+    after_app_install adds the field when its app arrives."""
+    if df.get("fieldtype") not in ("Link", "Table", "Table MultiSelect"):
+        return True
+    return bool(frappe.db.exists("DocType", df["options"]))
 
 
 def _load(filename):
