@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Button, dialog, toast } from "frappe-ui";
+import { Button, dialog, toast, Tooltip } from "frappe-ui";
 import {
   List,
   ListCell,
@@ -15,6 +15,7 @@ import ContractDialog from "./ContractDialog.vue";
 import {
   formatContractDate,
   toContractRows,
+  tracksContractHours,
   withContract,
   withEditedContract,
   withoutRow,
@@ -47,11 +48,22 @@ const COLUMNS = [
   { key: "actions", label: "", width: "28px", right: true },
 ] as const;
 
+/** The columns the server works out only on Fixed Cost and Retainer projects. */
+const TRACKED_HOURS = ["hoursUsed", "hoursLeft"] as const;
+
 const { doc, setValue } = useProjectDetails();
 const { tracking, reload: reloadTracking } = useTracking();
 
 const rows = computed(() =>
-  tracking.value?.contracts ? toContractRows(tracking.value.contracts) : null,
+  tracking.value?.contracts
+    ? toContractRows(
+        tracking.value.contracts,
+        tracksContractHours(tracking.value.billing_type),
+      )
+    : null,
+);
+const untrackedHint = computed(
+  () => `Not tracked for ${tracking.value?.billing_type} projects.`,
 );
 
 const addOpen = ref(false);
@@ -167,14 +179,19 @@ function remove(row: ContractRow) {
               <span class="truncate">{{ item.hoursBought }}</span>
             </ListCell>
             <ListCell
+              v-for="key in TRACKED_HOURS"
+              :key="key"
               class="min-w-0 justify-end text-base leading-tighter text-ink-gray-6"
             >
-              <span class="truncate">{{ item.hoursUsed }}</span>
-            </ListCell>
-            <ListCell
-              class="min-w-0 justify-end text-base leading-tighter text-ink-gray-6"
-            >
-              <span class="truncate">{{ item.hoursLeft }}</span>
+              <span v-if="item[key] !== null" class="truncate">{{
+                item[key]
+              }}</span>
+              <Tooltip v-else :text="untrackedHint">
+                <span>
+                  <span aria-hidden="true">—</span>
+                  <span class="sr-only">{{ untrackedHint }}</span>
+                </span>
+              </Tooltip>
             </ListCell>
             <ListCell class="min-w-0 text-base leading-tighter text-ink-gray-6">
               <span class="truncate">{{ item.salesOrder }}</span>

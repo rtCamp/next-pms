@@ -137,7 +137,7 @@ export const TRACKING_HELP = {
     details: [
       "Each contract fills up to its Hours bought before the next one starts, whatever its dates.",
       "Hours left is Hours bought − Hours used. On the last contract it goes below 0 once every contract is used up.",
-      "Hours used and Hours left are worked out only on Fixed Cost and Retainer projects.",
+      "Hours used and Hours left are worked out only on Fixed Cost and Retainer projects. Other billing types show — instead.",
     ],
     wiki: "Project-Detail#contracts",
   },
