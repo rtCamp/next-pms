@@ -40,7 +40,10 @@ def get_data(filters=None, has_bu_field=False):
     start_date = filters.get("from")
     end_date = filters.get("to")
     aggregate = filters.get("aggregate", False)
-    group_by = filters.get("group_by", "business_unit")
+    group_by = filters.get("group_by") or "business_unit"
+    # Without a Business Unit field there is nothing to group by; fall back to the reporting tree.
+    if group_by == "business_unit" and not has_bu_field:
+        group_by = "employee"
     currency = filters.get("currency") or "USD"
     fields = get_employee_fields(has_bu_field)
 
@@ -226,8 +229,8 @@ def get_data(filters=None, has_bu_field=False):
                     if child.get(BU_FIELD_NAME) == emp and child.name in employee_map and child.is_employee
                 ]
                 # Calculate % Capacity for root nodes (group)
-                actual_per = (sum(employee_map[c].percentage_capacity_available for c in child_names)) / len(
-                    child_names
+                actual_per = sum(employee_map[c].percentage_capacity_available for c in child_names) / max(
+                    len(child_names), 1
                 )
             else:
                 child_names = [
@@ -236,8 +239,8 @@ def get_data(filters=None, has_bu_field=False):
                     if child.designation == emp and child.name in employee_map and child.is_employee
                 ]
                 # Calculate % Capacity for root nodes (group)
-                actual_per = (sum(employee_map[c].percentage_capacity_available for c in child_names)) / len(
-                    child_names
+                actual_per = sum(employee_map[c].percentage_capacity_available for c in child_names) / max(
+                    len(child_names), 1
                 )
             hours = sum(employee_map[c].available_capacity for c in child_names)
 
