@@ -31,6 +31,9 @@ const APP_DATA: AppData = {
   currencies: [],
   has_business_unit: false,
   has_industry: false,
+  has_reporting_manager: false,
+  has_leave_half_field: false,
+  can_generate_pm_reports: false,
   backdate_restricted_before: null,
 };
 
@@ -47,7 +50,7 @@ describe("useSession optional-app flags", () => {
     expect(session.canGeneratePmReports).toBe(false);
   });
 
-  it("are false when get_data leaves them out", () => {
+  it("are false when get_data says so", () => {
     setAppData(APP_DATA);
     expect(session.hasReportingManager).toBe(false);
     expect(session.hasLeaveHalfField).toBe(false);
