@@ -7,9 +7,11 @@
  "field_order": [
   "deal",
   "status",
+  "partly_staffed",
   "column_break_project",
   "project",
   "sow_link",
+  "unfilled_roles",
   "error_section",
   "error",
   "summary_section",
@@ -38,6 +40,17 @@
    "read_only": 1
   },
   {
+   "default": "0",
+   "depends_on": "eval:doc.status == 'Allocated'",
+   "description": "Some SOW roles were left unfilled because not enough people were available.",
+   "fieldname": "partly_staffed",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Partly Staffed",
+   "read_only": 1
+  },
+  {
    "fieldname": "column_break_project",
    "fieldtype": "Column Break"
   },
@@ -53,6 +66,13 @@
    "fieldname": "sow_link",
    "fieldtype": "Data",
    "label": "SOW Sheet",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unfilled_roles",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Unfilled Roles",
    "read_only": 1
   },
   {
@@ -87,7 +107,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-23 13:30:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Resource Management",
  "name": "AI Staffing Request",

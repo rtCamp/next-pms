@@ -200,7 +200,7 @@ export const EMPLOYEES: GanttEmployee[] = [
   },
 ];
 
-/** `project` rows: two staffed projects and one with nobody on it. */
+/** `project` rows: two staffed projects, one of them partly staffed by AI, and one with nobody on it. */
 export const PROJECTS: GanttProjectGroup[] = [
   {
     ...ATLAS,
@@ -220,6 +220,10 @@ export const PROJECTS: GanttProjectGroup[] = [
   },
   {
     ...BEACON,
+    staffingGaps: [
+      { role: "Sr FE Dev", needed: 2, filled: 1 },
+      { role: "Designer", needed: 1, filled: 0 },
+    ],
     employees: [
       {
         ...ASHA,
