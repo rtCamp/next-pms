@@ -15,6 +15,7 @@ from next_pms.timesheet.utils.constant import (
     ALLOWED_FILTER_FIELDS,
     EMP_TIMESHEET,
     FILTER_LOOKBACK_WEEKS,
+    NOT_SUBMITTED_STATUS,
 )
 
 from .employee import (
@@ -212,6 +213,14 @@ def build_timesheet_data(
 
     if isinstance(skip_empty_weeks, str):
         skip_empty_weeks = skip_empty_weeks.lower() in ("true", "1")
+
+    # A week with nothing logged reads "Not Submitted", so filtering on that status has to keep
+    # empty weeks. Search and the other filters match logged work, so with one of them an empty
+    # week still cannot match.
+    wants_not_submitted = bool(approval_status) and NOT_SUBMITTED_STATUS in approval_status
+    has_work_filters = bool(search or any(parsed_filters.values()))
+    if wants_not_submitted and not has_work_filters:
+        skip_empty_weeks = False
 
     def generate_week_data(start_date, max_week, employee=None, leaves=None, holidays=None):
         data = {}
