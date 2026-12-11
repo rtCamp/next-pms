@@ -16,9 +16,13 @@ import { errorMessage } from "@/utils/errors";
 import type { EditScheduleRequest } from "./allocationForm";
 import type { AllocationsView } from "./constants";
 import {
+  cancelDaysParams,
   DELETE_MODE_OPTIONS,
   deleteMessage,
   deleteSummary,
+  SEGMENT_DELETE_MODE_OPTIONS,
+  segmentCancellation,
+  type CancelDaysParams,
 } from "./deleteAllocation";
 import type { AllocationRefreshTargets } from "./types";
 
@@ -65,6 +69,11 @@ function createAllocationDialogs(view: AllocationsView) {
     method: "POST",
     immediate: false,
   });
+  const cancelDaysCall = useCall<unknown, CancelDaysParams>({
+    url: "/api/v2/method/next_pms.resource_management.api.allocation.edit_allocation",
+    method: "POST",
+    immediate: false,
+  });
 
   async function runWrite<T>(write: () => Promise<T>): Promise<T> {
     writes.inFlight += 1;
@@ -81,8 +90,9 @@ function createAllocationDialogs(view: AllocationsView) {
   }
 
   /**
-   * Asks before deleting an allocation, with a mode for a recurring one. A failed delete
-   * shows the server's message in the dialog, which stays open.
+   * Asks before deleting an allocation, with a mode for a recurring one. A segment that is
+   * only part of its allocation has its days cancelled instead, so the rest stays. A failed
+   * delete shows the server's message in the dialog, which stays open.
    */
   function confirmDelete(
     data: AllocationEventData,
@@ -94,10 +104,22 @@ function createAllocationDialogs(view: AllocationsView) {
       toast.error("Allocation ID not found");
       return;
     }
+    const segment = segmentCancellation(data);
+    const customerId = page.value?.customerIdFor(data);
+    if (segment && !customerId) {
+      toast.error("Customer not found for this allocation");
+      return;
+    }
     const remove = (mode: DeleteAllocationMode) =>
       runWrite(async () => {
         try {
-          await deleteCall.submit({ name: allocationId, delete_mode: mode });
+          if (segment && customerId && mode !== "all_in_series") {
+            await cancelDaysCall.submit(
+              cancelDaysParams(segment, mode, customerId),
+            );
+          } else {
+            await deleteCall.submit({ name: allocationId, delete_mode: mode });
+          }
         } catch (error) {
           throw new Error(errorMessage(error));
         }
@@ -129,7 +151,7 @@ function createAllocationDialogs(view: AllocationsView) {
           label: "Apply delete to",
           required: true,
           defaultValue: "only_this",
-          options: DELETE_MODE_OPTIONS,
+          options: segment ? SEGMENT_DELETE_MODE_OPTIONS : DELETE_MODE_OPTIONS,
         },
       ],
       onConfirm: ({ values }) => remove(values.mode as DeleteAllocationMode),
