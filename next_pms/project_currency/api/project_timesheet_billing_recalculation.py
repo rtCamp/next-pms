@@ -57,6 +57,8 @@ def recalculate_timesheet_billing(project_id: str, valid_from_date: str, start: 
             timesheet_doc.flags.ignore_validate_update_after_submit = True
             timesheet_doc.flags.costing_calculation_queued = True
             timesheet_doc.ignore_backdated_validation = True
+            # ERPNext's validate checks Task/Project access unless permissions are ignored, as save() below does.
+            timesheet_doc.flags.ignore_permissions = True
             timesheet_doc.validate()
             timesheet_doc.save(ignore_permissions=True)
 
