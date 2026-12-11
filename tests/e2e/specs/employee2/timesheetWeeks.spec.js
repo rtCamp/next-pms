@@ -424,7 +424,8 @@ test.describe("Employee: Personal timesheet weeks", () => {
     await weeks.fillTimeOff({
       from: day(0),
       to: day(2),
-      duration: "First Half",
+      // "First Half" where Leave Application has the half field, else a plain "Half Day".
+      duration: /^(First Half|Half Day)$/,
       type: "Unpaid Time Off",
       reason: "TC216 - half day over several days",
     });

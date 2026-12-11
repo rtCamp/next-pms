@@ -15,6 +15,7 @@ Writes KEY=VALUE lines (the *_ID / *_EMAIL / *_PASS / *_NAME variables the suite
 import os
 
 import frappe
+from frappe.installer import update_site_config
 from frappe.utils import getdate, today
 
 COMPANY = "rtCamp Solutions Pvt. Ltd."
@@ -111,7 +112,12 @@ def site_settings():
     ts.allow_backdated_entries_till_manager = 30
     # The shipped default; a fresh install marks the patch that stores it as done without running it.
     ts.allow_rejected_timesheet_edit_till = 3
+    # The Reports tab shows only where PM reports can be generated (Slack app, LLM URLs and API key).
+    # Placeholders: the tests never get past the server's own checks to call the LLM service.
+    ts.pm_report_api_key = "e2e-placeholder-key"
     ts.save()
+    update_site_config("llm_summarize_url", "http://localhost:9/summarize")
+    update_site_config("llm_status_url", "http://localhost:9/status")
 
     # The Add Leave dialog posts no leave_approver, so HRMS must not demand one.
     frappe.db.set_single_value("HR Settings", "leave_approver_mandatory_in_leave_application", 0)

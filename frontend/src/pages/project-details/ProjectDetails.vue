@@ -14,6 +14,7 @@ import { UnsavedChangesDialog } from "@/components/UnsavedChangesDialog";
 import { useQueryPatch } from "@/composables/useQueryPatch";
 import { provideUnsavedChanges } from "@/composables/useUnsavedChanges";
 import StatusMessage from "@/layout/StatusMessage.vue";
+import { useSession } from "@/session";
 import { errorMessage } from "@/utils/errors";
 import { queryString } from "@/utils/query";
 import AboutSidebar from "./about/AboutSidebar.vue";
@@ -63,6 +64,7 @@ const TAB_PANELS: Partial<Record<ProjectTabKey, Component>> = {
 
 const route = useRoute();
 const patchQuery = useQueryPatch();
+const session = useSession();
 
 // Read once: another project remounts the page (App.vue keys the route view by
 // project), and a write still queued as this page unmounts must not follow the URL.
@@ -80,6 +82,7 @@ const tabs = computed(() =>
   visibleTabs({
     showRagStats: Boolean(window.boot?.show_rag_trigger_page),
     reportsEnabled: Boolean(doc.value?.custom_enable_project_report_generation),
+    canGeneratePmReports: session.canGeneratePmReports,
   }),
 );
 

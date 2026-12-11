@@ -5,6 +5,7 @@ import { selectedTab, visibleTabs } from "./tabs";
 const all = {
   showRagStats: true,
   reportsEnabled: true,
+  canGeneratePmReports: true,
 };
 const values = (flags: typeof all) =>
   visibleTabs(flags).map((tab) => tab.value);
@@ -21,6 +22,7 @@ describe("visibleTabs", () => {
       values({
         showRagStats: false,
         reportsEnabled: false,
+        canGeneratePmReports: true,
       }),
     ).toEqual([
       "overview",
@@ -33,6 +35,15 @@ describe("visibleTabs", () => {
       "to-do",
       "feedback",
     ]);
+  });
+
+  it("hides Reports where the site can't generate reports, even when enabled", () => {
+    expect(values({ ...all, canGeneratePmReports: false })).toEqual(
+      values({ ...all, reportsEnabled: false }),
+    );
+    expect(values({ ...all, canGeneratePmReports: false })).not.toContain(
+      "reports",
+    );
   });
 });
 
