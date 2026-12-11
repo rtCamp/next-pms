@@ -1,3 +1,4 @@
+from collections import Counter
 from collections.abc import Callable
 from datetime import date
 from typing import Any
@@ -120,9 +121,12 @@ def _staff(request) -> None:
         if match.employee not in already_on_project:
             _allocate(project, match)
 
+    unfilled = _unfilled_roles(requirements, matches)
     request.db_set(
         {
             "status": "Allocated",
+            "partly_staffed": int(bool(unfilled)),
+            "unfilled_roles": frappe.as_json(unfilled) if unfilled else None,
             "summary": _summary(project, start, end, requirements, matches, billability),
         }
     )
@@ -260,6 +264,18 @@ def _allocate(project: str, match: MatchedAllocation) -> None:
             "ai_allocation_reason": "\n".join([f"Role: {match.role_label}", *(f"- {r}" for r in match.reasoning)]),
         }
     ).insert(ignore_permissions=True)
+
+
+def _unfilled_roles(
+    requirements: list[ProjectStaffingRequirement], matches: list[MatchedAllocation]
+) -> list[dict[str, str | int]]:
+    """The roles the run couldn't fill, each with the people the SOW needs and how many were found."""
+    filled = Counter(match.role_label for match in matches)
+    return [
+        {"role": req.role_label, "needed": req.team_members_needed, "filled": filled[req.role_label]}
+        for req in requirements
+        if filled[req.role_label] < req.team_members_needed
+    ]
 
 
 def _billability_cell(employee: str, billability: dict[str, dict[str, float]]) -> str:

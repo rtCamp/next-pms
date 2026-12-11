@@ -165,7 +165,7 @@ function mapMembers(
 
 /**
  * A page of the Project endpoint as `GanttGrid` project rows: each project with its
- * dates, customer, manager and remaining hours, and the employees allocated to it with
+ * dates, customer, manager, remaining hours and the roles AI staffing left unfilled, and the employees allocated to it with
  * their allocation segments and days away. `managerNames` maps an employee id to the
  * name shown as the reporting manager.
  */
@@ -188,6 +188,9 @@ export function mapProjectRows(
         ) ?? dateRange,
       projectManager: project.custom_project_manager_name || undefined,
       remainingHours: project.remaining_hours ?? undefined,
+      staffingGaps: project.staffing_gaps?.length
+        ? project.staffing_gaps
+        : undefined,
       employees: mapMembers(allocations, response, managerNames),
     };
   });

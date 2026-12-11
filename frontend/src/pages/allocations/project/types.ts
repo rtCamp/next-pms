@@ -1,3 +1,4 @@
+import type { StaffingGap } from "@/components/GanttGrid";
 import type { AllocationRecord } from "@/pages/allocations/shared/types";
 
 /** An employee of `get_resource_management_project_view_data`, keyed by id. */
@@ -36,6 +37,8 @@ export interface ProjectRecord {
   remaining_hours?: number | null;
   /** The project's allocations in the window, keyed by name. */
   project_allocations?: Record<string, AllocationRecord> | AllocationRecord[];
+  /** Roles AI staffing left unfilled, until its allocations are reviewed; only for AI allocation managers. */
+  staffing_gaps?: StaffingGap[];
 }
 
 /** Response of `get_resource_management_project_view_data` without the hours summary. */

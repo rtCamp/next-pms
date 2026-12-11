@@ -400,6 +400,26 @@ export const ProjectHeaderCardShowsDetails: Story = {
   },
 };
 
+export const PartlyStaffedProjectListsUnfilledRoles: Story = {
+  args: projectVariant,
+  play: async ({ canvasElement }) => {
+    const row = toggle(canvasElement, "Beacon API").closest("tr")!;
+    await expect(within(row).getByText("Partly staffed")).toBeVisible();
+    await expect(
+      within(
+        toggle(canvasElement, "Atlas Redesign").closest("tr")!,
+      ).queryByText("Partly staffed"),
+    ).toBeNull();
+
+    await openCard(toggle(canvasElement, "Beacon API"), "80h remaining");
+    await expect(
+      screen.getByText("Partly staffed: roles still unfilled"),
+    ).toBeVisible();
+    await expect(screen.getByText("Sr FE Dev · 1 of 2 filled")).toBeVisible();
+    await expect(screen.getByText("Designer · 0 of 1 filled")).toBeVisible();
+  },
+};
+
 export const ReadOnlyCardsHaveNoActions: Story = {
   args: { hasRoleAccess: false, canManageAiAllocations: false },
   play: async ({ canvasElement }) => {
