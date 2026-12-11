@@ -255,11 +255,6 @@ def get_columns():
             "fieldtype": "Data",
         },
         {
-            "fieldname": "employee_name",
-            "label": _("Employee Name"),
-            "fieldtype": "Data",
-        },
-        {
             "fieldname": "designation",
             "label": _("Designation"),
             "fieldtype": "Link",
