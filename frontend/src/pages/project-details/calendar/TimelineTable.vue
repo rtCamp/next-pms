@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Avatar } from "frappe-ui";
+import { Avatar, ScrollArea } from "frappe-ui";
 import {
   List,
   ListCell,
@@ -10,7 +10,6 @@ import {
   ListRows,
 } from "frappe-ui/list";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
-import { LINKED_RECORD_ICON } from "@/pages/project-details/to-do/constants";
 import { formatProjectDate } from "@/utils/date";
 import AvatarStack from "./AvatarStack.vue";
 import { isOverdue } from "./calendar";
@@ -41,7 +40,9 @@ function hasColumn(key: TableColumn["key"]) {
   <p v-if="!items.length" class="py-10 text-center text-sm text-ink-gray-4">
     {{ emptyMessage }}
   </p>
-  <div v-else class="overflow-x-auto">
+  <!-- ScrollArea draws a scrollbar on hover in every browser; the native one
+       hides on macOS, which left the actions column out of reach. -->
+  <ScrollArea v-else orientation="horizontal">
     <!-- Rows are separate grids; as subgrids they share the List's tracks, so each
          column fits its widest cell, as React's table does. -->
     <List
@@ -64,12 +65,7 @@ function hasColumn(key: TableColumn["key"]) {
       </ListHeader>
       <ListRows v-slot="{ item }" :items="items" row-key="name">
         <ListRow class="col-span-full py-3 hover:bg-surface-gray-1">
-          <ListCell class="min-w-0 gap-2 text-ink-gray-8">
-            <span
-              class="size-3.5 shrink-0"
-              :class="LINKED_RECORD_ICON[item.type]"
-              aria-hidden="true"
-            />
+          <ListCell class="min-w-0 text-ink-gray-8">
             <ItemHoverCard :item="item">
               <span class="flex min-w-0 items-center gap-2">
                 <span class="max-w-56 truncate text-base-medium">
@@ -134,5 +130,5 @@ function hasColumn(key: TableColumn["key"]) {
         </ListRow>
       </ListRows>
     </List>
-  </div>
+  </ScrollArea>
 </template>
