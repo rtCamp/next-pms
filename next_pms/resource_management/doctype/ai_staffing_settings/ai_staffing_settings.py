@@ -1,12 +1,15 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import flt
 
 from next_pms.resource_management.ai_staffing import crm_xt_installed
 
 
 class AIStaffingSettings(Document):
     def validate(self):
+        if not 0 <= flt(self.min_probability) <= 100:
+            frappe.throw(_("Minimum Deal Probability must be between 0 and 100."))
         if not self.enabled:
             return
         if not crm_xt_installed():

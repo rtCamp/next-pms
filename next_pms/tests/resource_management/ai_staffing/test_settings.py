@@ -20,3 +20,11 @@ class TestAIStaffingSettings(IntegrationTestCase):
 
         with patch.object(ai_staffing_settings, "crm_xt_installed", return_value=False):
             settings.save()
+
+    def test_minimum_probability_is_a_percentage(self):
+        for value in (-1, 101):
+            with self.subTest(value=value):
+                settings = frappe.get_single("AI Staffing Settings")
+                settings.enabled = 0
+                settings.min_probability = value
+                self.assertRaisesRegex(frappe.ValidationError, "between 0 and 100", settings.save)
