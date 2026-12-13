@@ -96,8 +96,10 @@ def _compute_has_more(
     if not parsed_filters:
         parsed_filters = {dt: [] for dt in ALLOWED_FILTER_FIELDS}
 
-    if approval_status:
-        db_statuses = [s for s in approval_status if s != "Not Submitted"]
+    # Empty and unsubmitted weeks read "Not Submitted", so with that status selected, any older
+    # Timesheet means there are older weeks to show, whatever the other selected statuses are.
+    if approval_status and NOT_SUBMITTED_STATUS not in approval_status:
+        db_statuses = approval_status
     else:
         db_statuses = None
 

@@ -85,3 +85,16 @@ class TestPersonalStatusFilter(IntegrationTestCase):
 
     def test_other_status_filter_still_skips_empty_weeks(self):
         self.assertEqual(self.weeks(approval_status=["Approved"]), {})
+
+    def test_not_submitted_with_other_status_reports_older_weeks(self):
+        # The one-week page holds only the empty week. The logged week below it reads "Not
+        # Submitted" too, so the page must report more even with "Approval Pending" also selected.
+        res = get_timesheet_data(
+            employee=self.employee,
+            start_date=QUERY_START,
+            max_week=1,
+            skip_empty_weeks=True,
+            approval_status=["Not Submitted", "Approval Pending"],
+        )
+        self.assertEqual([str(week["start_date"]) for week in res["data"].values()], [EMPTY_WEEK_MON])
+        self.assertTrue(res["has_more"])
