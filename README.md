@@ -2,7 +2,7 @@
 <img src="next_pms/public/next-pms-logo.png" height="128" width="128" alt="Next PMS Logo">
 <h2>Next PMS</h2>
 <br>
-<b>Next PMS</b> is a Frappe app with a modern React frontend, built to enhance timesheet, project, and resource management in ERPNext.
+<b>Next PMS</b> is a Frappe app with a modern Vue frontend, built to enhance timesheet, project, and resource management in ERPNext.
 </div>
 <br>
 
@@ -16,13 +16,16 @@
 
 ## Key Features
 
-1. **Enhanced Timesheets**: Improved timesheet creation for employees with a React-based UI, allowing employees to make time entries from a single screen.
+1. **Enhanced Timesheets**: Employees log their time for the whole week from a single screen.
 2. **Streamlined Project Billing**: Simplifies the billing process by integrating project-specific rates and billing information.
 3. **Resource Management**: Easily allocate resources across multiple projects and track the people working on each project and its progress.
-4. **Simplified Workflows**: Managers can quickly work with timesheets, approve or reject them, and view the information in several ways.
+4. **Simplified Workflows**: Managers review, approve or reject timesheets, and can add or correct time for the people they manage.
 5. **Custom Views**: Save your frequently used filters, ensuring quick access to the most relevant information.
 6. **Reports**: Customized reports around resource management, budget burn, timesheets and more.
-7. **Project Command Center**: Every project gets its own workspace with Overview, Calendar, Tracking, Risks, Notes, Email and To-do tabs, bringing budget burn, invoices, milestones and client conversations onto a single page.
+7. **Project Command Center**: Every project gets its own workspace with Overview, Calendar, Tracking, Risks, Growth, Notes, Email, ToDos and Feedback tabs, bringing budget burn, invoices, milestones and client conversations onto a single page.
+8. **Dashboards**: Leadership and manager dashboards for revenue, cost, utilisation and capacity.
+9. **Role-based Access**: PMS roles and role profiles decide who can see and change timesheets, projects, allocations and dashboards.
+10. **AI Staffing**: Optionally staff qualifying CRM deals with tentative allocations that managers review and approve.
 
 <details>
 <summary><b>Screenshots</b></summary>
@@ -113,38 +116,46 @@
 ## Under the Hood
 
 - [**Frappe Framework**](https://github.com/frappe/frappe): A full-stack web application framework written in Python and JavaScript, providing the backend, database layer, user authentication and REST API for Next PMS.
-- [**Frappe UI React**](https://github.com/rtCamp/frappe-ui-react): A React component library for building modern single-page applications on top of the Frappe Framework, used for the Next PMS frontend.
+- [**Frappe UI**](https://github.com/frappe/frappe-ui): A Vue 3 component library for building modern single-page applications on top of the Frappe Framework, used for the Next PMS frontend.
 
 ## Prerequisites
 
-Install the following apps before installing Next PMS:
+Next PMS needs these apps on your site:
 
 - [ERPNext](https://github.com/frappe/erpnext) - core ERP for projects, billing, customers and accounting that Next PMS builds on
 - [Frappe HR](https://github.com/frappe/hrms) - HRMS for employees, leaves and attendance used by timesheets and resource planning
-- [Frappe Comment XT](https://github.com/rtCamp/frappe-comment-xt) - extended comments with mentions used across notes and feedback
 
-These apps are optional but recommended:
+These apps are optional. Without them Next PMS still works and leaves out the features they add:
 
-- [Frappe Gmail Thread](https://github.com/rtCamp/frappe-gmail-thread) - brings GMail conversations into Frappe, powering the project Email tab
-- [Frappe Slack Connector](https://github.com/rtCamp/frappe-slack-connector) - Slack notifications for approvals and leaves
+- [Frappe Comment XT](https://github.com/rtCamp/frappe-comment-xt) - adds replies to Customer Feedback comments; without it they're flat
+- [Frappe Gmail Thread](https://github.com/rtCamp/frappe-gmail-thread) - brings Gmail conversations into the project Email tab
+- [Frappe Slack Connector](https://github.com/rtCamp/frappe-slack-connector) - Slack notifications for approvals and leaves, and the Slack channel that project reports are generated for
+- [Frappe CRM XT](https://github.com/rtCamp/frappe-crm-xt) - adds the CRM deal fields that AI Staffing reads; needs [Frappe CRM](https://github.com/frappe/crm)
+
+See [Integrations](https://github.com/rtCamp/next-pms/wiki/Integrations) for what each one enables.
 
 ## Installation and Setup
 
-1. Get the apps using the Bench CLI. Skip the optional ones if you don't need them.
+1. Get the required apps and Next PMS using the Bench CLI.
 
    ```bash
    bench get-app erpnext --branch version-16
    bench get-app hrms --branch version-16
-   bench get-app frappe_comment_xt https://github.com/rtCamp/frappe-comment-xt --branch version-16
-   bench get-app frappe_gmail_thread https://github.com/rtCamp/frappe-gmail-thread --branch version-16
-   bench get-app frappe_slack_connector https://github.com/rtCamp/frappe-slack-connector --branch version-16
    bench get-app next_pms https://github.com/rtCamp/next-pms --branch version-16
    ```
 
-2. Install the apps on your site. Leave out any optional app you skipped.
+   Get any optional apps you want as well:
 
    ```bash
-   bench --site [site-name] install-app erpnext hrms frappe_comment_xt frappe_gmail_thread frappe_slack_connector next_pms
+   bench get-app frappe_comment_xt https://github.com/rtCamp/frappe-comment-xt --branch version-16
+   bench get-app frappe_gmail_thread https://github.com/rtCamp/frappe-gmail-thread --branch version-16
+   bench get-app frappe_slack_connector https://github.com/rtCamp/frappe-slack-connector --branch version-16
+   ```
+
+2. Install the apps on your site. Add any optional apps you got to the same command.
+
+   ```bash
+   bench --site [site-name] install-app erpnext hrms next_pms
    ```
 
 3. Migrate the site and restart.
@@ -154,7 +165,13 @@ These apps are optional but recommended:
    bench restart
    ```
 
-4. Continue your site setup by following the [Setup Guide](https://github.com/rtCamp/next-pms/wiki#setup).
+4. Finish the one-time [First-Run Setup](https://github.com/rtCamp/next-pms/wiki/First-Run-Setup) before people start logging time.
+
+See [Installation](https://github.com/rtCamp/next-pms/wiki/Installation) on the wiki for more details.
+
+## Local Development
+
+To set up a development site, follow the steps in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 For local development, check out our dev-tool for seamlessly building Frappe apps: [frappe-manager](https://github.com/rtCamp/Frappe-Manager)
 
