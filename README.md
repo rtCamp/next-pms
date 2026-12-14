@@ -150,9 +150,11 @@ See [Integrations](https://github.com/rtCamp/next-pms/wiki/Integrations) for wha
    bench get-app frappe_comment_xt https://github.com/rtCamp/frappe-comment-xt --branch version-16
    bench get-app frappe_gmail_thread https://github.com/rtCamp/frappe-gmail-thread --branch version-16
    bench get-app frappe_slack_connector https://github.com/rtCamp/frappe-slack-connector --branch version-16
+   bench get-app crm --branch version-16
+   bench get-app frappe_crm_xt https://github.com/rtCamp/frappe-crm-xt --branch version-16
    ```
 
-2. Install the apps on your site. Add any optional apps you got to the same command.
+2. Install the apps on your site. Add any optional apps you got to the same command. For CRM XT, list `crm` before `frappe_crm_xt`.
 
    ```bash
    bench --site [site-name] install-app erpnext hrms next_pms
@@ -165,6 +167,8 @@ See [Integrations](https://github.com/rtCamp/next-pms/wiki/Integrations) for wha
    bench restart
    ```
 
+   If you use [frappe-manager](https://github.com/rtCamp/Frappe-Manager), you may need to run `fm restart` to provision the worker queues.
+
 4. Finish the one-time [First-Run Setup](https://github.com/rtCamp/next-pms/wiki/First-Run-Setup) before people start logging time.
 
 See [Installation](https://github.com/rtCamp/next-pms/wiki/Installation) on the wiki for more details.
@@ -174,8 +178,6 @@ See [Installation](https://github.com/rtCamp/next-pms/wiki/Installation) on the 
 To set up a development site, follow the steps in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 For local development, check out our dev-tool for seamlessly building Frappe apps: [frappe-manager](https://github.com/rtCamp/Frappe-Manager)
-
-NOTE: If using `frappe-manager`, you may need to run `fm restart` to provision the worker queues.
 
 ## Contribution Guide
 
