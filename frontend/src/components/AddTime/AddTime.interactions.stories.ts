@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
+import { ref } from "vue";
 import { dayjs } from "frappe-ui";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import AddTime from "./AddTime.vue";
 import visual from "./AddTime.stories";
 import { EVENTS, PREFILLED } from "./AddTime.fixtures";
+import type { AddTimeEntry } from "./types";
 
 const meta = {
   ...visual,
@@ -165,6 +167,36 @@ export const CalendarEventsFillTheEntry: Story = {
     );
     await waitFor(() => expect(comment).not.toHaveTextContent("Daily standup"));
     await expect(duration).toHaveValue("01:00");
+  },
+};
+
+/** Bound like AddTimeDialog binds it: the event's comment survives the duration write after it. */
+export const CalendarEventSavesItsComment: Story = {
+  args: { prefill: PREFILLED, calendarSetup: true, calendarEvents: EVENTS },
+  render: (args) => ({
+    components: { AddTime },
+    setup: () => ({ args, entry: ref<AddTimeEntry>() }),
+    template: `<AddTime v-bind="args" v-model:entry="entry" />`,
+  }),
+  play: async ({ args }) => {
+    const body = within(await dialog());
+    await userEvent.click(
+      body.getByRole("checkbox", { name: "Add calendar events" }),
+    );
+    await userEvent.click(
+      await body.findByRole("checkbox", { name: "Daily standup" }),
+    );
+    await userEvent.click(body.getByRole("button", { name: "Save and close" }));
+    await waitFor(() =>
+      expect(args.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          duration: 0.5,
+          comment: expect.stringContaining("Daily standup | 30m"),
+        }),
+        false,
+      ),
+    );
+    await expect(body.queryByText("Please enter a comment.")).toBeNull();
   },
 };
 
