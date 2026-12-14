@@ -93,6 +93,13 @@ jobs:
           bench --site test_site set-config host_name http://localhost:8000
           bench build --app next_pms # links public/ into sites/assets
 
+      # Assets are skipped, but saving a Custom Field validates the doctype's Vue Component islands
+      - name: Register island stubs
+        working-directory: /home/runner/frappe-bench/sites
+        run: |
+          ../env/bin/python "$GITHUB_WORKSPACE/.github/scripts/register_island_stubs.py" test_site
+          bench --site test_site clear-cache
+
       - name: Seed site
         working-directory: /home/runner/frappe-bench
         run: |

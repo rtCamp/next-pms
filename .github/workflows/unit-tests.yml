@@ -181,6 +181,13 @@ jobs:
         env:
           CI: "Yes"
 
+      # Assets are skipped, but saving a Custom Field validates the doctype's Vue Component islands
+      - name: Register island stubs
+        working-directory: /home/runner/frappe-bench/sites
+        run: |
+          ../env/bin/python "$GITHUB_WORKSPACE/.github/scripts/register_island_stubs.py" test_site
+          bench --site test_site clear-cache
+
       - name: Run tests
         working-directory: /home/runner/frappe-bench
         run: |
