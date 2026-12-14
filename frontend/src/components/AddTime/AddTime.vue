@@ -72,8 +72,18 @@ useEditorAttributes(editorRef, () => ({
   "aria-label": "Comment",
 }));
 
+// A bound model reads the parent's prop, which lags a write until the parent re-renders,
+// so back-to-back updates (a calendar event's comment, then its duration) build on this.
+let written: AddTimeEntry | null = null;
+watch(entry, () => (written = null), { flush: "sync" });
+
+function setEntry(value: AddTimeEntry) {
+  entry.value = value;
+  written = value;
+}
+
 function update(patch: Partial<AddTimeEntry>) {
-  entry.value = { ...entry.value, ...patch };
+  setEntry({ ...(written ?? entry.value), ...patch });
   for (const key of Object.keys(patch)) {
     delete errors[key as keyof AddTimeErrors];
   }
@@ -87,7 +97,7 @@ function clearErrors() {
 }
 
 function resetEntry(patch: Partial<AddTimeEntry> = {}) {
-  entry.value = { ...entryFromPrefill(props.prefill), ...patch };
+  setEntry({ ...entryFromPrefill(props.prefill), ...patch });
   // An input-mode combobox shows its query, so a kept selection keeps its label there.
   employeeQuery.value = entry.value.employeeLabel;
   projectQuery.value = entry.value.projectLabel;
