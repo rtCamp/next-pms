@@ -1,6 +1,8 @@
 import frappe
 from frappe.utils import get_weekdays, getdate
 
+from next_pms.utils.user import get_user_emails
+
 
 def send_reminder():
     setting = frappe.get_doc("Timesheet Settings")
@@ -52,4 +54,8 @@ def send_reminder():
     message = frappe.render_template(email_message)  # nosemgrep - trusted Email Template from DB
     subject = frappe.render_template(email_subject)  # nosemgrep - trusted Email Template from DB
 
-    frappe.sendmail(recipients=users, subject=subject, message=message)
+    # Has Role holds user IDs, which from Frappe v17 are not email addresses
+    recipients = list(get_user_emails(users).values())
+    if not recipients:
+        return
+    frappe.sendmail(recipients=recipients, subject=subject, message=message)

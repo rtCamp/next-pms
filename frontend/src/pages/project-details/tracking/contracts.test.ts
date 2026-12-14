@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   toContractRows,
+  tracksContractHours,
   validateContract,
   withContract,
   withEditedContract,
@@ -45,20 +46,42 @@ describe("validateContract", () => {
   });
 });
 
+describe("tracksContractHours", () => {
+  it.each(["Fixed Cost", "Retainer"])("tracks %s", (billingType) => {
+    expect(tracksContractHours(billingType)).toBe(true);
+  });
+
+  it.each(["Time and Material", "Non-Billable", "", null, undefined])(
+    "doesn't track %j",
+    (billingType) => {
+      expect(tracksContractHours(billingType)).toBe(false);
+    },
+  );
+});
+
 describe("toContractRows", () => {
+  const contract = {
+    name: "",
+    start_date: "2026-01-01",
+    end_date: "2026-01-31",
+    hours_purchased: 10.456,
+    consumed_hours: 2,
+    remaining_hours: 8.456,
+    sales_order: "SO-1",
+    sales_invoice: null,
+  };
+
+  it("leaves out the hours used and left when they aren't tracked", () => {
+    const [row] = toContractRows([{ ...contract, remaining_hours: 0 }], false);
+    expect(row).toMatchObject({
+      hoursBought: "10.46",
+      hoursUsed: null,
+      hoursLeft: null,
+    });
+  });
+
   it("formats the hours and falls back for the id", () => {
-    const [row] = toContractRows([
-      {
-        name: "",
-        start_date: "2026-01-01",
-        end_date: "2026-01-31",
-        hours_purchased: 10.456,
-        consumed_hours: 2,
-        remaining_hours: 8.456,
-        sales_order: "SO-1",
-        sales_invoice: null,
-      },
-    ]);
+    const [row] = toContractRows([contract], true);
     expect(row).toMatchObject({
       id: "SO-1",
       hoursBought: "10.46",

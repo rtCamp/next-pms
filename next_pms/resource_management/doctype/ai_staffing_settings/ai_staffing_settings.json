@@ -9,6 +9,7 @@
   "qualifying_stages",
   "column_break_window",
   "start_window_days",
+  "min_probability",
   "google_section",
   "google_service_account_json"
  ],
@@ -45,6 +46,12 @@
    "non_negative": 1
   },
   {
+   "description": "A deal qualifies only when its probability is at least this much. Leave at 0 to staff deals of any probability.",
+   "fieldname": "min_probability",
+   "fieldtype": "Percent",
+   "label": "Minimum Deal Probability"
+  },
+  {
    "fieldname": "google_section",
    "fieldtype": "Section Break",
    "label": "Google Sheets"
@@ -59,7 +66,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-18 12:00:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Resource Management",
  "name": "AI Staffing Settings",

@@ -39,7 +39,7 @@ const taskLogOpen = computed({
   </div>
   <LoadingOverlay v-else :active="timesheet.isFilterRequest">
     <p
-      v-if="weeks.length === 0"
+      v-if="weeks.length === 0 && !timesheet.hasMoreWeeks"
       class="flex items-center justify-center text-base text-ink-gray-7"
     >
       No data found

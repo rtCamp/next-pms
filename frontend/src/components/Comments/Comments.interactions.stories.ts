@@ -46,6 +46,20 @@ export const OwnAndOthersComments: Story = {
   },
 };
 
+export const RepliesOff: Story = {
+  args: { allowReplies: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.queryByRole("button", { name: "Reply" }),
+    ).not.toBeInTheDocument();
+    const own = commentBy(canvasElement, "Jane Doe", 1);
+    await expect(
+      within(own).getByRole("button", { name: "Edit" }),
+    ).toBeInTheDocument();
+  },
+};
+
 export const CanManageAllComments: Story = {
   args: { canManageAllComments: true },
   play: async ({ canvasElement }) => {

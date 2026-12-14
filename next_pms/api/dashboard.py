@@ -30,6 +30,7 @@ from next_pms.next_projects.api.project_timeline_item import enrich_timeline_ite
 from next_pms.permissions.capabilities import ALL, require_capability
 from next_pms.permissions.scope import get_employee_scope, get_managed_projects
 from next_pms.resource_management.api.utils.query import attach_extra_entries, get_employee_leaves
+from next_pms.timesheet.api import get_count
 from next_pms.timesheet.api.employee import get_employee_daily_working_norm, get_employee_from_user
 
 
@@ -47,23 +48,18 @@ def get_active_projects_count(client: str | None = None, project: str | None = N
 
 @whitelist(methods=["GET"])
 def get_at_risk_projects_count(client: str | None = None, project: str | None = None) -> int:
-    scope = require_capability("allocation_widgets")
+    """Open Red or Amber projects the user can read: the same set the card's projects-list link shows."""
+    require_capability("allocation_widgets")
 
     filters = {
-        "is_active": "Yes",
+        "status": "Open",
         "custom_project_rag_status": ["in", ["Red", "Amber"]],
     }
     if client:
         filters["customer"] = client
     if project:
         filters["name"] = project
-    if scope != ALL:
-        managed = get_managed_projects(frappe.session.user)
-        if not managed or (project and project not in managed):
-            return 0
-        if not project:
-            filters["name"] = ["in", list(managed)]
-    return frappe.db.count("Project", filters=filters)
+    return get_count("Project", filters=filters)
 
 
 @whitelist(methods=["GET"])

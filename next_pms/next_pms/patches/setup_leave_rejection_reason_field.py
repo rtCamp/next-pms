@@ -1,5 +1,5 @@
-from next_pms.install import setup_leave_rejection_reason_field
+from next_pms.setup import install
 
 
 def execute():
-    setup_leave_rejection_reason_field()
+    install()

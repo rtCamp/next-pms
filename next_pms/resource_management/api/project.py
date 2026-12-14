@@ -7,9 +7,11 @@ from frappe.email.doctype.auto_email_report.auto_email_report import DATE_FORMAT
 from frappe.utils import add_days, cint
 
 from next_pms.permissions.project import get_project_scope
+from next_pms.resource_management.ai_staffing.review import get_staffing_gaps
 from next_pms.resource_management.api.utils.helpers import (
     add_customer_data_if_not_exists,
     allocation_hours_for_date,
+    can_manage_ai_allocations,
     convert_ctc_to_allocation_currency,
     filter_project_list,
     get_dates_date,
@@ -123,6 +125,9 @@ def get_resource_management_project_view_data(
               the requested window). When no allocation-level filter
               (is_billable / allocation_status) is active, projects with at least
               one allocation in the window are listed before projects with none.
+              For callers who manage AI allocations, a project AI staffing left
+              partly staffed also carries staffing_gaps: the unfilled roles, each
+              with role, needed and filled, until its AI allocations are reviewed.
             - customer (dict): customer metadata referenced by the allocations.
             - employees (dict): employee metadata keyed by employee id for the
               employees appearing in the allocations. Blank custom_working_hours /
@@ -139,7 +144,7 @@ def get_resource_management_project_view_data(
             - permissions (dict): the caller's read/write/delete flags.
     """
     permissions = resource_api_permissions_check()
-    return _get_resource_management_project_view_data(
+    res = _get_resource_management_project_view_data(
         json.dumps(permissions),
         frappe.utils.today(),
         date,
@@ -159,6 +164,13 @@ def get_resource_management_project_view_data(
         is_ai_created,
         project_scope=json.dumps(get_project_scope()),
     )
+    # Outside the cache: a run or a review changes the gaps without touching these arguments.
+    if can_manage_ai_allocations():
+        gaps = get_staffing_gaps([project["name"] for project in res["data"]])
+        for project in res["data"]:
+            if project["name"] in gaps:
+                project["staffing_gaps"] = gaps[project["name"]]
+    return res
 
 
 @redis_cache()

@@ -12,8 +12,9 @@ export interface ContractRow {
   endDate: string;
   hoursBought: string;
   hoursBoughtRaw: number;
-  hoursUsed: string;
-  hoursLeft: string;
+  /** Null when the billing type doesn't track contract hours. */
+  hoursUsed: string | null;
+  hoursLeft: string | null;
   salesOrder: string;
   salesInvoice: string;
 }
@@ -36,7 +37,18 @@ export interface ContractForm {
 
 export type ContractErrors = Partial<Record<keyof ContractForm, string>>;
 
-export function toContractRows(contracts: TrackingContract[]): ContractRow[] {
+/** Billing types whose contracts get Hours used and Hours left worked out. */
+const HOUR_TRACKED_BILLING_TYPES = new Set(["Fixed Cost", "Retainer"]);
+
+/** Whether the server works out Hours used and Hours left for this billing type. */
+export function tracksContractHours(billingType: string | null | undefined) {
+  return HOUR_TRACKED_BILLING_TYPES.has(billingType ?? "");
+}
+
+export function toContractRows(
+  contracts: TrackingContract[],
+  tracksHours: boolean,
+): ContractRow[] {
   return contracts.map((contract, index) => ({
     id:
       contract.name ||
@@ -48,8 +60,8 @@ export function toContractRows(contracts: TrackingContract[]): ContractRow[] {
     endDate: contract.end_date,
     hoursBought: formatNumber(contract.hours_purchased),
     hoursBoughtRaw: contract.hours_purchased,
-    hoursUsed: formatNumber(contract.consumed_hours),
-    hoursLeft: formatNumber(contract.remaining_hours),
+    hoursUsed: tracksHours ? formatNumber(contract.consumed_hours) : null,
+    hoursLeft: tracksHours ? formatNumber(contract.remaining_hours) : null,
     salesOrder: contract.sales_order ?? "",
     salesInvoice: contract.sales_invoice ?? "",
   }));

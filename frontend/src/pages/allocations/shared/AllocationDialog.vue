@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
 import {
   Avatar,
   Button,
@@ -14,6 +14,7 @@ import {
 } from "frappe-ui";
 import { DurationInput } from "@/components/DurationInput";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
+import { useRefocusOnErrorClear } from "@/composables/useRefocusOnErrorClear";
 import AiRemark from "./AiRemark.vue";
 import {
   RECURRENCE_OPTIONS,
@@ -89,6 +90,10 @@ const dateError = computed(
   () => state.errors.fromDate ?? state.errors.toDate ?? "",
 );
 
+useRefocusOnErrorClear(
+  useTemplateRef("repeatInput"),
+  () => state.errors.repeatFor,
+);
 const repeatFor = computed({
   get: () => form.repeatFor ?? "",
   set: (value: string | number) => {
@@ -328,6 +333,7 @@ function avatarOf(option: unknown) {
           </div>
           <TextInput
             id="repeat-for"
+            ref="repeatInput"
             v-model="repeatFor"
             required
             type="number"

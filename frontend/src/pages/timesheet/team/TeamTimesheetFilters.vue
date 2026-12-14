@@ -6,12 +6,17 @@ import { InfoHoverCard } from "@/components/InfoHoverCard";
 import type { ApprovalStatusValue } from "@/components/ApprovalStatus";
 import { useDebouncedSearch } from "@/composables/useDebouncedSearch";
 import ApprovalStatusFilter from "@/pages/timesheet/ApprovalStatusFilter.vue";
-import { TEAM_TIMESHEET_FILTER_FIELDS } from "@/pages/timesheet/constants";
+import {
+  TEAM_BUSINESS_UNIT_FIELD,
+  TEAM_TIMESHEET_FILTER_FIELDS,
+} from "@/pages/timesheet/constants";
+import { useSession } from "@/session";
 import { TEAM_TIMESHEET_HELP } from "./help";
 import ReportsToFilter from "./ReportsToFilter.vue";
 import { useTeamTimesheet } from "./useTeamTimesheet";
 
 const timesheet = useTeamTimesheet();
+const session = useSession();
 
 const search = useDebouncedSearch(
   () => timesheet.filters.search,
@@ -27,6 +32,13 @@ const approvalStatus = computed({
   get: () => timesheet.filters.approvalStatus ?? [],
   set: (value: ApprovalStatusValue[]) => timesheet.setApprovalStatus(value),
 });
+
+const filterFields = computed(() =>
+  TEAM_TIMESHEET_FILTER_FIELDS.filter(
+    (field) =>
+      session.hasBusinessUnit || field.name !== TEAM_BUSINESS_UNIT_FIELD,
+  ),
+);
 
 const compositeFilters = computed({
   get: () => timesheet.filters.compositeFilters,
@@ -60,7 +72,7 @@ const externalFilterCount = computed(
     </div>
     <Filter
       v-model="compositeFilters"
-      :fields="TEAM_TIMESHEET_FILTER_FIELDS"
+      :fields="filterFields"
       align="end"
       :external-filter-count="externalFilterCount"
       @clear-all="timesheet.resetFilters()"

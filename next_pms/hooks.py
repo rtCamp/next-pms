@@ -4,7 +4,7 @@ app_publisher = "rtCamp"
 app_description = "Simplified Project Management System"
 app_email = "frappe@rtcamp.com"
 app_license = "GNU AFFERO GENERAL PUBLIC LICENSE (v3)"
-required_apps = ["frappe/erpnext", "frappe/hrms", "rtCamp/frappe_comment_xt"]
+required_apps = ["frappe/erpnext", "frappe/hrms"]
 
 
 # Includes in <head>
@@ -148,42 +148,6 @@ has_permission = {
 }
 
 
-fixtures = [
-    {
-        "dt": "Property Setter",
-        "filters": [
-            [
-                "module",
-                "in",
-                [
-                    "Next PMS",
-                    "Project Currency",
-                    "Timesheet",
-                    "Resource Management",
-                    "Next Projects",
-                ],
-            ]
-        ],
-    },
-    {
-        "dt": "Custom Field",
-        "filters": [
-            [
-                "module",
-                "in",
-                [
-                    "Next PMS",
-                    "Project Currency",
-                    "Timesheet",
-                    "Resource Management",
-                    "Next Projects",
-                ],
-            ]
-        ],
-    },
-]
-
-
 # DocType Class
 # ---------------
 # Extend standard doctype classes
@@ -223,7 +187,12 @@ before_tests = "next_pms.tests.setup"
 
 after_install = "next_pms.install.after_install"
 
-after_migrate = ["next_pms.api.whats_new.refresh_releases", "next_pms.after_migrate.migrate_indexes"]
+# Custom Fields and Property Setters live in next_pms/setup/*.json, not in fixtures.
+after_migrate = [
+    "next_pms.setup.install",
+    "next_pms.api.whats_new.refresh_releases",
+    "next_pms.after_migrate.migrate_indexes",
+]
 
 persistent_cache_keys = ["next_pms:whats_new:*"]
 

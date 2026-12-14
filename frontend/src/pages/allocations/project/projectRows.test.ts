@@ -98,6 +98,20 @@ describe("mapProjectRows", () => {
     });
   });
 
+  it("passes on the roles AI staffing left unfilled, and drops an empty list", () => {
+    const gap = { role: "Designer", needed: 1, filled: 0 };
+    const [atlas, beacon] = mapProjectRows(
+      response({
+        data: [
+          { name: "PROJ-1", staffing_gaps: [gap] },
+          { name: "PROJ-2", staffing_gaps: [] },
+        ],
+      }),
+    );
+    expect(atlas.staffingGaps).toEqual([gap]);
+    expect(beacon.staffingGaps).toBeUndefined();
+  });
+
   it("prefers the project's customer and falls back to the allocations' dates", () => {
     const [atlas] = mapProjectRows(
       response({

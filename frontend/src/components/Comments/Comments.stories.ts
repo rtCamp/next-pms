@@ -35,6 +35,14 @@ export const Loading: Story = { args: { isLoading: true } };
 
 export const Updating: Story = { args: { isUpdating: true } };
 
+/** No Reply action, for a backend that can't store replies. */
+export const RepliesOff: Story = {
+  args: {
+    comments: THREAD.map((c) => ({ ...c, replies: [] })),
+    allowReplies: false,
+  },
+};
+
 export const WithInputAvatar: Story = {
   args: {
     comments: [],

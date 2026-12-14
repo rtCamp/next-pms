@@ -6,6 +6,7 @@ from next_pms.resource_management.api.utils.query import (
     get_employee_leaves,
 )
 from next_pms.utils.employee import generate_flat_tree
+from next_pms.utils.user import get_user_emails
 
 SKIP_WEEKENDS = [5, 6]  # Saturday and Sunday
 
@@ -140,11 +141,14 @@ def send_reminder():
         return
 
     template = get_doc("Email Template", doc.allocation_email_template)
+    emails = get_user_emails(arg["user_id"] for arg in args)
 
     for arg in args:
+        if not emails.get(arg["user_id"]):
+            continue
         message = render_template(  # nosemgrep - trusted Email Template from DB
             template.response if not template.use_html else template.response_html, arg
         )
         subject = render_template(template.subject, arg)  # nosemgrep - trusted Email Template from DB
         sender = template.custom_sender_email if hasattr(template, "custom_sender_email") else None
-        sendmail(recipients=arg["user_id"], subject=subject, message=message, sender=sender)
+        sendmail(recipients=emails[arg["user_id"]], subject=subject, message=message, sender=sender)

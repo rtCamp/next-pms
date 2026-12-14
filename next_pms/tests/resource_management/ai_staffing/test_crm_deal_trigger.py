@@ -27,10 +27,11 @@ class TestCRMDealTrigger(IntegrationTestCase):
         self.enqueue = enqueue.start()
         self.addCleanup(enqueue.stop)
 
-    def set_enabled(self, enabled: bool):
+    def set_enabled(self, enabled: bool, min_probability: float | None = None):
         settings = frappe.get_single("AI Staffing Settings")
         settings.enabled = enabled
         settings.start_window_days = 30
+        settings.min_probability = min_probability
         settings.set("qualifying_stages", [{"sales_stage": STAGE}])
         settings.save()
 
@@ -76,6 +77,35 @@ class TestCRMDealTrigger(IntegrationTestCase):
                 deal = make_deal(**values)
                 self.assertFalse(frappe.db.exists("AI Staffing Request", deal))
         self.assertEqual(self.queued(), [])
+
+    def test_deals_below_the_minimum_probability_are_left_alone(self):
+        self.set_enabled(True, min_probability=60)
+
+        below = self.qualifying_deal(probability=59)
+        at = self.qualifying_deal(probability=60)
+
+        self.assertFalse(frappe.db.exists("AI Staffing Request", below))
+        self.assertEqual(frappe.db.get_value("AI Staffing Request", at, "status"), "Pending")
+        self.assertEqual(self.queued(), [RUN])
+
+    def test_raising_the_probability_to_the_minimum_queues_the_deal(self):
+        self.set_enabled(True, min_probability=60)
+        deal = self.qualifying_deal(probability=40)
+        self.assertEqual(self.queued(), [])
+
+        doc = frappe.get_doc("CRM Deal", deal)
+        doc.probability = 75
+        doc.save(ignore_permissions=True)
+
+        self.assertEqual(frappe.db.get_value("AI Staffing Request", deal, "status"), "Pending")
+        self.assertEqual(self.queued(), [RUN])
+
+    def test_an_empty_minimum_probability_ignores_probability(self):
+        # CRM swaps a 0 probability for the status's default, which may be 0 too.
+        deal = self.qualifying_deal(probability=0)
+
+        self.assertEqual(frappe.db.get_value("AI Staffing Request", deal, "status"), "Pending")
+        self.assertEqual(self.queued(), [RUN])
 
     def test_nothing_runs_while_disabled(self):
         self.set_enabled(False)

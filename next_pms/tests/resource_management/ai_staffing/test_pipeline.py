@@ -6,6 +6,7 @@ from frappe.tests import IntegrationTestCase
 
 from next_pms.resource_management.ai_staffing import crm_xt_installed, data
 from next_pms.resource_management.ai_staffing.pipeline import run_staffing, sync_project_value
+from next_pms.resource_management.ai_staffing.review import get_staffing_gaps
 from next_pms.tests.resource_management.ai_staffing.utils import (
     ORGANIZATION,
     make_deal,
@@ -46,7 +47,12 @@ class TestAIStaffingPipeline(IntegrationTestCase):
             )
         with transaction_kept_open(), mocked_sheet(tabs):
             run_staffing(deal)
-        return frappe.db.get_value("AI Staffing Request", deal, ["status", "project", "error", "summary"], as_dict=True)
+        return frappe.db.get_value(
+            "AI Staffing Request",
+            deal,
+            ["status", "project", "error", "summary", "partly_staffed", "unfilled_roles"],
+            as_dict=True,
+        )
 
     def allocations(self, project: str) -> list[frappe._dict]:
         return frappe.get_all(
@@ -146,3 +152,43 @@ class TestAIStaffingPipeline(IntegrationTestCase):
         frappe.db.set_value("CRM Deal", deal, {"expected_deal_value": 0, "deal_value": 0})
         sync_project_value(deal)
         self.assertEqual(frappe.db.get_value("Project", project, "estimated_costing"), 60000)
+
+    def test_a_fully_staffed_run_is_not_flagged(self):
+        request = self.staff_deal(make_deal())
+
+        self.assertEqual((request.partly_staffed, request.unfilled_roles), (0, None))
+        self.assertEqual(get_staffing_gaps([request.project]), {})
+
+    def test_a_partly_staffed_run_lists_its_unfilled_roles(self):
+        tabs = sow_tabs({"Sr CMS Dev": ("8", "3"), "QA Engineer": ("4", "1"), "Designer": ("4", "1")})
+
+        request = self.staff_deal(make_deal(), tabs=tabs)
+
+        self.assertEqual(request.status, "Allocated", request.error)
+        self.assertEqual(request.partly_staffed, 1)
+        unfilled = [
+            {"role": "Sr CMS Dev", "needed": 3, "filled": 2},
+            {"role": "Designer", "needed": 1, "filled": 0},
+        ]
+        self.assertEqual(frappe.parse_json(request.unfilled_roles), unfilled)
+        self.assertEqual(get_staffing_gaps([request.project]), {request.project: unfilled})
+
+    def test_the_gaps_stay_until_the_ai_allocations_are_reviewed(self):
+        tabs = sow_tabs({"Sr CMS Dev": ("8", "3")})
+        project = self.staff_deal(make_deal(), tabs=tabs).project
+        allocations = frappe.get_all("Resource Allocation", filters={"project": project}, pluck="name")
+
+        frappe.db.set_value("Resource Allocation", allocations[0], "is_ai_created", 0)
+        self.assertIn(project, get_staffing_gaps([project]))
+
+        frappe.db.set_value("Resource Allocation", allocations[1], "is_ai_created", 0)
+        self.assertEqual(get_staffing_gaps([project]), {})
+
+    def test_a_run_that_filled_nothing_stays_flagged_until_someone_is_allocated(self):
+        request = self.staff_deal(make_deal(), tabs=sow_tabs({"Designer": ("8", "2")}))
+
+        self.assertEqual(request.partly_staffed, 1)
+        self.assertEqual(
+            get_staffing_gaps([request.project]),
+            {request.project: [{"role": "Designer", "needed": 2, "filled": 0}]},
+        )

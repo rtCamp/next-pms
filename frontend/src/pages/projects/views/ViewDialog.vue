@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, useTemplateRef, watch } from "vue";
+import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { Button, Dialog, FormLabel, Switch, TextInput, toast } from "frappe-ui";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
+import { useRefocusOnErrorClear } from "@/composables/useRefocusOnErrorClear";
 import { useSession } from "@/session";
 import { errorMessage } from "@/utils/errors";
 import { DEFAULT_VIEW_ICON } from "./constants";
@@ -38,17 +39,11 @@ watch(
     nameError.value = "";
   },
 );
-const nameInput = useTemplateRef("nameInput");
 watch(
   () => form.name,
-  async () => {
-    if (!nameError.value) return;
-    nameError.value = "";
-    // frappe-ui's TextInput remounts its input when the error goes, dropping focus.
-    await nextTick();
-    nameInput.value?.focus();
-  },
+  () => (nameError.value = ""),
 );
+useRefocusOnErrorClear(useTemplateRef("nameInput"), nameError);
 
 async function submit() {
   if (!form.name.trim()) {

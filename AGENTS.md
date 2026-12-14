@@ -16,6 +16,9 @@ frontend is being rewritten from React; see [`frontend/AGENTS.md`](frontend/AGEN
 ## Backend commands (from the bench root)
 
 - After changing doctypes, hooks or patches: `bench --site <site> migrate`, then restart the bench.
+- Custom Fields and Property Setters on other apps' doctypes live in `next_pms/setup/custom_fields.json` and
+  `property_setters.json`, each with a `module`; every migrate applies them. Don't use fixtures for them, and
+  don't add a patch only to create a field.
 - Python is formatted and linted by the pre-commit hooks (ruff); run them before committing.
 
 ## Conventions

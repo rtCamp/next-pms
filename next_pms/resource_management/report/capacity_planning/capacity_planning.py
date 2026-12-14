@@ -124,7 +124,7 @@ def get_columns(meta):
         },
     ]
     if not has_bu_field:
-        columns.pop(3)
+        columns = [col for col in columns if col["fieldname"] != "custom_business_unit"]
     return columns
 
 

@@ -119,3 +119,8 @@ export function toStars(value: number | null, max: number): number {
 export function formatPeriodDate(date: string): string {
   return dayjs(date).format("MMM D");
 }
+
+/** Whether the site can store replies to feedback comments (frappe_comment_xt is installed). */
+export function hasCommentReplies(): boolean {
+  return Boolean(window.boot?.has_comment_replies);
+}

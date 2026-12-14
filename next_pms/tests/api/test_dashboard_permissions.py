@@ -20,6 +20,7 @@ from next_pms.api.dashboard import (
     get_time_utilisation,
     get_timesheets_to_review,
 )
+from next_pms.next_projects.api.project import get_projects_view
 
 USERS = {
     "test.pl.dashboard@example.com": ["PMS Leadership"],
@@ -168,13 +169,74 @@ class TestDashboardManagedProjects(IntegrationTestCase):
         self.assertIn(self.legacy_pm, managed)
         self.assertNotIn(self.other, managed)
 
-    def test_at_risk_count_includes_engineering_manager_projects(self):
-        frappe.set_user(self.ENGINEER)
-        self.assertEqual(get_at_risk_projects_count(project=self.engineered), 1)
-        self.assertEqual(get_at_risk_projects_count(project=self.other), 0)
-
     def test_my_projects_summary_includes_engineering_manager_projects(self):
         frappe.set_user(self.ENGINEER)
         names = {row["name"] for row in get_my_projects_summary()}
         self.assertIn(self.engineered, names)
         self.assertNotIn(self.other, names)
+
+
+AT_RISK_USERS = {
+    "test.pu.at-risk@example.com": "Projects User",
+    "test.pl.at-risk@example.com": "PMS Leadership",
+}
+# The filters the card's link (/projects?status=Open&rag=["red","amber"]) sends to the list.
+AT_RISK_LIST_FILTERS = [["custom_project_rag_status", "in", "red,amber"], ["status", "=", "Open"]]
+
+
+class TestAtRiskProjectsCount(IntegrationTestCase):
+    """The At risk projects card counts what its link opens: the projects list filtered to
+    Open and Red or Amber, with the user's own read permissions."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        for email, role in AT_RISK_USERS.items():
+            if not frappe.db.exists("User", email):
+                frappe.get_doc(
+                    {"doctype": "User", "email": email, "first_name": "At Risk", "send_welcome_email": 0}
+                ).insert(ignore_permissions=True)
+            frappe.get_doc("User", email).add_roles(role)
+        cls.unmanaged = cls._project("At Risk Unmanaged")
+        cls.no_active_flag = cls._project("At Risk No Active Flag")
+        frappe.db.set_value("Project", cls.no_active_flag, "is_active", None)
+        cls.completed = cls._project("At Risk Completed")
+        frappe.db.set_value("Project", cls.completed, "status", "Completed")
+        cls.green = cls._project("At Risk Green", custom_project_rag_status="Green")
+
+    @staticmethod
+    def _project(name, **values):
+        return (
+            frappe.get_doc(
+                {
+                    "doctype": "Project",
+                    "project_name": f"{name} {frappe.generate_hash(length=6)}",
+                    "custom_billing_type": "Non-Billable",
+                    "is_active": "Yes",
+                    "status": "Open",
+                    "custom_project_rag_status": "Red",
+                    **values,
+                }
+            )
+            .insert(ignore_permissions=True)
+            .name
+        )
+
+    def tearDown(self):
+        frappe.set_user("Administrator")
+
+    def test_counts_open_projects_whatever_their_active_flag(self):
+        self.assertEqual(get_at_risk_projects_count(project=self.no_active_flag), 1)
+        self.assertEqual(get_at_risk_projects_count(project=self.completed), 0)
+        self.assertEqual(get_at_risk_projects_count(project=self.green), 0)
+
+    def test_projects_user_counts_projects_they_do_not_manage(self):
+        frappe.set_user("test.pu.at-risk@example.com")
+        self.assertEqual(get_at_risk_projects_count(project=self.unmanaged), 1)
+
+    def test_count_equals_the_list_the_card_opens(self):
+        for user in ["Administrator", *AT_RISK_USERS]:
+            frappe.set_user(user)
+            with self.subTest(user=user):
+                listed = get_projects_view(filters=AT_RISK_LIST_FILTERS, limit=1)["total_count"]
+                self.assertEqual(get_at_risk_projects_count(), listed)

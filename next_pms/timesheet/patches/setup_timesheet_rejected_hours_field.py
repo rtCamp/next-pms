@@ -1,5 +1,5 @@
-from next_pms.install import setup_timesheet_rejected_hours_field
+from next_pms.setup import install
 
 
 def execute():
-    setup_timesheet_rejected_hours_field()
+    install()

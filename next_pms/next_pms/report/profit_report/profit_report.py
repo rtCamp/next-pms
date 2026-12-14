@@ -255,11 +255,6 @@ def get_columns():
             "fieldtype": "Data",
         },
         {
-            "fieldname": "employee_name",
-            "label": _("Employee Name"),
-            "fieldtype": "Data",
-        },
-        {
             "fieldname": "designation",
             "label": _("Designation"),
             "fieldtype": "Link",
@@ -335,7 +330,7 @@ def get_columns():
 
     meta = get_meta("Employee")
     if not meta.has_field("custom_business_unit"):
-        columns.pop(3)
+        columns = [col for col in columns if col["fieldname"] != "custom_business_unit"]
     return columns
 
 

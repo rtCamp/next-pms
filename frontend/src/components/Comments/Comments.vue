@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<CommentsProps>(), {
   isLoading: false,
   isUpdating: false,
   canManageAllComments: false,
+  allowReplies: true,
   title: "Comments",
   inputPlaceholder: "Type a comment",
   inputSubmitLabel: "Post",
@@ -37,6 +38,7 @@ provide(commentsContextKey, {
   isUpdating: toRef(props, "isUpdating"),
   authorId: toRef(props, "authorId"),
   canManageAllComments: toRef(props, "canManageAllComments"),
+  allowReplies: toRef(props, "allowReplies"),
   replyToComment: (parentId, content) =>
     props.replyToComment(parentId, content),
   editComment: (commentId, content) => props.editComment(commentId, content),

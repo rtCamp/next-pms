@@ -3,8 +3,8 @@ from erpnext import get_default_company
 from frappe.tests import IntegrationTestCase
 from frappe.utils import flt
 
-from next_pms.install import setup_timesheet_rejected_hours_field
 from next_pms.project_currency.overrides.timesheet import TimesheetOverwrite
+from next_pms.setup import install_custom_fields
 from next_pms.tests.utils import make_employee
 
 EMPLOYEE_USER = "zero-hours-test-employee@example.com"
@@ -24,7 +24,7 @@ class TestZeroHoursValidation(IntegrationTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        setup_timesheet_rejected_hours_field()
+        install_custom_fields()
         company = get_default_company()
         cls.employee = make_employee(EMPLOYEE_USER, company=company, leave_approver="Administrator")
 
@@ -102,6 +102,21 @@ class TestZeroHoursValidation(IntegrationTestCase):
 
     def test_submit_guard_accepts_positive_hours(self):
         self.make_timesheet(2, 3).validate_mandatory_fields()
+
+    def test_submit_accepts_positive_hours(self):
+        # ERPNext's on_submit calls validate_mandatory_fields(require_from_time=True).
+        doc = self.make_timesheet(2).insert()
+        doc.submit()
+        self.assertEqual(doc.docstatus, 1)
+        # setUp can't delete a submitted Timesheet
+        frappe.get_doc("Timesheet", doc.name).cancel()
+
+    def test_submit_guard_requires_from_time(self):
+        doc = self.make_timesheet(2)
+        doc.time_logs[0].from_time = None
+        doc.validate_mandatory_fields()
+        with self.assertRaisesRegex(frappe.ValidationError, "From Time and To Time is mandatory"):
+            doc.validate_mandatory_fields(require_from_time=True)
 
     def test_save_accepts_a_zero_hour_row_holding_rejected_hours(self):
         doc = self.make_timesheet(2, rejected=(3,)).insert()

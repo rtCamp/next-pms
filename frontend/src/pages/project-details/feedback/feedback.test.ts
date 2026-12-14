@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   feedbackView,
   formatPeriodDate,
+  hasCommentReplies,
   initialWindow,
   monthFeedbackId,
   monthKey,
@@ -132,5 +133,24 @@ describe("helpers", () => {
   it("formats month keys and period dates", () => {
     expect(monthKey({ year: 2026, month: 0 })).toBe("2026-01");
     expect(formatPeriodDate("2026-09-01")).toBe("Sep 1");
+  });
+});
+
+describe("hasCommentReplies", () => {
+  const boot = window.boot;
+  afterEach(() => {
+    window.boot = boot;
+  });
+
+  it("follows the boot flag", () => {
+    window.boot = { sitename: "s", has_comment_replies: true };
+    expect(hasCommentReplies()).toBe(true);
+    window.boot = { sitename: "s", has_comment_replies: false };
+    expect(hasCommentReplies()).toBe(false);
+  });
+
+  it("is off when the boot data predates the flag", () => {
+    window.boot = { sitename: "s" };
+    expect(hasCommentReplies()).toBe(false);
   });
 });

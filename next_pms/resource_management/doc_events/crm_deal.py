@@ -1,5 +1,5 @@
 import frappe
-from frappe.utils import cint, date_diff, nowdate
+from frappe.utils import cint, date_diff, flt, nowdate
 from frappe.utils.background_jobs import get_queue_list
 
 from next_pms.resource_management.ai_staffing import crm_xt_installed
@@ -43,6 +43,8 @@ def _qualifies(doc, settings) -> bool:
         start
         and doc.get("sales_stage") in {row.sales_stage for row in settings.qualifying_stages}
         and 0 <= date_diff(start, nowdate()) <= cint(settings.start_window_days)
+        # An empty minimum is 0, which every deal meets.
+        and flt(doc.get("probability")) >= flt(settings.min_probability)
     )
 
 

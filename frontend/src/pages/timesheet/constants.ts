@@ -107,7 +107,10 @@ export const PERSONAL_TIMESHEET_FILTER_FIELDS: FilterField[] = [
   DATE_RANGE_FILTER_FIELD,
 ];
 
-/** Fields of the team page's Filter. */
+/** Employee field of the team page's Business Unit filter, from another app. */
+export const TEAM_BUSINESS_UNIT_FIELD = "custom_business_unit";
+
+/** Fields of the team page's Filter; Business Unit only where the site has one. */
 export const TEAM_TIMESHEET_FILTER_FIELDS: FilterField[] = [
   ...PERSONAL_TIMESHEET_FILTER_FIELDS,
   MEMBER_FILTER_FIELD,
@@ -130,7 +133,7 @@ export const TEAM_TIMESHEET_FILTER_FIELDS: FilterField[] = [
   },
   {
     fieldCategory: "Employee",
-    name: "custom_business_unit",
+    name: TEAM_BUSINESS_UNIT_FIELD,
     label: "Business Unit",
     type: "link",
     link: { doctype: "Business Unit" },
@@ -144,6 +147,9 @@ export const LEAVE_DURATIONS = [
   "first-half",
   "second-half",
 ] as const;
+
+/** Leave durations where Leave Application lacks `custom_first_halfsecond_half`. */
+export const PLAIN_LEAVE_DURATIONS = ["full-day", "half-day"] as const;
 
 /** Fields of the project page's Filter. */
 export const PROJECT_TIMESHEET_FILTER_FIELDS: FilterField[] = [

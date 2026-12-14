@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from "vue";
+import { computed, reactive, useTemplateRef, watch } from "vue";
 import {
   Button,
   Dialog,
@@ -8,6 +8,7 @@ import {
   Select,
   TextInput,
 } from "frappe-ui";
+import { useRefocusOnErrorClear } from "@/composables/useRefocusOnErrorClear";
 import RichTextEditor from "@/pages/project-details/RichTextEditor.vue";
 import HelpField from "@/pages/project-details/shared/HelpField.vue";
 import { CLIENT_PRIORITIES } from "./constants";
@@ -38,6 +39,10 @@ const form = reactive<GrowthUpdateForm>({
   note: "",
 });
 const errors = reactive<GrowthUpdateErrors>({});
+useRefocusOnErrorClear(
+  useTemplateRef("billableInput"),
+  () => errors.billable_outcome,
+);
 const closing = computed(() => isClosing(form.status));
 
 function clearErrors() {
@@ -134,6 +139,7 @@ async function submit() {
       >
         <TextInput
           :id="id"
+          ref="billableInput"
           v-model="form.billable_outcome"
           type="number"
           min="0"

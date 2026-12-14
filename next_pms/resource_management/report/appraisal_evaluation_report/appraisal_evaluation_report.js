@@ -16,7 +16,12 @@ frappe.query_reports["Appraisal Evaluation Report"] = {
       return value;
     }
 
-    if (data.has_value && ["name", "designation"].includes(column.id)) {
+    // Empty cells format to "", and $("") would turn them into "undefined".
+    if (
+      value &&
+      data.has_value &&
+      ["name", "designation"].includes(column.id)
+    ) {
       var $value = $(value).css("font-weight", "bold");
       value = $value.wrap("<p></p>").parent().html();
     }
@@ -26,7 +31,7 @@ frappe.query_reports["Appraisal Evaluation Report"] = {
 
     if (["business_unit", "designation"].includes(group_by)) {
       if (data.is_employee) {
-        if ("designation" == column.id) {
+        if ("designation" == column.id && value) {
           var $value = $(value).css("display", "flex");
           value = $value.wrap("<p></p>").parent().html();
         }
@@ -89,7 +94,9 @@ const setup_filters = () => {
     let meta = frappe.get_meta(employeeDoctype);
     const fields = meta.fields;
 
-    const statusField = fields.find((field) => field.fieldtype === "Select" && field.fieldname === "status");
+    const statusField = fields.find(
+      (field) => field.fieldtype === "Select" && field.fieldname === "status",
+    );
     if (statusField) {
       frappe.query_reports["Appraisal Evaluation Report"].filters.push({
         fieldname: "status",
@@ -101,7 +108,9 @@ const setup_filters = () => {
       });
     }
 
-    const buField = fields.find((field) => field.fieldtype === "Link" && field.options === buDoctype);
+    const buField = fields.find(
+      (field) => field.fieldtype === "Link" && field.options === buDoctype,
+    );
     if (buField) {
       // frappe.query_reports["Appraisal Evaluation Report"].filters.push({
       //   fieldname: "business_unit",

@@ -61,6 +61,13 @@ function createSession() {
     ),
     hasBusinessUnit: computed(() => app.data?.has_business_unit ?? false),
     hasIndustry: computed(() => app.data?.has_industry ?? false),
+    hasReportingManager: computed(
+      () => app.data?.has_reporting_manager ?? false,
+    ),
+    hasLeaveHalfField: computed(() => app.data?.has_leave_half_field ?? false),
+    canGeneratePmReports: computed(
+      () => app.data?.can_generate_pm_reports ?? false,
+    ),
     backdateRestrictedBefore: computed(
       () => app.data?.backdate_restricted_before ?? null,
     ),

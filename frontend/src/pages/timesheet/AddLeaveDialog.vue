@@ -19,8 +19,8 @@ import { InfoHoverCard } from "@/components/InfoHoverCard";
 import { useEmployeeLookup } from "@/composables/useEmployeeLookup";
 import { useSession } from "@/session";
 import { errorMessage } from "@/utils/errors";
-import { LEAVE_DURATIONS } from "./constants";
 import { PERSONAL_TIMESHEET_HELP } from "@/pages/timesheet/personal/help";
+import { leaveApplication, leaveDurationOptions } from "./leave";
 import type { LeaveDuration } from "./types";
 
 const props = withDefaults(
@@ -136,17 +136,9 @@ const leaveTypeOptions = computed(() =>
   ].map((type) => ({ label: type, value: type })),
 );
 
-const durationOptions = LEAVE_DURATIONS.map((value) => ({
-  value,
-  label: titleCase(value),
-}));
-
-function titleCase(value: string) {
-  return value
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
+const durationOptions = computed(() =>
+  leaveDurationOptions(session.hasLeaveHalfField),
+);
 
 const showHalfDayDate = computed(
   () => form.leaveDuration !== "full-day" && form.fromDate !== form.toDate,
@@ -181,24 +173,13 @@ const submitting = computed(() => leaveApplications.insert.loading);
 async function submit() {
   clearErrors();
   if (!validate()) return;
-  const halfDay = form.leaveDuration !== "full-day";
   try {
-    await leaveApplications.insert.submit({
-      employee: employeeId.value,
-      description: form.reason,
-      from_date: form.fromDate,
-      to_date: form.toDate,
-      leave_type: form.leaveType,
-      half_day: halfDay,
-      half_day_date: halfDay
-        ? form.fromDate !== form.toDate
-          ? form.halfDayDate
-          : form.fromDate
-        : undefined,
-      custom_first_halfsecond_half: halfDay
-        ? titleCase(form.leaveDuration)
-        : "",
-    });
+    await leaveApplications.insert.submit(
+      leaveApplication(
+        { ...form, employee: employeeId.value },
+        session.hasLeaveHalfField,
+      ),
+    );
     toast.success("Leave created successfully");
     open.value = false;
   } catch (error) {

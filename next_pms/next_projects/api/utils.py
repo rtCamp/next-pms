@@ -132,3 +132,22 @@ def resolve_tag_filters(filters: list) -> list:
         resolved.append(["name", "in" if operator in ("=", "like") else "not in", tagged_projects])
 
     return resolved
+
+
+def drop_missing_project_field_filters(filters: list) -> list:
+    """Drop `[field, operator, value]` conditions on fields this site's Project doesn't have.
+
+    Business Unit, Industry and Account Manager are added by optional apps. A condition on one
+    of them, when the app isn't installed, would fail the whole list with a permission error.
+    """
+    from frappe.model import default_fields, optional_fields
+
+    meta = frappe.get_meta("Project")
+    known = {*default_fields, *optional_fields, TAG_FILTER_FIELD}
+    return [
+        condition
+        for condition in filters
+        if not (isinstance(condition, list | tuple) and len(condition) == 3)
+        or condition[0] in known
+        or meta.has_field(condition[0])
+    ]

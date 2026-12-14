@@ -4,6 +4,7 @@ import { useProjectComments } from "@/pages/project-details/useProjectComments";
 import { useProjectDetails } from "@/pages/project-details/useProjectDetails";
 import { useSession } from "@/session";
 import { FEEDBACK_API } from "./constants";
+import { hasCommentReplies } from "./feedback";
 import LoadError from "@/pages/project-details/LoadError.vue";
 
 const props = defineProps<{ feedbackId: string }>();
@@ -42,6 +43,7 @@ const { commentProps, error, reload } = useProjectComments({
     input-trigger-class="sticky bottom-0 -mb-6 bg-gradient-to-t from-surface-elevation-1 pb-6"
     :input-avatar-name="session.userName"
     :input-avatar-image="session.userImage || null"
+    :allow-replies="hasCommentReplies()"
   >
     <template #title>
       <h3 class="text-2xl-semibold text-ink-gray-7">Comments</h3>

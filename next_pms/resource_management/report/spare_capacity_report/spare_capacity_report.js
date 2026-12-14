@@ -10,7 +10,9 @@ frappe.query_reports["Spare Capacity Report"] = {
   formatter: function (value, row, column, data, default_formatter) {
     value = default_formatter(value, row, column, data);
 
+    // Empty cells format to "", and $("") would turn them into "undefined".
     if (
+      value &&
       data.has_value &&
       [
         "name",
@@ -32,7 +34,7 @@ frappe.query_reports["Spare Capacity Report"] = {
     const aggregate = frappe.query_report.get_filter_value("aggregate");
     if (["business_unit", "designation"].includes(group_by)) {
       if (data.is_employee) {
-        if ("designation" == column.id) {
+        if ("designation" == column.id && value) {
           var $value = $(value).css("display", "flex");
           value = $value.wrap("<p></p>").parent().html();
         }
@@ -55,9 +57,12 @@ frappe.query_reports["Spare Capacity Report"] = {
           value = `<span style="font-weight: bold;"></span>`;
         }
         if (
-          ["available_capacity", "monthly_salary", "actual_unbilled_cost", "percentage_capacity_available"].includes(
-            column.id
-          ) &&
+          [
+            "available_capacity",
+            "monthly_salary",
+            "actual_unbilled_cost",
+            "percentage_capacity_available",
+          ].includes(column.id) &&
           !aggregate
         ) {
           value = `<span style="font-weight: bold;"></span>`;
@@ -103,7 +108,9 @@ const setup_filters = () => {
     let meta = frappe.get_meta(employeeDoctype);
     const fields = meta.fields;
 
-    const statusField = fields.find((field) => field.fieldtype === "Select" && field.fieldname === "status");
+    const statusField = fields.find(
+      (field) => field.fieldtype === "Select" && field.fieldname === "status",
+    );
     if (statusField) {
       frappe.query_reports["Spare Capacity Report"].filters.push({
         fieldname: "status",
@@ -115,7 +122,9 @@ const setup_filters = () => {
       });
     }
 
-    const buField = fields.find((field) => field.fieldtype === "Link" && field.options === buDoctype);
+    const buField = fields.find(
+      (field) => field.fieldtype === "Link" && field.options === buDoctype,
+    );
     if (buField) {
       frappe.query_reports["Spare Capacity Report"].filters.push({
         fieldname: "business_unit",

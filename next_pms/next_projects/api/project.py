@@ -24,6 +24,7 @@ from next_pms.next_projects.api.constant import (
 )
 from next_pms.next_projects.api.utils import (
     build_person_data,
+    drop_missing_project_field_filters,
     get_contact_name_map,
     get_employee_image_map,
     get_user_image_map,
@@ -622,7 +623,7 @@ def get_projects_view(
         filters = json.loads(filters)
 
     # Build filters
-    project_filters = resolve_tag_filters(list(filters) if filters else [])
+    project_filters = resolve_tag_filters(drop_missing_project_field_filters(list(filters) if filters else []))
 
     # Build or_filters for search
     or_filters = {}

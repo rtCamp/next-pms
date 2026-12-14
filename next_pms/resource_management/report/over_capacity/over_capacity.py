@@ -110,9 +110,5 @@ def get_columns(meta):
         {"fieldname": "capacity_hours", "label": _("Capacity Hours"), "fieldtype": "Float"},
         {"fieldname": "logged_hours", "label": _("Logged Hours"), "fieldtype": "Float"},
     ]
-    if not meta.has_field("custom_business_unit"):
-        columns.pop(1)
-
-    if not meta.has_field("custom_reporting_manager"):
-        columns.pop(3)
-    return columns
+    optional = ("custom_business_unit", "custom_reporting_manager")
+    return [col for col in columns if col["fieldname"] not in optional or meta.has_field(col["fieldname"])]

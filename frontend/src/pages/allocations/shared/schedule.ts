@@ -79,7 +79,7 @@ function isWeekendDate(date: string): boolean {
 }
 
 /** Whether the allocation books this day at all: a weekends-off one skips Saturday and Sunday. */
-function booksDate(date: string, includeWeekends: boolean): boolean {
+export function booksDate(date: string, includeWeekends: boolean): boolean {
   return includeWeekends || !isWeekendDate(date);
 }
 

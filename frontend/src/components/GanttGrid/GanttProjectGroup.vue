@@ -33,6 +33,7 @@ const canExpand = computed(
 const subtitle = computed(() =>
   [props.row.dateRange, props.row.customer].filter(Boolean).join(" · "),
 );
+const partlyStaffed = computed(() => Boolean(props.row.staffingGaps?.length));
 const children = useCollapsiblePresence(
   () => expanded.value,
   COLLAPSE_DURATION_MS,
@@ -74,8 +75,22 @@ function addEmployee() {
       <template #icon>
         <span class="lucide-folder size-4 shrink-0" aria-hidden="true" />
       </template>
-      <template v-if="row.badge" #badge>
-        <Badge :label="row.badge" size="sm" variant="subtle" theme="gray" />
+      <template v-if="row.badge || partlyStaffed" #badge>
+        <Badge
+          v-if="partlyStaffed"
+          class="shrink-0"
+          label="Partly staffed"
+          size="sm"
+          variant="subtle"
+          theme="amber"
+        />
+        <Badge
+          v-if="row.badge"
+          :label="row.badge"
+          size="sm"
+          variant="subtle"
+          theme="gray"
+        />
       </template>
       <template v-if="subtitle" #subtitle>{{ subtitle }}</template>
       <template #card>

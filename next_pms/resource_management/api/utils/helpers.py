@@ -395,9 +395,13 @@ def normalize_team_view_filters(
         elif field == "tag":
             tag_conditions.append([operator, value])
         else:
+            column = field_map[field]
+            # Business Unit and Reporting Manager come from optional apps; without them there is no column.
+            if column.startswith("custom_") and not frappe.get_meta("Employee").has_field(column):
+                continue
             if operator in ("like", "not like"):
                 value = f"%{value}%"
-            employee_conditions.append([field_map[field], operator, value])
+            employee_conditions.append([column, operator, value])
 
     return employee_conditions, skill_conditions, tag_conditions, is_billable_value
 

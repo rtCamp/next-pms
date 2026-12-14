@@ -8,6 +8,7 @@ from frappe import (
     db,
     enqueue,
     get_all,
+    get_cached_value,
     get_doc,
     get_value,
     log_error,
@@ -525,7 +526,8 @@ def _approve_or_reject_timesheet(
             employee=employee,
             link=f"/next-pms/team/employee/{employee}{date_param}",
         )
-        sendmail(recipients=[session.user], subject=subject, message=message)
+        # A user ID is not an email address: from Frappe v17 a new user's ID is random
+        sendmail(recipients=[get_cached_value("User", session.user, "email")], subject=subject, message=message)
 
 
 def _restore_parked_timesheets(timesheets: list, employee: str):
@@ -606,4 +608,7 @@ def trigger_notification_for_approved_or_rejected_timesheet(
     }
     message = frappe.render_template(email_message, args)  # nosemgrep - trusted Email Template from DB
     subject = frappe.render_template(email_subject, args)  # nosemgrep - trusted Email Template from DB
-    frappe.sendmail(recipients=employee.user_id, subject=subject, message=message)
+    recipient = frappe.get_cached_value("User", employee.user_id, "email") if employee.user_id else None
+    if not recipient:
+        return
+    frappe.sendmail(recipients=recipient, subject=subject, message=message)

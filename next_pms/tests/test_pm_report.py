@@ -15,6 +15,10 @@ from next_pms.tests import TestNextPms
 
 class TestPmReport(TestNextPms):
     def setUp(self):
+        # Report generation needs the Slack channel field, which exists only with frappe_slack_connector.
+        if not frappe.get_meta("Project").has_field("custom_slack_channel_slug"):
+            self.skipTest("frappe_slack_connector is not installed")
+
         super().setUp()
 
         self.test_timesheets = []

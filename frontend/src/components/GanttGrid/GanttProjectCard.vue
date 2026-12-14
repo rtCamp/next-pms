@@ -70,5 +70,20 @@ const hasDetails = computed(() =>
         </GanttCardDetail>
       </div>
     </template>
+    <template v-if="project.staffingGaps?.length">
+      <div class="h-px w-full shrink-0 bg-surface-gray-3" />
+      <div class="flex flex-col gap-2.5">
+        <span class="text-sm-medium text-ink-amber-7">
+          Partly staffed: roles still unfilled
+        </span>
+        <GanttCardDetail
+          v-for="gap in project.staffingGaps"
+          :key="gap.role"
+          icon="lucide-user-x"
+        >
+          {{ gap.role }} · {{ gap.filled }} of {{ gap.needed }} filled
+        </GanttCardDetail>
+      </div>
+    </template>
   </div>
 </template>

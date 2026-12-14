@@ -68,6 +68,13 @@ export interface LeaveAllocation {
   label?: string;
 }
 
+/** A role AI staffing couldn't fill: the people it needs and how many were found. */
+export interface StaffingGap {
+  role: string;
+  needed: number;
+  filled: number;
+}
+
 /** A project row, or a project under an employee in the `team` variant. */
 export interface GanttProject {
   id?: string;
@@ -80,6 +87,8 @@ export interface GanttProject {
   projectManager?: string;
   remainingHours?: number;
   badge?: string;
+  /** Roles AI staffing left unfilled; the row is marked partly staffed while there are any. */
+  staffingGaps?: StaffingGap[];
   allocations?: Allocation[];
 }
 

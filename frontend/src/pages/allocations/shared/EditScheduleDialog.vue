@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
 import {
   Button,
   Dialog,
@@ -10,6 +10,7 @@ import {
 } from "frappe-ui";
 import { DurationInput } from "@/components/DurationInput";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
+import { useRefocusOnErrorClear } from "@/composables/useRefocusOnErrorClear";
 import { ALLOCATION_DIALOG_HELP } from "./help";
 import { toDisplayHours } from "./schedule";
 import ScheduleDayStrip from "./ScheduleDayStrip.vue";
@@ -38,6 +39,12 @@ const totalHours = computed({
     state.draft.hasSelection ? toDisplayHours(state.draft.totalHours) : "",
   set: state.setTotalHours,
 });
+const totalHoursError = computed(() =>
+  state.input.mode === "totalHours"
+    ? state.errors.value || undefined
+    : undefined,
+);
+useRefocusOnErrorClear(useTemplateRef("totalHoursInput"), totalHoursError);
 const applyMode = computed({
   get: () => state.applyMode,
   set: (value: string | number) =>
@@ -117,16 +124,13 @@ const applyMode = computed({
           </div>
           <TextInput
             id="edit-total-hours"
+            ref="totalHoursInput"
             v-model="totalHours"
             required
             type="number"
             variant="outline"
             :disabled="!state.draft.hasSelection"
-            :error="
-              state.input.mode === 'totalHours'
-                ? state.errors.value || undefined
-                : undefined
-            "
+            :error="totalHoursError"
           />
         </div>
       </div>

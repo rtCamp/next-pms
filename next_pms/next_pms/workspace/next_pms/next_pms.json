@@ -13,7 +13,7 @@
  "is_hidden": 0,
  "label": "Next PMS",
  "links": [],
- "modified": "2025-06-23 14:51:11.655737",
+ "modified": "2026-12-10 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Next PMS",
  "name": "Next PMS",
@@ -84,14 +84,14 @@
    "doc_view": "List",
    "label": "Resource Timeline",
    "type": "URL",
-   "url": "/next-pms/resource-management/timeline"
+   "url": "/next-pms/allocations/project"
   },
   {
    "color": "Grey",
    "doc_view": "List",
    "label": "Resource Team",
    "type": "URL",
-   "url": "/next-pms/resource-management/team"
+   "url": "/next-pms/allocations/team"
   },
   {
    "color": "Grey",

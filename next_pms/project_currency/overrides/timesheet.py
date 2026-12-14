@@ -52,9 +52,10 @@ class TimesheetOverwrite(Timesheet):
             self.set_project(data)
             self.validate_project(data)
 
-    def validate_mandatory_fields(self):
+    def validate_mandatory_fields(self, require_from_time=False):
+        # ERPNext's on_submit passes require_from_time=True (v16.63+).
         for data in self.time_logs:
-            if not data.from_time and not data.to_time:
+            if not data.from_time and (require_from_time or not data.to_time):
                 frappe.throw(frappe._("Row {0}: From Time and To Time is mandatory.").format(data.idx))
 
             if flt(data.hours) == 0.0 and not flt(data.rejected_hours):

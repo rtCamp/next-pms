@@ -26,6 +26,7 @@ import { ALLOCATION_TYPE_HELP } from "@/pages/allocations/shared/help";
 import { useSession } from "@/session";
 import {
   BUSINESS_UNIT_FIELD,
+  REPORTING_MANAGER_FIELD,
   TEAM_ALLOCATION_TYPE_OPTIONS,
   TEAM_FILTER_FIELDS,
 } from "./constants";
@@ -126,7 +127,9 @@ const allocationTypes = computed({
 
 const filterFields = computed(() =>
   TEAM_FILTER_FIELDS.filter(
-    (field) => session.hasBusinessUnit || field.name !== BUSINESS_UNIT_FIELD,
+    (field) =>
+      (session.hasBusinessUnit || field.name !== BUSINESS_UNIT_FIELD) &&
+      (session.hasReportingManager || field.name !== REPORTING_MANAGER_FIELD),
   ),
 );
 const compositeFilters = computed({

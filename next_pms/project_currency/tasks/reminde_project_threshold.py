@@ -4,6 +4,7 @@ from frappe.utils import flt
 from next_pms.project_currency.api.project_timesheet_billing_recalculation import (
     generate_the_error_log,
 )
+from next_pms.utils.user import get_user_emails
 
 BILLING_TYPES_WITH_THRESHOLD = ("Retainer", "Time and Material")
 
@@ -121,7 +122,7 @@ def get_project_manager_recipients(project_names: list) -> dict:
         project_names (list): Project names to look up shares for.
 
     Returns:
-        dict: Project name mapped to a list of recipient user ids.
+        dict: Project name mapped to the email addresses of those users.
     """
     shares = frappe.get_all(
         "DocShare",
@@ -144,12 +145,15 @@ def get_project_manager_recipients(project_names: list) -> dict:
         )
     )
 
+    # DocShare holds user IDs, which from Frappe v17 are not email addresses
+    emails = get_user_emails(project_managers)
     recipients_by_project = {}
     for share in shares:
-        if share.user in project_managers:
+        email = emails.get(share.user) if share.user in project_managers else None
+        if email:
             recipients = recipients_by_project.setdefault(share.share_name, [])
-            if share.user not in recipients:
-                recipients.append(share.user)
+            if email not in recipients:
+                recipients.append(email)
     return recipients_by_project
 
 
