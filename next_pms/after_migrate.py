@@ -5,14 +5,8 @@ import frappe
 INDEX_TO_ADD = {
     # A task's time logs within a time range: the task view's hours per employee.
     "Timesheet Detail": [["task", "from_time"]],
-    # Allocations overlapping a date window, by employee (team view, dashboard, the overlap check
-    # on save) or by project (project view, remaining hours). allocation_end_date follows because
-    # `end >= window start` is the filter that skips the past, where most allocations are.
     "Resource Allocation": [["employee", "allocation_end_date"], ["project", "allocation_end_date"]],
-    # A user's unread notifications, newest first (the tray on every page, mark as viewed), and
-    # the notifications of one document (leave resolve, the AI allocation sync's locking read).
     "NextPMS Notifications": [["user", "viewed", "creation"], ["linked_doctype", "linked_document"]],
-    # A manager's reportees: the employee scope of every request and the manager dashboard.
     "Employee": [["reports_to", "status"]],
 }
 
