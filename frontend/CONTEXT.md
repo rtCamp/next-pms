@@ -286,7 +286,7 @@ _Avoid_: timeline (that's the Calendar's), audit log, update log (that's the upd
 each a grid of widgets. The manager dashboard's breadcrumb reads "Management".
 
 **Widget** — one card on a dashboard (KPI card, stat card, heatmap, calendar timeline…). Its filter is saved in
-`localStorage` under the React app's key.
+`localStorage` under a fixed key per widget (`pages/dashboard/constants.ts`).
 _Avoid_: tile, panel, card (for the whole widget; `WidgetCard` is only its frame).
 
 **Notification** — a `NextPMS Notifications` record for the signed-in user, read in the dashboard widget and the
@@ -313,7 +313,3 @@ the composables.
 **Story** — a Storybook entry rendering one state of a component. An **interaction story** has a `play` function
 that drives the component and asserts on it; `npm run test-storybook` runs it as a test.
 _Avoid_: example, demo, fixture.
-
-**Port** — moving a page or component from the React app (or `frappe-ui-react`) to Vue, keeping its behaviour
-(see P7).
-_Avoid_: migrate (for a single component), rewrite (that's the whole project).

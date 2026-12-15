@@ -57,6 +57,6 @@ sync when adding, renaming or removing a component.
 
 ## Adding a component
 
-- Port from the React frontend (design-system or frappe-ui-react) with the `port-frappe-ui-react-component` skill.
+- Build from frappe-ui first; add a component only for a real gap (P1).
 - Ship stories with the component; cover its behaviour with interaction stories (P5).
 - Done when `npm run lint`, `npm run type-check` and `npm run test-storybook -- --run` pass.
