@@ -7,7 +7,7 @@ const MIN_HEIGHT = 38;
 const MAX_HEIGHT = 300;
 
 // The iframe isolates the email's own styles; its document can't read the app's
-// tokens, so the colours are literal, as in React.
+// tokens, so the colours are literal.
 const srcdoc = computed(
   () => `<!DOCTYPE html>
 <html>

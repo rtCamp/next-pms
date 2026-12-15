@@ -22,7 +22,6 @@ const greetingName = computed(() =>
 </script>
 
 <template>
-  <!-- React labels this page "Management" in the breadcrumb. -->
   <DashboardHeader title="Management" />
   <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-6 p-5">
     <h2 class="text-2xl-semibold text-ink-gray-8">Hey, {{ greetingName }}</h2>

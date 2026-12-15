@@ -182,7 +182,7 @@ describe("allocationEditLocks", () => {
 });
 
 describe("validateAllocationForm", () => {
-  it("reports React's messages", () => {
+  it("reports the validation messages", () => {
     expect(
       validateAllocationForm({
         ...emptyAllocationForm(today),

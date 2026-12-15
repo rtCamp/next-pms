@@ -22,7 +22,7 @@ const props = defineProps<{
 const model = defineModel<string>({ required: true });
 
 const query = ref("");
-/** The owner shown when the search results don't include them; as React, a saved owner is labelled by their user ID. */
+/** The owner shown when the search results don't include them; a saved owner is labelled by their user ID. */
 const current = ref<Person | null>(null);
 
 watch(

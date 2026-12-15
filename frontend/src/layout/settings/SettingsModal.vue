@@ -117,7 +117,7 @@ watch(
 
 const savingUser = ref(false);
 async function saveUser(): Promise<boolean> {
-  // Save is enabled before any edit, as in React; with nothing changed, don't write.
+  // Save is enabled before any edit; with nothing changed, don't write.
   if (!userDirty.value) {
     toast.success("Settings saved");
     return true;

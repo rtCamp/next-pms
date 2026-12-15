@@ -19,7 +19,7 @@ export function customerOptions(projects: ProjectSummary[]) {
   }));
 }
 
-/** Every project when no customer or every customer is selected, as in React. */
+/** Every project when no customer or every customer is selected. */
 export function filterByCustomers(
   projects: ProjectSummary[],
   selected: string[],

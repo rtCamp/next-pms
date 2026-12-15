@@ -17,7 +17,7 @@ const FILTER_PARAMS = [
 
 /**
  * The task list's filters and sort, kept in the route query so a reload or a shared link
- * restores them. Param names and encodings match the React page, so old bookmarks work.
+ * restores them. Param names and encodings stay as they were, so old bookmarks work.
  */
 export function useTaskFilters() {
   const route = useRoute();
@@ -27,7 +27,7 @@ export function useTaskFilters() {
     search: queryString(route.query.search),
     project: queryString(route.query.project),
     projectLabel: queryString(route.query.projectLabel),
-    // The React page wrote `status` through encodeURI, so read it back the same way.
+    // Older links wrote `status` through encodeURI, so read it back the same way.
     status: parseJSONArrayParam<TaskListStatus>(
       queryString(route.query.status),
       decodeURI,

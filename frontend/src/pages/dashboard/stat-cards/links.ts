@@ -1,4 +1,4 @@
-/** The projects list showing open billable projects, in the React app's URL format. */
+/** The projects list showing open billable projects, in the URL format the list reads. */
 export const ACTIVE_PROJECTS_URL = `/projects?status=Open&advanced=${encodeURI(
   JSON.stringify([
     {

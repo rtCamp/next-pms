@@ -47,9 +47,9 @@ function parseApprovalStatuses(param: string): ApprovalStatusValue[] {
 }
 
 /**
- * A timesheet page's filters, kept in the route query (`replace`) under the React
- * page's keys and formats: `search`, `approval` (comma-separated kebab-case statuses),
- * `reportsTo` and `compositeFilters` (JSON Filter conditions), so old links work.
+ * A timesheet page's filters, kept in the route query (`replace`) under the keys
+ * and formats old links use: `search`, `approval` (comma-separated kebab-case statuses),
+ * `reportsTo` and `compositeFilters` (JSON Filter conditions).
  */
 export function useTimesheetFilters(options: TimesheetFilterOptions) {
   const route = useRoute();

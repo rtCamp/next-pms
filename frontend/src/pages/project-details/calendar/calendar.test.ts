@@ -85,7 +85,7 @@ describe("mapTimelineItem, monthItems and listItems", () => {
     });
   });
 
-  it("drops items without dates as React does", () => {
+  it("drops items without dates", () => {
     const rows = [
       api(),
       api({ name: "PTI-2", start_date: null }),
@@ -305,7 +305,7 @@ describe("item form", () => {
     });
   });
 
-  it("checks React's rules", () => {
+  it("checks the dialog's required fields and date order", () => {
     const empty = {
       title: " ",
       category: "",

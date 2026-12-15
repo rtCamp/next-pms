@@ -104,7 +104,7 @@ function useCommentList(list: CommentList) {
 }
 
 function createCommentMentions() {
-  // React searched on every keystroke; Comments filters one list instead.
+  // Comments filters one list rather than searching on every keystroke.
   const employees = useCall<{ data: EmployeeItem[] }>({
     url: "/api/v2/method/next_pms.timesheet.api.employee.get_employee_list",
     immediate: false,

@@ -10,7 +10,7 @@ export const GROWTH_CATEGORY_DOCTYPE = "PMS Growth Initiative Category";
 
 export const CLIENT_PRIORITIES = ["Low", "Medium", "High"] as const;
 
-/** Each status's dot colour; hard-coded as React. */
+/** Each status's dot colour; hard-coded. */
 export const STATUS_DOT_CLASS: Record<string, string> = {
   Ideation: "text-ink-gray-4",
   "In Progress": "text-ink-amber-6",

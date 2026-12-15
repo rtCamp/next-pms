@@ -32,7 +32,7 @@ const heatmap = useDashboardCall<AllocationHeatmap>(
 );
 const selectedRoles = useSavedState<string[]>(HEATMAP_ROLES_KEY, []);
 
-// Like React, the defaults are applied once, and only over an empty saved filter.
+// The defaults are applied once, and only over an empty saved filter.
 const stopDefaults = watch(
   () => heatmap.data,
   (data) => {

@@ -85,7 +85,7 @@ function failure(error: unknown) {
   return error && !isAbortError(error) ? error : null;
 }
 
-/** A note or template being edited that couldn't be read; a missing `?template=` starts blank, as React. */
+/** A note or template being edited that couldn't be read; a missing `?template=` starts blank. */
 const loadError = computed(() =>
   noteId
     ? failure(noteCall.error)
@@ -207,7 +207,7 @@ const canSaveTemplate = computed(
     <Spinner class="size-5" />
   </div>
   <div v-else class="flex justify-center">
-    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- React's 800px column is past the max-width scale -->
+    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- 800px column is past the max-width scale -->
     <div class="w-full max-w-[800px] p-4">
       <div class="flex items-center justify-between gap-8">
         <div class="flex min-w-0 items-center gap-2">

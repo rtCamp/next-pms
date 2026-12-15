@@ -198,7 +198,7 @@ function useTemplate() {
                   {{ templateSummary(option.template) }}
                 </span>
               </span>
-              <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's 3px padding is a quarter step -->
+              <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 3px padding is a quarter step -->
               <span
                 v-if="option.template.category"
                 class="shrink-0 rounded-2 border border-outline-gray-2 px-1.5 py-[3px] text-xs text-ink-gray-7"

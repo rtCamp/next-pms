@@ -4,7 +4,7 @@ import type { PhaseIconProps } from "./types";
 
 defineProps<PhaseIconProps>();
 
-// Black has no ink shade; purple shows violet, as Close Out did in React.
+// Black has no ink shade; purple shows violet.
 const icon = cva("lucide-circle size-4 shrink-0", {
   variants: {
     color: {

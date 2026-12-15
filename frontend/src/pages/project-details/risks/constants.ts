@@ -7,7 +7,7 @@ export const RISK_CATEGORY_DOCTYPE = "Risk Category";
 /** The open risk on the Risks tab: absent for the list. */
 export const RISK_PARAM = "risk";
 
-/** As React: the Risk Status and Risk Level masters aren't read. */
+/** The Risk Status and Risk Level masters aren't read. */
 export const RISK_STATUSES = [
   "To-do",
   "In Progress",
@@ -42,7 +42,7 @@ export const OPEN_RISK_COLUMNS: GroupColumn<RiskColumnKey>[] = [
   { key: "risk_category", label: "Risk category", width: "128px", flex: 1 },
   { key: "summary", label: "Risk Summary", width: "264px", flex: 4 },
   { key: "risk_owner", label: "Risk owner", width: "140px", flex: 0 },
-  // 6px wider than React: InterVar sets the label 2px wider than Inter.
+  // Fits the label, which InterVar sets 2px wider than Inter.
   { key: "risk_level", label: "Risk level", width: "80px", flex: 0 },
   { key: "status", label: "Status", width: "120px", flex: 1 },
   { key: "creation", label: "Created on", width: "110px", flex: 0 },

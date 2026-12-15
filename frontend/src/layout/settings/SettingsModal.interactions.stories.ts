@@ -39,7 +39,7 @@ export const SavesUserSettings: Story = {
       "Default Expanded Weeks in Timesheet View",
     );
     await waitFor(() => expect(weeks).toHaveValue(2));
-    // Enabled before any edit, as in React.
+    // Enabled before any edit.
     await expect(save).toBeEnabled();
 
     await userEvent.clear(weeks);

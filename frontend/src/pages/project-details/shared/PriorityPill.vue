@@ -5,7 +5,7 @@ import { isPriorityLevel, PRIORITY_INK, PRIORITY_SURFACE } from "./priority";
 import PriorityIcon from "./PriorityIcon.vue";
 
 const props = defineProps<{
-  /** Low, Medium or High; another value shows uncoloured with all bars solid, as React. */
+  /** Low, Medium or High; another value shows uncoloured with all bars solid. */
   level: string;
   /** The text beside the bars, e.g. "High risk". */
   label: string;

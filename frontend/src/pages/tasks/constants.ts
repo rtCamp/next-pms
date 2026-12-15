@@ -1,6 +1,6 @@
 export const TASK_LIST_PAGE_SIZE = 20;
 
-/** Statuses offered in the status filter (`Template` is left out, as in the React page). */
+/** Statuses offered in the status filter (`Template` is left out). */
 export const TASK_STATUSES = [
   "Open",
   "Working",

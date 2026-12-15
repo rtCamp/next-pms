@@ -247,7 +247,7 @@ function updateValues(form: RiskUpdateForm) {
   };
 }
 
-/** The log with a new update appended; React leaves an empty value out. */
+/** The log with a new update appended; an empty value is left out. */
 export function addedUpdateLog(risk: RiskDoc, form: RiskUpdateForm) {
   return withAddedUpdate(risk.risk_update_log ?? [], RISK_UPDATE_FIELDS, {
     ...updateValues(form),

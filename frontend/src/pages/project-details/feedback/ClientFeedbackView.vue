@@ -34,8 +34,7 @@ const months = computed(() =>
   timelineMonths(timelineWindow.value, timeline.data ?? []),
 );
 
-// As React: once the first timeline with schedules arrives, pick the selected
-// month's feedback.
+// Once the first timeline with schedules arrives, pick the selected month's feedback.
 let preselected = false;
 watch(
   () => timeline.data,

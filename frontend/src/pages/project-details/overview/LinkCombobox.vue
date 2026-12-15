@@ -21,7 +21,7 @@ const props = defineProps<{
   placeholder: string;
   /**
    * Creates the lookup, run once in setup. It searches while the field shows,
-   * which is only in edit mode, as React.
+   * which is only in edit mode.
    */
   createLookup: (inputs: LinkLookupInputs) => LinkLookup;
   /** The selected value's label. Default: the value. */
@@ -62,7 +62,7 @@ const value = computed({
 </script>
 
 <template>
-  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's 26px field; frappe-ui's Combobox sizes are 24 or 28px -->
+  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 26px field; frappe-ui's Combobox sizes are 24 or 28px -->
   <Combobox
     v-model="value"
     v-model:query="query"

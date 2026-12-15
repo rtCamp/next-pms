@@ -114,7 +114,7 @@ export interface SearchItem {
 }
 
 /**
- * The pages the search palette offers the user, in the React app's order and wording.
+ * The pages the search palette offers the user.
  * @param employeeId The user's Employee ID; Timesheet - Team filters on their reports.
  * @param hasReleaseNotes Whether the site has release notes, which lists What's new.
  */

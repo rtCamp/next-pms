@@ -84,7 +84,7 @@ const options = computed(() =>
   categoryOptions(categories.options, categoryQuery.value),
 );
 
-// As React: typed text is the category, matched to an existing one's case.
+// Typed text is the category, matched to an existing one's case.
 watch(categoryQuery, (query) => {
   const typed = query.trim();
   if (!typed) return;

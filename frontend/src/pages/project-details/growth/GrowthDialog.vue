@@ -173,7 +173,7 @@ async function submit(another: boolean) {
       <Spinner class="size-5" />
     </div>
     <ErrorMessage v-else-if="readError" :message="errorMessage(readError)" />
-    <!-- React caps the dialog at 70vh plus its footer; the title takes the 92px here. -->
+    <!-- The dialog is capped at 70vh plus its footer; the title takes the 92px here. -->
     <ScrollArea
       v-else
       class="-mx-1 -mt-2"

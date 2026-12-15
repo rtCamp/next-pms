@@ -15,7 +15,7 @@ export const DEFAULT_VIEW: FeedbackView = "client";
 
 export const SCHEDULE_FEEDBACK_URL = "/desk/customer-feedback-schedule/";
 
-/** Months the timeline shows on each side of the current month, as React did. */
+/** Months the timeline shows on each side of the current month. */
 export const TIMELINE_SPAN_MONTHS = 60;
 
 /** Months the timeline slides by when the user scrolls to either end. */

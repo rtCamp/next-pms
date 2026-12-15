@@ -32,7 +32,7 @@ function jsonParam(values: unknown[]): string {
 
 /**
  * An allocations page's window and filters, kept in the route query (`replace`) under the
- * React page's keys and formats: `search`, `date` (`YYYY-MM-DD`, today when absent),
+ * keys and formats old links use: `search`, `date` (`YYYY-MM-DD`, today when absent),
  * `duration` (absent for this quarter), and JSON lists in `allocationType`,
  * `compositeFilters` and each of `listParams` (e.g. `designation`). An empty value
  * removes its key. `allocationType` keeps only the page's `allocationTypeOptions`.

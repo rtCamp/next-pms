@@ -4,7 +4,7 @@ import { STATUS_DOT_CLASS } from "./constants";
 
 const props = defineProps<{ status?: string | null }>();
 
-// As React: an unknown status gets Ideation's grey dot.
+// An unknown status gets Ideation's grey dot.
 const dotClass = computed(
   () => STATUS_DOT_CLASS[props.status ?? ""] ?? STATUS_DOT_CLASS.Ideation,
 );

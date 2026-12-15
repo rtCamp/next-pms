@@ -4,8 +4,8 @@ import { documentUrl } from "./useDocumentWrite";
 
 /**
  * Reads a record of `doctype` before its delete is confirmed, for its title and
- * whether ToDos are linked to it. As React, an unreadable record reads as `null`
- * with no linked ToDos.
+ * whether ToDos are linked to it. An unreadable record reads as `null` with no
+ * linked ToDos.
  */
 export function useDeleteTarget<Doc extends object>(doctype: string) {
   const target = ref("");

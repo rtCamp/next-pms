@@ -30,7 +30,7 @@ const periodDate = (date: string) => dayjs(date).format("MMM DD");
   >
     <Spinner class="size-6" />
   </div>
-  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's 72vh body height; Tailwind 3 has no scrollbar-width utility -->
+  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 72vh body height; Tailwind 3 has no scrollbar-width utility -->
   <div
     v-else
     class="relative -mx-4 -mb-6 flex max-h-[72vh] flex-col overflow-y-auto border-t border-outline-gray-1 [scrollbar-width:thin] sm:-mx-6 md:flex-row md:overflow-visible"

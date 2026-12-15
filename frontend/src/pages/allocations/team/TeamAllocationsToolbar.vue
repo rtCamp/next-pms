@@ -139,7 +139,7 @@ const compositeFilters = computed({
 });
 
 // Search, designation, department, duration and allocation type sit outside the Filter
-// panel but count towards its "Clear all", as in the React page.
+// panel but count towards its "Clear all".
 const externalFilterCount = computed(
   () =>
     Number(query.search !== "") +

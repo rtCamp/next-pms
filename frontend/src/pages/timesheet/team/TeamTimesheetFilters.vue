@@ -46,7 +46,7 @@ const compositeFilters = computed({
 });
 
 // Search, reports-to and approval status sit outside the Filter panel but count
-// towards its "Clear all", as in the React page.
+// towards its "Clear all".
 const externalFilterCount = computed(
   () =>
     Number(timesheet.filters.search !== "") +

@@ -57,7 +57,7 @@ const value = computed({
       :class="{ 'cursor-pointer': manager }"
     >
       <span class="text-nowrap">{{ label }}</span>
-      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's 12rem container query; no container-query plugin in the preset -->
+      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 12rem container query; no container-query plugin in the preset -->
       <Combobox
         v-model="value"
         v-model:query="query"
@@ -91,7 +91,7 @@ const value = computed({
     </div>
   </MemberHoverCard>
   <!-- Outside the hover card's trigger, so leaving the field for the list still closes the card. -->
-  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- Combobox has no prop for its list's width or row height; the list renders in here to keep React's (field-wide, 28px rows) -->
+  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- Combobox has no prop for its list's width or row height; the list renders in here to keep it field-wide with 28px rows -->
   <div
     ref="menuHost"
     class="absolute [&_[data-slot=content]]:w-[--reka-combobox-trigger-width] [&_[data-slot=item]]:min-h-7 [&_[data-slot=item]>div]:min-h-7 [&_[data-slot=item]>div]:py-1"

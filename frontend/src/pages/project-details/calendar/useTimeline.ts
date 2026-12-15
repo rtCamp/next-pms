@@ -62,7 +62,7 @@ function createTimeline() {
   const { projectId } = useProjectDetails();
   const todos = useTodos();
 
-  // URL state: replaced, not pushed, and left out at the default, as React.
+  // URL state: replaced, not pushed, and left out at the default.
   const view = computed<CalendarView>({
     get: () => calendarView(queryString(route.query[VIEW_PARAM])),
     set: (value) =>

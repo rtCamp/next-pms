@@ -30,7 +30,7 @@ export const BUILT_IN_VIEWS: ProjectView[] = [
 
 export const DEFAULT_VIEW_ICON = "📋";
 
-/** The icons a saved view can have, as in the React picker. */
+/** The icons a saved view can have. */
 export const PRESET_EMOJIS = [
   "📋",
   "📁",

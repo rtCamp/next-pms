@@ -20,7 +20,7 @@ function createWhatsNew() {
     lastSeen,
     /**
      * Records `version`, the newest release the What's new page shows, as seen, and
-     * clears the dots once it's saved; a failed save keeps them, as React.
+     * clears the dots once it's saved; a failed save keeps them.
      */
     markSeen(version: string) {
       if (version === lastSeen.value) return;

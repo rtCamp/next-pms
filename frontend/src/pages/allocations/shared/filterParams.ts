@@ -12,7 +12,7 @@ export type AllocationTypeValue =
 
 const STATUS_VALUES: AllocationStatus[] = ["Confirmed", "Tentative"];
 
-/** The "Allocation type" options, in React's order; `no-allocation` is Team-only. */
+/** The "Allocation type" options; `no-allocation` is Team-only. */
 export const ALLOCATION_TYPE_OPTIONS: {
   label: string;
   value: AllocationTypeValue;
@@ -106,7 +106,7 @@ export function normalizeAllocationTypes(
   );
 }
 
-/** The Team endpoint's allocation-type params: lists as JSON, as React sent them. */
+/** The Team endpoint's allocation-type params: lists as JSON. */
 export interface TeamAllocationTypeParams {
   allocation_status?: string;
   is_billable?: string;

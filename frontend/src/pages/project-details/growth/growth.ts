@@ -98,7 +98,7 @@ export function nameFilterOptions(
   ];
 }
 
-/** The statuses of type Status; the Status filter and pickers offer only these, as React. */
+/** The statuses of type Status; the Status filter and pickers offer only these. */
 export function openStatuses(statuses: readonly GrowthStatus[]) {
   return statuses.filter((status) => status.status_type === "Status");
 }
@@ -154,7 +154,7 @@ export function lastUpdatedText(modified: string): string {
   return formatProjectDate(modified.slice(0, 10));
 }
 
-/** The updates newest first (the stored order reversed, as React), with their authors. */
+/** The updates newest first (the stored order reversed), with their authors. */
 export function growthUpdateItems(
   updates: readonly GrowthUpdate[],
   users: Users,

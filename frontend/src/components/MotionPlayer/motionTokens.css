@@ -1,5 +1,5 @@
 /*
- * The motion scenes are vendored from the React app and style themselves with
+ * The motion scenes are vendored from the old frontend and style themselves with
  * the old kit's `--color-*` variables. Each one is aliased to the frappe-ui 1.0
  * token on the same palette step (the tokens-v2 codemod's ink, outline and
  * light-surface steps land one step off), so the scenes follow the theme.
