@@ -11,10 +11,10 @@ import { errorMessage } from "@/utils/errors";
 import { PROJECT_PAGE_LENGTH } from "@/pages/timesheet/constants";
 import type {
   ProjectFilterArgs,
-  ProjectMemberWeekPayload,
+  ProjectTimesheetInfoEvent,
   ProjectWeekProjectsPayload,
 } from "./types";
-import { applyRealtimeToPages } from "./utils";
+import { applyRealtimeToPages, changeTouchesPages } from "./utils";
 
 type ProjectsParams = ProjectFilterArgs & {
   start_date: string;
@@ -113,12 +113,21 @@ export function useProjectWeekProjects(options: UseProjectWeekProjectsOptions) {
   }
 
   /**
-   * Applies a realtime update of one employee's week. Without a payload (the site-wide
-   * invalidation), with a filter on, or when a project appears or drops out, the loaded
-   * pages are reloaded instead.
+   * Applies a realtime update of one employee's week. Without a payload (another user's
+   * change), with a filter on, or when a project appears or drops out, the loaded pages
+   * are reloaded instead; another user's change that can't show on them is skipped.
    */
-  function refreshEmployeeWeek(payload: ProjectMemberWeekPayload | null) {
+  function refreshEmployeeWeek(change: ProjectTimesheetInfoEvent) {
     if (pages.value.length === 0) return;
+    const payload = change.message ?? null;
+    if (
+      !payload &&
+      !hasActiveFilter &&
+      change.employee &&
+      !changeTouchesPages(pages.value, change.employee, change.projects)
+    ) {
+      return;
+    }
     const patched =
       payload && !hasActiveFilter
         ? applyRealtimeToPages(pages.value, payload)

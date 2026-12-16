@@ -44,7 +44,7 @@ def on_update(doc, method=None):
     # The attribute ignore_backdated_validation is only available when re-caclulating
     # the timesheets, hence publish events when it is false
     if not doc.ignore_backdated_validation:
-        publish_timesheet_update(doc.employee, doc.start_date)
+        publish_timesheet_update(doc.employee, doc.start_date, _touched_projects(doc))
 
 
 def after_delete(doc, method=None):
@@ -53,7 +53,7 @@ def after_delete(doc, method=None):
     # The attribute ignore_backdated_validation is only available when re-caclulating
     # the timesheets, hence publish events when it is false
     if not doc.ignore_backdated_validation:
-        publish_timesheet_update(doc.employee, doc.start_date)
+        publish_timesheet_update(doc.employee, doc.start_date, _touched_projects(doc))
 
 
 def before_validate(doc, method=None):
@@ -75,7 +75,7 @@ def on_cancel(doc, method=None):
     # The attribute ignore_backdated_validation is only available when re-caclulating
     # the timesheets, hence publish events when it is false
     if not doc.ignore_backdated_validation:
-        publish_timesheet_update(doc.employee, doc.start_date)
+        publish_timesheet_update(doc.employee, doc.start_date, _touched_projects(doc))
 
 
 #  Custom Methods for Timesheet DocType events
@@ -540,33 +540,37 @@ def flush_cache(doc):
     frappe.cache.hdel(cache_key, week_cache_key)
 
 
-def publish_timesheet_update(employee, start_date):
+def publish_timesheet_update(employee, start_date, affected_projects=()):
+    """Tells the users who may show `employee`'s week that it changed. `affected_projects` are
+    projects the change took time off, which the week no longer names: their managers may still
+    show the employee there."""
     from frappe import publish_realtime
-    from frappe.realtime import get_site_room
     from frappe.utils import get_date_str
 
+    from next_pms.permissions.scope import get_realtime_audience
     from next_pms.timesheet.api.project import get_project_timesheet_member_week
     from next_pms.timesheet.api.team import get_team_timesheet_member_week
     from next_pms.timesheet.api.timesheet import build_timesheet_data
     from next_pms.timesheet.api.utils import get_week_dates
 
-    # Every realtime event below sends the site room - every logged-in client, whatever
-    # their role - only which week changed, and authorised viewers refetch it through the
-    # checked endpoint. The editor, authorised by having just written the timesheet, still
-    # gets the detailed week so their own view swaps in without a round trip.
-    data = build_timesheet_data(employee, start_date, 1)
-    publish_realtime(
-        f"timesheet_update::{employee}",
-        {"week_key": get_week_dates(start_date)["key"]},
-        after_commit=True,
-        room=get_site_room(),
-    )
-    publish_realtime(
-        f"timesheet_update::{employee}",
-        {"message": data},
-        after_commit=True,
-        user=frappe.session.user,
-    )
+    # The employee's own pages refetch the week; if they made the change they also get the
+    # week itself, which their page merges at once.
+    editor = frappe.session.user
+    employee_user = frappe.db.get_value("Employee", employee, "user_id")
+    if employee_user:
+        publish_realtime(
+            f"timesheet_update::{employee}",
+            {"week_key": get_week_dates(start_date)["key"]},
+            after_commit=True,
+            user=employee_user,
+        )
+        if employee_user == editor:
+            publish_realtime(
+                f"timesheet_update::{employee}",
+                {"message": build_timesheet_data(employee, start_date, 1)},
+                after_commit=True,
+                user=editor,
+            )
     # Publishes one member-week, matching get_team_timesheet_data's `members` element,
     # so a listener can swap a single row. This previously sent get_compact_view_data's
     # output, which never contains the key the team page keys its merge on, making every
@@ -576,10 +580,6 @@ def publish_timesheet_update(employee, start_date):
         start_date=get_date_str(start_date),
         by_pass_access_check=True,
     )
-    invalidation = {"employee": employee, "start_date": get_date_str(start_date)}
-    publish_realtime("timesheet_info", invalidation, after_commit=True, room=get_site_room())
-    publish_realtime("timesheet_info", {**invalidation, "message": member}, after_commit=True, user=frappe.session.user)
-
     # The project timesheet groups by project, so it needs the employee's whole week keyed
     # by project - a single member-week would not tell it which project rows to update, nor
     # which to remove when an entry moves off a project.
@@ -588,13 +588,48 @@ def publish_timesheet_update(employee, start_date):
         start_date=get_date_str(start_date),
         by_pass_access_check=True,
     )
-    publish_realtime("project_timesheet_info", invalidation, after_commit=True, room=get_site_room())
-    publish_realtime(
-        "project_timesheet_info",
-        {**invalidation, "message": project_member},
-        after_commit=True,
-        user=frappe.session.user,
+    projects = [
+        {"project": entry["project"], "project_name": entry["project_name"]}
+        for entry in project_member["projects"].values()
+    ]
+    invalidation = {"employee": employee, "start_date": get_date_str(start_date)}
+    audience = get_realtime_audience(
+        "team_timesheet_pages", employee, {entry["project"] for entry in projects} | set(affected_projects)
     )
+    # An editor who sees the whole employee gets the detailed week, so their view swaps in
+    # without a round trip. Everyone else gets which week changed, with the week's projects
+    # they may see, and refetches it through the checked endpoint.
+    if editor in audience and audience[editor] is None:
+        del audience[editor]
+        publish_realtime("timesheet_info", {**invalidation, "message": member}, after_commit=True, user=editor)
+        publish_realtime(
+            "project_timesheet_info",
+            {**invalidation, "projects": projects, "message": project_member},
+            after_commit=True,
+            user=editor,
+        )
+    for viewer, visible in sorted(audience.items()):
+        publish_realtime("timesheet_info", invalidation, after_commit=True, user=viewer)
+        publish_realtime(
+            "project_timesheet_info",
+            {
+                **invalidation,
+                "projects": [entry for entry in projects if visible is None or entry["project"] in visible],
+            },
+            after_commit=True,
+            user=viewer,
+        )
+
+
+def _touched_projects(doc):
+    """Projects `doc` had or has time on, before and after this change."""
+    return {
+        project
+        for version in (doc, doc.get_doc_before_save())
+        if version
+        for project in (version.get("parent_project"), *(log.get("project") for log in version.get("time_logs") or []))
+        if project
+    }
 
 
 def validate_start_date(doc):
