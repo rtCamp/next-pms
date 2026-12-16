@@ -36,21 +36,23 @@ class TestProjectHoursFallback(IntegrationTestCase):
                 .insert(ignore_permissions=True)
                 .name
             )
-            task = (
-                frappe.get_doc(
+            tasks = {
+                is_billable: frappe.get_doc(
                     {
                         "doctype": "Task",
-                        "subject": f"HoursFallback {billing_type}",
+                        "subject": f"HoursFallback {billing_type} {is_billable}",
                         "project": name,
+                        "custom_is_billable": is_billable,
                     }
                 )
                 .insert(ignore_permissions=True)
                 .name
-            )
+                for is_billable in (1, 0)
+            }
             time_logs = [
                 {
                     "activity_type": activity_type,
-                    "task": task,
+                    "task": tasks[is_billable],
                     "hours": hours,
                     "project": name,
                     "is_billable": is_billable,
@@ -60,14 +62,15 @@ class TestProjectHoursFallback(IntegrationTestCase):
                 for day, (hours, is_billable) in enumerate(((billable, 1), (non_billable, 0)), start=1)
                 if hours
             ]
-            frappe.get_doc(
-                {
-                    "doctype": "Timesheet",
-                    "company": cls.company,
-                    "employee": employee,
-                    "time_logs": time_logs,
-                }
-            ).insert(ignore_permissions=True)
+            for log in time_logs:
+                frappe.get_doc(
+                    {
+                        "doctype": "Timesheet",
+                        "company": cls.company,
+                        "employee": employee,
+                        "time_logs": [log],
+                    }
+                ).insert(ignore_permissions=True)
             frappe.db.set_value(
                 "Project",
                 name,

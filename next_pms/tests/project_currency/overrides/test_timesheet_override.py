@@ -34,8 +34,12 @@ class TestTimesheetOverride(OverrideTestCase):
 
     def timesheet(self, rows, project=None, task=None, **fields):
         project = project or self.project
-        task = task or self.make_task(project.name)
-        return self.make_timesheet(project.name, task.name, rows, **fields)
+        if not task:
+            for row in rows:
+                row["task"] = self.make_task(project.name).name
+                # Set after insert: a new task in a billable project always starts as billable.
+                frappe.db.set_value("Task", row["task"], "custom_is_billable", row.get("is_billable", 0))
+        return self.make_timesheet(project.name, task and task.name, rows, **fields)
 
     def activity_type(self, name, disabled=0):
         if not frappe.db.exists("Activity Type", name):
