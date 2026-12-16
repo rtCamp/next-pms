@@ -5,9 +5,14 @@
  */
 export type RichTextKitName = "comment" | "richText";
 
+/** How the content is written: the editor's HTML, or Markdown, e.g. from another app. */
+export type RichTextFormat = "html" | "markdown";
+
 export interface RichTextProps {
-  /** HTML written with the editor, e.g. a comment's content. */
+  /** HTML written with the editor, e.g. a comment's content, or Markdown with `format`. */
   content: string;
+  /** Default: `"html"`. */
+  format?: RichTextFormat;
   /** The kit the content was written with. Default: `"comment"`. */
   kit?: RichTextKitName;
 }

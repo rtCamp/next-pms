@@ -6,10 +6,15 @@ import type { RichTextProps } from "./types";
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<RichTextProps>(), { kit: "comment" });
+const props = withDefaults(defineProps<RichTextProps>(), {
+  kit: "comment",
+  format: "html",
+});
 const attrs = useAttrs();
 
-const html = computed(() => renderRichText(props.content, props.kit));
+const html = computed(() =>
+  renderRichText(props.content, props.kit, props.format),
+);
 
 // Same typography as frappe-ui's EditorContent: `prose-v3` unless a size is set.
 const rootClass = computed(() => {

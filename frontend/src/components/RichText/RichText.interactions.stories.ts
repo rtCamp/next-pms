@@ -2,7 +2,14 @@ import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import { expect, within } from "storybook/test";
 import RichText from "./RichText.vue";
 import visual from "./RichText.stories";
-import { CODE, RICH_TEXT, TWO_PARAGRAPHS, UNSAFE } from "./RichText.fixtures";
+import {
+  CODE,
+  MARKDOWN,
+  RICH_TEXT,
+  TWO_PARAGRAPHS,
+  UNSAFE,
+  UNSAFE_MARKDOWN,
+} from "./RichText.fixtures";
 
 const meta = {
   ...visual,
@@ -105,5 +112,35 @@ export const CommentKitDropsRichTextNodes: Story = {
     await expect(canvas.queryByRole("table")).toBeNull();
     await expect(canvas.queryByRole("checkbox")).toBeNull();
     await expect(canvas.getByText("Beta")).toBeVisible();
+  },
+};
+
+export const ShowsMarkdown: Story = {
+  args: { content: MARKDOWN, kit: "richText", format: "markdown" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("heading", { name: "Summary", level: 2 }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: "Project: Website" }),
+    ).toHaveAttribute("href", "/desk/project/PROJ-1");
+    await expect(canvas.getByText("[00:01] Ann:").tagName).toBe("STRONG");
+    await expect(
+      canvas.getByText(/Use \*this\*, not <b>that<\/b>\./),
+    ).toBeVisible();
+  },
+};
+
+export const StripsUnsafeMarkdown: Story = {
+  args: { content: UNSAFE_MARKDOWN, kit: "richText", format: "markdown" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Hello")).toBeVisible();
+    await expect(canvasElement.querySelector("img, script")).toBeNull();
+    await expect(canvas.getByText(/Open/)).not.toHaveAttribute(
+      "href",
+      "javascript:alert(3)",
+    );
   },
 };

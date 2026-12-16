@@ -1,4 +1,5 @@
 import { generateJSON, getSchema, type Extensions } from "@tiptap/core";
+import { MarkdownManager } from "@tiptap/markdown";
 import { Node, type Schema } from "@tiptap/pm/model";
 import {
   domOutputSpecToHTMLString,
@@ -7,11 +8,11 @@ import {
 import DOMPurify from "dompurify";
 import { common, createLowlight } from "lowlight";
 import { kitExtensions } from "./kits";
-import type { RichTextKitName } from "./types";
+import type { RichTextFormat, RichTextKitName } from "./types";
 
 const kits = new Map<
   RichTextKitName,
-  { extensions: Extensions; schema: Schema }
+  { extensions: Extensions; schema: Schema; markdown: MarkdownManager }
 >();
 
 /** A kit's extensions and schema, built once. */
@@ -19,7 +20,11 @@ function kit(name: RichTextKitName) {
   let entry = kits.get(name);
   if (!entry) {
     const extensions = kitExtensions(name);
-    entry = { extensions, schema: getSchema(extensions) };
+    entry = {
+      extensions,
+      schema: getSchema(extensions),
+      markdown: new MarkdownManager({ extensions }),
+    };
     kits.set(name, entry);
   }
   return entry;
@@ -100,16 +105,20 @@ function renderTable({
 }
 
 /**
- * Stored editor HTML as static HTML: sanitized, parsed with the kit's schema,
- * and re-rendered, with code blocks highlighted.
+ * Stored editor HTML, or Markdown, as static HTML: parsed with the kit's schema, which
+ * drops whatever the kit doesn't have, and re-rendered, with code blocks highlighted.
  */
 export function renderRichText(
-  html: string,
+  content: string,
   kitName: RichTextKitName = "comment",
+  format: RichTextFormat = "html",
 ): string {
-  const { extensions } = kit(kitName);
+  const { extensions, markdown } = kit(kitName);
   return renderToHTMLString({
-    content: generateJSON(DOMPurify.sanitize(html), extensions),
+    content:
+      format === "markdown"
+        ? markdown.parse(content)
+        : generateJSON(DOMPurify.sanitize(content), extensions),
     extensions,
     options: {
       nodeMapping: {
