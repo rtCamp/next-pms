@@ -151,6 +151,14 @@ class TestFrontendFlagsForOptionalApps(IntegrationTestCase):
         for fieldname in ("custom_business_unit", "custom_industry", "custom_account_manager_"):
             self.assertIn(fieldname, fields)
 
+    def test_has_meetings_needs_rtminutes(self):
+        has_meetings = frappe.get_module("next_pms.www.next-pms.index").has_meetings
+
+        with patch("frappe.get_installed_apps", return_value=["frappe", "next_pms"]):
+            self.assertFalse(has_meetings())
+        with patch("frappe.get_installed_apps", return_value=["frappe", "next_pms", "rtminutes"]):
+            self.assertTrue(has_meetings())
+
     def test_pm_reports_need_llm_urls(self):
         with patch.dict(frappe.conf, {"llm_summarize_url": "", "llm_status_url": ""}):
             self.assertFalse(is_pm_report_configured())

@@ -46,6 +46,18 @@ export interface NoteFilters {
   author: string;
 }
 
+/** A meeting linked to the project, as rtMinutes' `get_meetings` returns it. Read-only here. */
+export interface Meeting {
+  name: string;
+  title: string;
+  /** `YYYY-MM-DD`. */
+  date: string;
+  /** The meeting in Desk, where it's edited. */
+  url: string;
+  /** Its details, summary and transcript. */
+  markdown: string;
+}
+
 export interface NoteSubscription {
   subscribed: boolean;
   is_account_manager: boolean;

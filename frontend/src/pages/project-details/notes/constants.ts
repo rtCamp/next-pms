@@ -10,12 +10,21 @@ export const NOTES_API =
 
 export const GET_LIST_URL = "/api/v2/method/frappe.client.get_list";
 
+/** rtMinutes' endpoint for other apps; the only part of it this app uses. */
+export const GET_MEETINGS_URL =
+  "/api/v2/method/rtminutes.api.meetings.get_meetings";
+export const MEETING_DOCTYPE = "Meeting";
+/** How much of a meeting its card renders: more than fits, without the whole transcript. */
+export const MEETING_PREVIEW_LENGTH = 1500;
+
 export const NOTE_DOCTYPE = "Project Status Update";
 export const TEMPLATE_DOCTYPE = "Project Status Update Template";
 export const CATEGORY_DOCTYPE = "Project Status Update Template Category";
 
 /** The open note on the Notes tab: absent for the list. */
 export const NOTE_PARAM = "note";
+/** The open meeting on the Notes tab: absent for the list. */
+export const MEETING_PARAM = "meeting";
 /** The template a new note starts from. */
 export const TEMPLATE_PARAM = "template";
 /** `?mode=template` makes the new-note route write a template. */

@@ -30,7 +30,7 @@ import { VIEW_PARAM } from "./feedback/constants";
 import FeedbackTab from "./feedback/FeedbackTab.vue";
 import { GROWTH_PARAM } from "./growth/constants";
 import GrowthTab from "./growth/GrowthTab.vue";
-import { NOTE_PARAM } from "./notes/constants";
+import { MEETING_PARAM, NOTE_PARAM } from "./notes/constants";
 import NotesTab from "./notes/NotesTab.vue";
 import OverviewTab from "./overview/OverviewTab.vue";
 import ProjectDetailsHeader from "./ProjectDetailsHeader.vue";
@@ -100,10 +100,13 @@ function selectTab(value: string | number) {
     {
       [TAB_PARAM]: key === DEFAULT_TAB ? null : key,
       // Leaving Feedback, Calendar, Notes, Risks or Growth drops its view (the Calendar's
-      // table tab and search, the open note, risk or initiative), so coming back opens
+      // table tab and search, the open note, meeting, risk or initiative), so coming back opens
       // the default view.
       ...(activeTab.value === "feedback" && { [VIEW_PARAM]: null }),
-      ...(activeTab.value === "notes" && { [NOTE_PARAM]: null }),
+      ...(activeTab.value === "notes" && {
+        [NOTE_PARAM]: null,
+        [MEETING_PARAM]: null,
+      }),
       ...(activeTab.value === "risks" && { [RISK_PARAM]: null }),
       ...(activeTab.value === "growth" && { [GROWTH_PARAM]: null }),
       ...(activeTab.value === "calendar" && {

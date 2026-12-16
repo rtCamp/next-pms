@@ -18,6 +18,11 @@ def show_rag_trigger_page() -> bool:
     return "rtcamp" in frappe.get_installed_apps()
 
 
+def has_meetings() -> bool:
+    """Whether the rtminutes app is installed. If yes, a project's Notes tab also lists its meetings."""
+    return "rtminutes" in frappe.get_installed_apps()
+
+
 def get_context(context):
     csrf_token = frappe.sessions.get_csrf_token()
     # nosemgrep
@@ -44,6 +49,7 @@ def get_context(context):
     boot["has_industry"] = has_industry_field()
     boot["has_repository_connections"] = bool(frappe.db.exists("DocType", "GitHub Repository"))
     boot["show_rag_trigger_page"] = show_rag_trigger_page()
+    boot["has_meetings"] = has_meetings()
     boot["has_todo_custom_fields"] = has_todo_custom_fields()
     boot["has_comment_replies"] = has_comment_replies()
     boot["todo_status_options"] = todo_status_options()
@@ -76,6 +82,7 @@ def get_boot():
     boot["has_industry"] = has_industry_field()
     boot["has_repository_connections"] = bool(frappe.db.exists("DocType", "GitHub Repository"))
     boot["show_rag_trigger_page"] = show_rag_trigger_page()
+    boot["has_meetings"] = has_meetings()
     boot["has_todo_custom_fields"] = has_todo_custom_fields()
     boot["has_comment_replies"] = has_comment_replies()
     boot["todo_status_options"] = todo_status_options()

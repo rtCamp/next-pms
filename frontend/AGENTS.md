@@ -77,7 +77,8 @@ src/
                    action items and activity, the Create / Edit initiative and update dialogs, and the pure
                    growth.ts with unit tests), notes/ (provideNotes, the cards, the ?note= detail with its
                    read-only task toggles, NoteEditor for the editor child routes, the template picker and
-                   save-template dialogs, and the pure notes.ts with unit tests), overview/, rag-stats/,
+                   save-template dialogs, and the pure notes.ts with unit tests; useMeetings, the read-only
+                   meetings from rtMinutes, with their card and ?meeting= detail), overview/, rag-stats/,
                    reports/, risks/
                    (provideRisks, the group list's cells, the ?risk= detail, the Create / Edit risk and update
                    dialogs, and the pure risks.ts with unit tests), shared/ (what Risks and Growth share:

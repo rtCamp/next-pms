@@ -220,6 +220,12 @@ which notifies the project's subscribers and its account manager. Notes are writ
 In code: `provideNotes()` / `useNotes()` and `NoteEditor` in `pages/project-details/notes/`.
 _Avoid_: status update (the doctype's name, not the UI's), report (a `Project Report` is a separate doctype), post.
 
+**Meeting** — a recorded meeting linked to the project in the rtMinutes app, shown on the Notes tab after the notes
+when that app is installed (`boot.has_meetings`). `?meeting=` opens one. It's read-only here: Edit opens it in Desk,
+which holds the only copy. The app reads meetings only through rtMinutes' `get_meetings`, which returns each as
+Markdown, never through the `Meeting` doctype. In code: `useMeetings()` in `pages/project-details/notes/`.
+_Avoid_: note (a project update written here), touchpoint (a calendar item), calendar event.
+
 **Note template** — a title and body a note can start from (`Project Status Update Template`), named by its
 `template_name`, with an optional template category and a short description of up to 140 characters. Picked in the
 template picker, which opens the new-note route with `?template=`; written on the note editor with `?mode=template`

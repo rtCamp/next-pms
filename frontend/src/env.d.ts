@@ -23,6 +23,8 @@ interface Boot {
   is_calendar_setup?: boolean;
   /** Whether the rtcamp app is installed; shows a project's RAG stats tab. */
   show_rag_trigger_page?: boolean;
+  /** Whether the rtminutes app is installed; a project's Notes tab also lists its meetings. */
+  has_meetings?: boolean;
   /** Whether the ToDo doctype has the rtcamp title, start and end fields. */
   has_todo_custom_fields?: boolean;
   /** Whether Comment has frappe_comment_xt's reply link; feedback comments offer Reply only then. */
