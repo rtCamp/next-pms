@@ -16,9 +16,12 @@ import {
   useDoctype,
 } from "frappe-ui";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
+import { useDoctypeListUpdates } from "@/composables/useDoctypeListUpdates";
 import { useEmployeeLookup } from "@/composables/useEmployeeLookup";
 import { useSession } from "@/session";
 import { errorMessage } from "@/utils/errors";
+import { leaveBalanceRows, type LeaveAllocation } from "./leaveBalance";
+import LeaveBalanceTable from "./LeaveBalanceTable.vue";
 import { PERSONAL_TIMESHEET_HELP } from "@/pages/timesheet/personal/help";
 import { leaveApplication, leaveDurationOptions } from "./leave";
 import type { LeaveDuration } from "./types";
@@ -113,7 +116,7 @@ const employee = computed({
 });
 
 const leaveDetails = useCall<
-  { lwps?: string[]; leave_allocation?: Record<string, unknown> },
+  { lwps?: string[]; leave_allocation?: Record<string, LeaveAllocation> },
   { employee: string; date: string }
 >({
   url: "/api/v2/method/hrms.hr.doctype.leave_application.leave_application.get_leave_details",
@@ -127,6 +130,15 @@ watch(
     if (isOpen && employee) leaveDetails.fetch();
   },
   { immediate: true },
+);
+
+// Approvals, rejections and cancellations change the balance while the dialog is open.
+useDoctypeListUpdates("Leave Application", () => {
+  if (open.value && employeeId.value) leaveDetails.fetch();
+});
+
+const leaveBalance = computed(() =>
+  employeeId.value ? leaveBalanceRows(leaveDetails.data?.leave_allocation) : [],
 );
 
 const leaveTypeOptions = computed(() =>
@@ -200,7 +212,7 @@ async function submit() {
   <Dialog
     v-model:open="open"
     title="Add time off"
-    size="md"
+    size="lg"
     position="top"
     :padding-top="88"
     :dismissible="!submitting"
@@ -221,6 +233,7 @@ async function submit() {
         open-on-focus
         placeholder="Select employee"
       />
+      <LeaveBalanceTable v-if="leaveBalance.length" :rows="leaveBalance" />
       <div class="flex gap-4">
         <div class="flex-1">
           <DatePicker
