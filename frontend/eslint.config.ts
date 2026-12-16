@@ -58,7 +58,7 @@ export default defineConfigWithVueTs(
   globalIgnores([
     "storybook-static/**",
     "node_modules/**",
-    // Vendored help motion scenes, copied verbatim from the React app.
+    // Vendored help motion scenes, copied verbatim from the old frontend.
     "src/assets/motions/**",
   ]),
   {

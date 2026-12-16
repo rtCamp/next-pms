@@ -3,8 +3,8 @@ import { stripHtml } from "./text";
 
 /**
  * A readable message for a failed frappe-ui call. `FrappeResponseError` messages read
- * `"<ExcType>: <message>"`; the type prefix is dropped, as the React app showed only the
- * server's message.
+ * `"<ExcType>: <message>"`; the type prefix is dropped so only the
+ * server's message shows.
  */
 export function errorMessage(error: unknown): string {
   if (error instanceof FrappeResponseError) {

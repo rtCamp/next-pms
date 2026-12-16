@@ -74,7 +74,7 @@ const phaseOptions = computed(() => [
   ...projectPhases.phases.map(({ phase }) => ({ label: phase, value: phase })),
   { label: "All", value: "" },
 ]);
-// No phase shows the placeholder rather than "All", as the React select did.
+// No phase shows the placeholder rather than "All".
 const phase = computed({
   get: () => filters.value.phase || null,
   set: (value: string | number | null) => setPhase(value ? String(value) : ""),
@@ -111,7 +111,7 @@ const sortModel = computed({
 });
 
 // Search, RAG status, phase and status live outside the Filter panel but count
-// towards its "Clear all", as in the React page.
+// towards its "Clear all".
 const externalFilterCount = computed(
   () =>
     Number(filters.value.search !== "") +

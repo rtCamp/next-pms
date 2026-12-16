@@ -13,7 +13,7 @@ export interface ForecastSegment {
   colorClass: string;
 }
 
-/** The roles' summed hours as rounded shares, in React's order and colours. */
+/** The roles' summed hours as rounded shares. */
 export function forecastSegments(roles: ForecastRole[]): ForecastSegment[] {
   const sum = (key: keyof Omit<ForecastRole, "designation">) =>
     roles.reduce((total, role) => total + role[key], 0);

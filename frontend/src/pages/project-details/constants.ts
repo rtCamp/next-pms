@@ -1,7 +1,7 @@
 /** The query param that holds the selected tab; absent for the default tab. */
 export const TAB_PARAM = "tab";
 
-/** Every tab, in React's order. `value` is the `?tab=` value. */
+/** Every tab, in order. `value` is the `?tab=` value. */
 export const PROJECT_TABS = [
   { value: "overview", label: "Overview" },
   { value: "calendar", label: "Calendar" },

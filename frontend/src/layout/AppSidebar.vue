@@ -83,7 +83,7 @@ const searchItems = computed(() =>
 useKeyboardShortcut({
   combo: "Mod+K",
   description: "Search",
-  // From anywhere, as in React: a focused field or an open dialog, the palette included.
+  // From anywhere: a focused field or an open dialog, the palette included.
   allowInInput: true,
   allowInDialog: true,
   handler: () => {

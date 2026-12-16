@@ -90,30 +90,16 @@ different accessible name, put the text in the default slot and pass `aria-label
 
 **Good** `expect(marchButton).toHaveAttribute("aria-pressed", "true")`
 
-## P7 — Port behaviour, not the React API
+## P7 — Retired
 
-**Rule.** When porting from the React app or `frappe-ui-react`, keep the behaviour and translate the API to Vue and
-frappe-ui conventions:
+Was "Port behaviour, not the React API"; the port is finished. The number stays so older citations still resolve.
 
-| React | Vue |
-|---|---|
-| `value` + `onChange` | `v-model` |
-| icon passed as a component | icon name string, e.g. `"lucide-calendar"` |
-| `className` | `class`, falling through to the root or trigger element |
-| `placement` (popper) | `side` + `align` |
+## P8 — Routes and endpoints stay stable
 
-Keep the React interactions and feel too (drag with a floating row, animations, hover cards, whole-row click
-targets) where it is feasible; decide case by case, and list any UX a port loses in its report.
+**Rule.** Keep the app's URLs (under `/next-pms`) and query params, and call the existing whitelisted backend
+methods. Route and backend changes need their own, explicit task.
 
-**Why.** A literal port drags React idioms into the Vue code and makes it fight frappe-ui. A port that quietly loses
-UX goes unnoticed: no test checks how a drag feels.
-
-## P8 — Routes and endpoints stay the same during the rewrite
-
-**Rule.** Keep the React app's URLs (under `/next-pms`) and call the same whitelisted backend methods. Backend
-changes need their own, explicit task.
-
-**Why.** Bookmarks, the e2e suite and the backend keep working while pages move over one at a time.
+**Why.** Bookmarks, saved links and the e2e suite keep working, and frontend work doesn't quietly change the backend.
 
 ## P9 — Comments explain why, not what
 
@@ -123,7 +109,7 @@ layout specifics; the markup and classes already say that.
 
 **Why.** Names already say what the code does; stale comments mislead.
 
-**Bad** `<!-- Laid out as the React sidebar: a divider above each section, the chevron before the label… -->`
+**Bad** `<!-- A divider above each section, the chevron before the label… -->`
 
 **Good** `// Mirrors Sidebar's own rule: injecting sidebarCollapsedKey fails in dev, where pre-bundled frappe-ui holds a
 different Symbol.`

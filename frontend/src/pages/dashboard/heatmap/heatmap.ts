@@ -33,7 +33,7 @@ export const HEATMAP_LEGEND: { label: string; state: HeatmapCellState }[] = [
 
 /**
  * Designations pre-selected on first load when the saved filter is empty, matched as
- * case-insensitive substrings. Hard-coded as in the React app.
+ * case-insensitive substrings.
  */
 export const DEFAULT_HEATMAP_ROLES = [
   "L1 - Software Engineer",

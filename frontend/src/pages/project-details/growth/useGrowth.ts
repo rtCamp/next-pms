@@ -116,7 +116,7 @@ function createGrowth() {
     "userDetails",
   );
 
-  // `limit_page_length: 0` reads every master; React stopped at 20.
+  // `limit_page_length: 0` reads every master, not the default 20.
   const statusRows = useCall<GrowthStatus[], Params>({
     url: GET_LIST_URL,
     params: {
@@ -163,7 +163,7 @@ function createGrowth() {
   });
 
   // A ToDo link write saves the initiative, so the open one is read again for its new
-  // `modified`; React kept the old one and the next update write failed.
+  // `modified`; with the old one the next update write fails.
   todos.trackRecordWrites(GROWTH_DOCTYPE, async (write, nameOf) => {
     const result = await localWrite(write, nameOf);
     refetch();
@@ -325,7 +325,7 @@ const growthKey: InjectionKey<GrowthState> = Symbol("growth");
 
 /**
  * The Growth tab's state, provided by `GrowthTab`: the owner, status and category
- * filters and the sort (local, as React), the project's initiatives with their owners,
+ * filters and the sort (local), the project's initiatives with their owners,
  * the status and category masters, the open initiative (`?growth=`), the Create / Edit
  * dialog and deletes. The list is read again after every write, ToDo link writes
  * included, and on realtime changes by others, and so are the listeners of

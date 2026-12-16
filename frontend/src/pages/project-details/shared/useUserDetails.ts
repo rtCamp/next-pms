@@ -7,7 +7,7 @@ import type { UserDetails } from "./types";
  * Reads the full name and image of the given users, again whenever the set of users
  * changes. Users not read (yet) are missing from the map. `"userList"` reads the User
  * list, which hides images from all but System Managers; `"userDetails"` asks
- * `get_user_details`, as React's Growth tab does.
+ * `get_user_details`.
  */
 export function useUserDetails(
   userIds: MaybeRefOrGetter<readonly string[]>,

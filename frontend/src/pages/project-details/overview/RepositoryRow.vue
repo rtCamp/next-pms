@@ -25,7 +25,7 @@ const options = [
 </script>
 
 <template>
-  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's column widths; no grid-cols scale step for them -->
+  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- fixed column widths; no grid-cols scale step for them -->
   <div
     role="row"
     class="grid grid-cols-[1fr_120px_40px] items-center gap-2 border-b border-outline-gray-1 p-2 text-ink-gray-7 last:border-b-0"

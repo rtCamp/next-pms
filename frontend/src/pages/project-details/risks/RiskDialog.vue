@@ -122,7 +122,7 @@ watch(open, async (isOpen) => {
   if (opening !== openings || !open.value || existing.error) return;
   if (!risk || risk.name !== name) return;
   editingRisk.value = risk;
-  // As React: the current owner is labelled by their user ID.
+  // The current owner is labelled by their user ID.
   reset(
     riskForm(risk),
     risk.risk_owner
@@ -257,7 +257,7 @@ async function submit() {
           </span>
         </template>
       </Select>
-      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- Select has no prop for its list's width; the list renders in here to keep React's compact one -->
+      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- Select has no prop for its list's width; the list renders in here to keep it compact -->
       <div
         v-if="!isEdit"
         ref="levelMenuHost"

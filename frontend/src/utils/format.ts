@@ -59,7 +59,7 @@ export function formatCurrency(
   }).format(value);
 }
 
-/** A file size in bytes, rounded to B, KB or MB, e.g. `"12 KB"`, as the React app showed it. */
+/** A file size in bytes, rounded to B, KB or MB, e.g. `"12 KB"`. */
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;

@@ -44,7 +44,7 @@ function hasColumn(key: TableColumn["key"]) {
        hides on macOS, which left the actions column out of reach. -->
   <ScrollArea v-else orientation="horizontal">
     <!-- Rows are separate grids; as subgrids they share the List's tracks, so each
-         column fits its widest cell, as React's table does. -->
+         column fits its widest cell. -->
     <List
       :columns="['subgrid']"
       :aria-label="label"

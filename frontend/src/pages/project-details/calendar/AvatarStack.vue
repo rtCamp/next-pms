@@ -26,7 +26,7 @@ const overflow = computed(() => props.users.length - WATCHER_STACK_SIZE);
         :image="user.image"
       />
     </div>
-    <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's 8px count in a 16px circle; no text step that small -->
+    <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 8px count in a 16px circle; no text step that small -->
     <div
       v-if="overflow > 0"
       class="flex size-4 items-center justify-center rounded-full bg-surface-gray-2 text-[8px] font-medium text-ink-gray-5 ring-1 ring-outline-base"

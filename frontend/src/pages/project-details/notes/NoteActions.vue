@@ -44,7 +44,7 @@ const options = computed(() => [
     icon: "lucide-download",
     onClick: () => exportNote(props.note),
   },
-  // The backend lets only the author (or Administrator) delete; React disables it for anyone else.
+  // The backend lets only the author (or Administrator) delete, so it's disabled for anyone else.
   {
     label: "Delete",
     icon: "lucide-trash-2",

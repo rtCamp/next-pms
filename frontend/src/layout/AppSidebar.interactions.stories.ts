@@ -223,7 +223,7 @@ export const LogOut: Story = {
   },
 };
 
-/** The header menu has React's items, in React's order. */
+/** The header menu's items, in order. */
 export const HeaderMenu: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Next PMS/ }));

@@ -23,7 +23,7 @@ const dialogOpen = ref(false);
     </template>
     <div role="table" aria-label="Repository connections" class="rounded-5">
       <div role="rowgroup">
-        <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's column widths; no grid-cols scale step for them -->
+        <!-- eslint-disable better-tailwindcss/no-restricted-classes -- fixed column widths; no grid-cols scale step for them -->
         <div
           role="row"
           class="grid grid-cols-[1fr_120px_40px] items-center gap-2 border-b border-outline-gray-1 px-2 py-1.5 text-sm text-ink-gray-5"

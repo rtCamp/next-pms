@@ -10,7 +10,7 @@ import { dateKeysInRange, type DayOverridePayload } from "./overrides";
 import { booksDate, rangeHours, toDisplayHours } from "./schedule";
 import { dayHours } from "./segments";
 
-/** The modes offered for a recurring allocation, as React labelled them. */
+/** The modes offered for a recurring allocation. */
 export const DELETE_MODE_OPTIONS: {
   label: string;
   value: DeleteAllocationMode;

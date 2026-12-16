@@ -328,8 +328,8 @@ function createTodos(projectId: MaybeRefOrGetter<string>) {
       return false;
     } finally {
       saving.value = false;
-      // As React: the list and links reload even when an edit failed, as its link
-      // may have changed.
+      // The list and links reload even when an edit failed, as its link may have
+      // changed.
       if (todo || linkedTo) refreshLinks();
     }
     toast.success(todo ? "ToDo updated" : "ToDo created");

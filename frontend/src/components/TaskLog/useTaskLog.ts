@@ -99,7 +99,7 @@ export function useTaskLog({ task, employee }: UseTaskLogOptions) {
 }
 
 // The log is keyed by date; entries by someone missing from `worked_by` are dropped,
-// as in the React dialog (it only knows names and images for listed workers).
+// since only listed workers have names and images.
 function toEntries(
   log: TaskLogResponse,
   workedBy: TaskWorker[],

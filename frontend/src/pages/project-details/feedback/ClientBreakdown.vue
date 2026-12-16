@@ -33,7 +33,7 @@ const responses = computed(() =>
   >
     <Spinner class="size-5" />
   </div>
-  <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- React's fixed 240px breakdown column -->
+  <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- fixed 240px breakdown column -->
   <div v-else class="grid grid-cols-[240px_1fr] gap-6">
     <section>
       <h3 class="mb-3.5 text-lg-medium leading-tighter text-ink-gray-7">

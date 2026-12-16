@@ -1,4 +1,4 @@
-/** localStorage keys of the widgets' saved filters, the same keys the React app used. */
+/** localStorage keys of the widgets' saved filters; keep them, or saved filters are lost. */
 export const KPI_MONTH_KEY = "kpiMonth";
 export const HEATMAP_ROLES_KEY = "heatmapRoles";
 export const UTILISATION_ROLES_KEY = "utilisationRoles";

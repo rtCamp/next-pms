@@ -69,7 +69,7 @@ export function toApprovalStatus(
 
 /**
  * Approval statuses as kebab-case URL values (`?approval=not-submitted,approved`), the
- * format the React pages wrote, so old links keep working.
+ * existing format, so old links keep working.
  */
 export const APPROVAL_STATUS_PARAMS: Record<ApprovalStatusValue, string> = {
   "Not Submitted": "not-submitted",
@@ -147,7 +147,7 @@ export const TIME_ENTRY_STATUS_CLASS: Partial<
 /** Hours a day the time-entry forms allow when the employee's are unknown. */
 export const FALLBACK_DAILY_WORKING_HOURS = 8;
 
-/** The time-entry comment editor's kit: the React editor had no media, mentions, tags or emoji. */
+/** The time-entry comment editor's kit: no media, mentions, tags or emoji. */
 export const TIME_ENTRY_COMMENT_KIT = CommentKit.configure({
   mention: false,
   tag: false,

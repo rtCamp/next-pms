@@ -73,7 +73,7 @@ export function mapTimelineItem(raw: ApiTimelineItem): TimelineItem {
   };
 }
 
-/** The month's items as React reads them: only those with a start and a planned end. */
+/** The month's items: only those with a start and a planned end. */
 export function monthItems(raw: ApiTimelineItem[]): TimelineItem[] {
   return raw
     .filter(
@@ -96,7 +96,7 @@ export function monthStart(date: Date): Date {
 
 /**
  * The dates a month fetches: Monday of the week of the 1st to Sunday of the week of
- * the last day, as React sends them (the backend reads the end as exclusive).
+ * the last day (the backend reads the end as exclusive).
  */
 export function monthWindow(month: Date): {
   startDate: string;
@@ -245,7 +245,7 @@ export function floatingLabel(
     : { flip: false, left: position.left };
 }
 
-/** As React, a planned date before today is overdue unless the item is complete. */
+/** A planned date before today is overdue unless the item is complete. */
 export function isOverdue(item: TimelineItem, today = new Date()): boolean {
   return (
     !item.isComplete &&
@@ -294,7 +294,7 @@ export function emptyItemForm(
   };
 }
 
-/** A new item's form, or the item's own values; missing dates default to today, as React. */
+/** A new item's form, or the item's own values; missing dates default to today. */
 export function itemForm(
   type: TimelineItemType,
   item: TimelineItem | null,
@@ -312,7 +312,7 @@ export function itemForm(
   };
 }
 
-/** React's rules and messages for the milestone and touchpoint dialogs. */
+/** The milestone and touchpoint dialogs' rules and messages. */
 export function validateItemForm(
   type: TimelineItemType,
   form: TimelineItemForm,
@@ -338,7 +338,7 @@ export function validateItemForm(
 
 /**
  * The fields a create or edit sends. A touchpoint sends no start date, so an edit
- * keeps its old one, as React does.
+ * keeps its old one.
  */
 export function itemPayload(type: TimelineItemType, form: TimelineItemForm) {
   return {

@@ -23,7 +23,7 @@ export function monthKey({ year, month }: MonthKey): string {
   return dayjs(new Date(year, month)).format("YYYY-MM");
 }
 
-/** The current month and `TIMELINE_SPAN_MONTHS` either side of it, as React's ±5 years. */
+/** The current month and `TIMELINE_SPAN_MONTHS` (±5 years) either side of it. */
 export function initialWindow(today: Date): TimelineWindow {
   const month = dayjs(today).startOf("month");
   return {
@@ -53,7 +53,7 @@ export function windowParams(window: TimelineWindow) {
 
 /**
  * Every month of the window with its score. A month with several schedules shows
- * the first one that has feedback, else the first one (React showed the first).
+ * the first one that has feedback, else the first one.
  */
 export function timelineMonths(
   window: TimelineWindow,

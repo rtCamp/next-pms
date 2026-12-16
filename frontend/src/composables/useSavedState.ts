@@ -11,9 +11,9 @@ function readSaved<T>(key: string, fallback: () => T): T {
 }
 
 /**
- * A ref kept in `localStorage` under `key` as JSON, the format the React app's
- * `useSavedState` wrote, so values saved there carry over. `initial` is used when the
- * key is missing or holds something unparseable.
+ * A ref kept in `localStorage` under `key` as JSON, the existing format, so saved
+ * values carry over. `initial` is used when the key is missing or holds something
+ * unparseable.
  */
 export function useSavedState<T>(key: string, initial: T | (() => T)): Ref<T> {
   const fallback = () =>

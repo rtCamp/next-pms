@@ -17,7 +17,7 @@ const created = computed(() =>
 </script>
 
 <template>
-  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's 526px max width is past the spacing scale; ringColor has no ink scale -->
+  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 526px max width is past the spacing scale; ringColor has no ink scale -->
   <div
     class="relative flex h-64 min-w-66 max-w-[526px] flex-1 flex-col overflow-clip rounded-6 border border-outline-gray-2 bg-surface-base shadow-xl has-[h3>button:focus-visible]:ring-2 has-[h3>button:focus-visible]:ring-[--ink-gray-4]"
   >

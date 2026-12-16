@@ -5,9 +5,8 @@ import { errorMessage } from "@/utils/errors";
 
 /**
  * The Project's repository connections and their writes. Each write saves the whole
- * child table at once, as React, outside the Overview's edit mode. Writes run one
- * at a time, each from the latest rows, so two quick changes can't overwrite each
- * other.
+ * child table at once, outside the Overview's edit mode. Writes run one at a time,
+ * each from the latest rows, so two quick changes can't overwrite each other.
  */
 export function useRepositoryConnections() {
   const { doc, setValue } = useProjectDetails();

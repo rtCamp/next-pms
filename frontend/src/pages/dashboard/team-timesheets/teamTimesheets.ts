@@ -14,7 +14,7 @@ export interface TeamTimesheet {
 
 export const LAST_WEEK = "last-week";
 export const THIS_WEEK = "this-week";
-/** Handled like React, though the period menu doesn't offer it either. */
+/** Still handled, though the period menu doesn't offer it. */
 export const THIS_MONTH = "this-month";
 
 export const PERIOD_OPTIONS = [
@@ -30,7 +30,7 @@ export function periodDays(period: string, today: Date): number {
   return 7;
 }
 
-/** The team timesheet filtered to one employee, in the React app's URL format. */
+/** The team timesheet filtered to one employee, in the URL format the page reads. */
 export function teamTimesheetUrl(employeeId: string): string {
   return `/timesheet/team?compositeFilters=${encodeURI(
     JSON.stringify([

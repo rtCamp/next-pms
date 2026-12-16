@@ -44,7 +44,7 @@ const submitError = ref("");
 const submitting = ref(false);
 const isEdit = computed(() => Boolean(props.task));
 
-// The React editor was the bare starter kit: no media, mentions, tags or emoji.
+// The editor is the bare starter kit: no media, mentions, tags or emoji.
 const extensions = [
   CommentKit.configure({
     mention: false,
@@ -93,7 +93,7 @@ watch(open, (isOpen) => {
 });
 
 // A field's error goes away once the user changes it; the rest stay until the
-// next submit, as in the React form.
+// next submit.
 for (const key of Object.keys(emptyForm()) as (keyof TaskForm)[]) {
   watch(
     () => form[key],
@@ -123,7 +123,6 @@ const project = computed({
   },
 });
 
-/** Messages copied from the React form's schema. */
 function validate(): boolean {
   if (!form.project.trim()) errors.project = "Please select a project.";
   if (!form.subject.trim()) errors.subject = "Please add a subject.";
@@ -131,7 +130,7 @@ function validate(): boolean {
   if (!hours || !Number.isFinite(Number(hours))) {
     errors.expected_time = "Please enter a valid time in hours.";
   }
-  // React counted the editor's HTML, so an empty "<p></p>" passed; count the text.
+  // Count the text, not the HTML, so an empty "<p></p>" doesn't pass.
   if (!isEdit.value && stripTags(form.description).length < 4) {
     errors.description = "Please enter valid description.";
   }
@@ -187,7 +186,7 @@ function close() {
 </script>
 
 <template>
-  <!-- React's dialog sat 120px from the top; frappe-ui adds a 32px margin above the
+  <!-- The dialog sits 120px from the top; frappe-ui adds a 32px margin above the
        panel, hence 88. -->
   <Dialog
     v-model:open="open"

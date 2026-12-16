@@ -25,7 +25,7 @@ const frequencies = useCall<
   onError: (error: unknown) => toast.error(errorMessage(error)),
 });
 
-// As React, the list loads each time editing starts.
+// The list loads each time editing starts.
 watch(
   editing,
   (isEditing) => {
@@ -48,7 +48,7 @@ const frequencyOptions = computed(() => {
 
 <template>
   <OverviewSection v-if="values" title="Communication">
-    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- React's 880px row; the preset's widths stop at 512px -->
+    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- 880px row; the preset's widths stop at 512px -->
     <div class="flex w-[880px] max-w-full flex-wrap gap-4">
       <OverviewField
         icon="lucide-contact"

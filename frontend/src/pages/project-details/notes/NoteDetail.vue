@@ -9,7 +9,7 @@ import { useNotes } from "./useNotes";
 
 const { notes, noteId, initialLoading, closeNote } = useNotes();
 
-// As React: the note comes from the loaded list, not its own request.
+// The note comes from the loaded list, not its own request.
 const note = computed(
   () => notes.value.find((item) => item.name === noteId.value) ?? null,
 );

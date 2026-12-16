@@ -54,7 +54,7 @@ function addTime(task: TaskListItem) {
     @saved="taskList.refresh()"
   />
   <AddTimeDialog v-model:open="addTimeOpen" :prefill="addTimePrefill" />
-  <!-- Mounted per open, so each task starts on the default range, as in React. -->
+  <!-- Mounted per open, so each task starts on the default range. -->
   <TaskLogDialog
     v-if="openTask"
     :task="openTask"

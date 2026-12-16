@@ -144,7 +144,6 @@ const showHalfDayDate = computed(
   () => form.leaveDuration !== "full-day" && form.fromDate !== form.toDate,
 );
 
-/** Messages from the React form's schema. */
 function validate(): boolean {
   if (props.pickEmployee && !form.employeeId.trim()) {
     errors.employeeId = "Please select an employee.";
@@ -183,8 +182,8 @@ async function submit() {
     toast.success("Leave created successfully");
     open.value = false;
   } catch (error) {
-    // React's own time-off dialog toasts the error and closes; its employee
-    // variant keeps the dialog open with the error.
+    // On your own time off the error is toasted and the dialog closes; when picking an
+    // employee the dialog stays open with the error.
     if (props.pickEmployee) {
       submitError.value = errorMessage(error);
     } else {
@@ -196,7 +195,7 @@ async function submit() {
 </script>
 
 <template>
-  <!-- React's dialog sat 120px from the top; frappe-ui adds a 32px margin above the
+  <!-- The dialog sits 120px from the top; frappe-ui adds a 32px margin above the
        panel, hence 88. -->
   <Dialog
     v-model:open="open"

@@ -97,9 +97,8 @@ export interface ManagerChange {
 }
 
 /**
- * The writes a manager change needs, as React does them: set the field, share the
- * project with the new manager, and unshare it from the previous one unless they're
- * still the other manager.
+ * The writes a manager change needs: set the field, share the project with the new
+ * manager, and unshare it from the previous one unless they're still the other manager.
  */
 export function planManagerChange(
   role: ManagerRole,

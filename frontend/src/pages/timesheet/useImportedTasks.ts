@@ -2,7 +2,7 @@ import { computed, ref, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { IMPORTED_TASKS_STORAGE_KEY } from "./constants";
 import type { LikedTask } from "./types";
 
-/** Imported tasks by week start date (`YYYY-MM-DD`), the React app's stored format. */
+/** Imported tasks by week start date (`YYYY-MM-DD`), the existing stored format. */
 type ImportedTasksStore = Record<string, LikedTask[]>;
 
 function readStore(): ImportedTasksStore {

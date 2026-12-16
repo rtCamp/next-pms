@@ -18,7 +18,8 @@ export function defaultCurrency(): string {
 
 /**
  * The projects page's filters and sort, kept in the route query so a reload, a shared
- * link or a saved view restores them. Param names and encodings match the React page.
+ * link or a saved view restores them. Param names and encodings stay as they were, so
+ * old links and saved views still work.
  */
 export function useProjectFilters() {
   const route = useRoute();
@@ -26,7 +27,7 @@ export function useProjectFilters() {
 
   const filters = computed<ProjectListFilters>(() => ({
     search: queryString(route.query.search),
-    // The React page wrote `rag` through encodeURI, so read it back the same way.
+    // Older links wrote `rag` through encodeURI, so read it back the same way.
     ragStatus: parseJSONArrayParam<RagStatus>(
       queryString(route.query.rag),
       decodeURI,

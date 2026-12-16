@@ -18,7 +18,7 @@ const territoryLookup = ({ query, selected }: LinkLookupInputs) =>
 
 <template>
   <OverviewSection v-if="values" title="Sourcing">
-    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- React's 880px row; the preset's widths stop at 512px -->
+    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- 880px row; the preset's widths stop at 512px -->
     <div class="flex w-[880px] max-w-full flex-wrap gap-4">
       <OverviewField
         v-if="hasProjectField('custom_source')"

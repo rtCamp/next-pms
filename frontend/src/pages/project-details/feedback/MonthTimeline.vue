@@ -33,7 +33,7 @@ function label(month: TimelineMonth) {
 }
 
 // Slides the window, then scrolls so the pill that was at the edge stays where it
-// was on screen, as React's sentinels did.
+// was on screen.
 async function slide(months: number) {
   const root = scroller.value;
   const anchorMonth =
@@ -125,7 +125,7 @@ onBeforeUnmount(() => observer?.disconnect());
             v-if="month.month === 0"
             class="absolute -bottom-1.5 left-1/2 flex h-3 -translate-x-1/2 items-center justify-center rounded-4 bg-surface-base px-1"
           >
-            <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's 9px year badge; the scale's smallest size is 11px -->
+            <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 9px year badge; the scale's smallest size is 11px -->
             <span
               class="whitespace-nowrap text-[9px] leading-none text-ink-gray-5"
             >

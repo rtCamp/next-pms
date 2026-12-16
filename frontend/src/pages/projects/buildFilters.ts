@@ -2,7 +2,7 @@ import { buildFilterConditions } from "@/utils/filters";
 import { CHILD_TABLE_FILTER_FIELDS } from "./constants";
 import type { ProjectListFilters } from "./types";
 
-/** The page's filters as Frappe filters on Project, as the React page sent them. */
+/** The page's filters as Frappe filters on Project. */
 export function buildProjectFilters(filters: ProjectListFilters): unknown[][] {
   return [
     ...(filters.ragStatus.length
