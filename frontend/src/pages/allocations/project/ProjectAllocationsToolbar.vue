@@ -78,7 +78,7 @@ const compositeFilters = computed({
 });
 
 // Search, duration and allocation type sit outside the Filter panel but count towards
-// its "Clear all", as in the React page.
+// its "Clear all".
 const externalFilterCount = computed(
   () =>
     Number(query.search !== "") +

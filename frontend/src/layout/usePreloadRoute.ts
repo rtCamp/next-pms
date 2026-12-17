@@ -7,8 +7,7 @@ type Loader = () => Promise<unknown>;
 const started = new WeakSet<Loader>();
 
 /**
- * Returns a function that loads a route's page code ahead of a click, as React's
- * `LinkWithPreload` did for the sidebar links. Loads code only, never data.
+ * Returns a function that loads a route's page code ahead of a click. Loads code only, never data.
  */
 export function usePreloadRoute() {
   const router = useRouter();

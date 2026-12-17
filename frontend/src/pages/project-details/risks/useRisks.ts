@@ -255,7 +255,7 @@ const risksKey: InjectionKey<RisksState> = Symbol("risks");
 
 /**
  * The Risks tab's state, provided by `RisksTab`: the quick and advanced filters and the
- * sort (local, as React), the project's risks with their owners, the open risk
+ * sort (local), the project's risks with their owners, the open risk
  * (`?risk=`), the Create / Edit dialog and deletes. The list is read again after every
  * write and on realtime changes by others, and so are the listeners of `onRisksChanged`.
  */

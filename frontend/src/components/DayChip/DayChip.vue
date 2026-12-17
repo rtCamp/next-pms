@@ -20,7 +20,7 @@ const isDisabled = computed(
 );
 
 const chip = cva(
-  // eslint-disable-next-line better-tailwindcss/no-restricted-classes -- 47px matches React and has no scale step
+  // eslint-disable-next-line better-tailwindcss/no-restricted-classes -- 47px has no scale step
   "relative h-[47px] w-10.5 shrink-0 rounded-6 px-1.5 py-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3 focus-visible:ring-offset-1",
   {
     variants: {
@@ -70,7 +70,7 @@ function onClick(event: MouseEvent) {
 
 <template>
   <Tooltip :text="tooltip" :disabled="!tooltip">
-    <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 21px and 9px match React and have no scale step -->
+    <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 21px and 9px have no scale step -->
     <!-- eslint-disable vue/no-restricted-v-bind -- a locked day stays focusable so keyboard users reach its tooltip -->
     <button
       v-bind="$attrs"

@@ -60,7 +60,7 @@ export type AddTimeErrors = Partial<
   >
 >;
 
-/** The React form's messages; the employee is checked only when it is picked. */
+/** The employee is checked only when it is picked. */
 export function validateEntry(
   entry: AddTimeEntry,
   pickEmployee: boolean,

@@ -59,7 +59,7 @@ function isoWeeksInYear(year: number): number {
 
 /**
  * Calendar weeks a date range touches, counting both ends; Sunday to Monday is two.
- * Across years the weeks between are counted as 52 each, as the React page does.
+ * Across years the weeks between are counted as 52 each.
  */
 export function countIsoWeeks(from: string, to: string): number {
   const start = isoWeek(from);

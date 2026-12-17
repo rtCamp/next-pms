@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<TaskStatusProps>(), {
 
 type Look = Required<Pick<BadgeProps, "theme" | "variant">>;
 
-// frappe-ui has no orange theme: amber stands in for React's orange, and
+// frappe-ui has no orange theme: amber stands in for orange, and
 // Pending Review uses the outline variant so it stays distinct from Working.
 const LOOKS: Record<TaskStatusValue, Look> = {
   Open: { theme: "blue", variant: "subtle" },

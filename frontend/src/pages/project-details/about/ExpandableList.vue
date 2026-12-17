@@ -22,7 +22,7 @@ const shown = computed(() =>
 
 <template>
   <div class="flex flex-col gap-1">
-    <!-- eslint-disable better-tailwindcss/no-restricted-classes -- a thin scrollbar as React's list; no utility for scrollbar-width -->
+    <!-- eslint-disable better-tailwindcss/no-restricted-classes -- a thin scrollbar; no utility for scrollbar-width -->
     <div
       :class="[
         'flex flex-col',

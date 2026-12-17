@@ -72,7 +72,7 @@ watch(
 );
 
 // A field's error goes away once the user changes it; the rest stay until the
-// next submit, as in the React form.
+// next submit.
 for (const key of Object.keys(emptyForm()) as (keyof ProjectForm)[]) {
   watch(
     () => form[key],
@@ -125,7 +125,6 @@ const customer = computed({
   },
 });
 
-/** Messages copied from the React form's schema. */
 function validate(): boolean {
   if (!form.projectName.trim()) errors.projectName = "Enter Project Name";
   if (!form.phase.trim()) errors.phase = "Select Phase";

@@ -13,7 +13,7 @@ export interface UtilisationSegment {
   fillClass: string;
 }
 
-/** The roles' summed hours as rounded shares, in React's order and colours. */
+/** The roles' summed hours as rounded shares. */
 export function utilisationSegments(
   roles: TimeUtilisationRole[],
 ): UtilisationSegment[] {
@@ -22,7 +22,7 @@ export function utilisationSegments(
   const billable = sum("billable_hours");
   const nonBillable = sum("non_billable_hours");
   const total = billable + nonBillable;
-  // Non-billable takes the rest, as React does, so the two add up to 100.
+  // Non-billable takes the rest, so the two add up to 100.
   const billableShare = total > 0 ? Math.round((billable / total) * 100) : 0;
   return [
     {
@@ -81,9 +81,8 @@ export interface DonutArc {
 }
 
 /**
- * The segments as ring sectors, clockwise from the top with a 4° gap between them, as
- * React's donut. A segment too small to show past the gap is left out; no hours at all
- * gives no arcs.
+ * The segments as ring sectors, clockwise from the top with a 4° gap between them. A
+ * segment too small to show past the gap is left out; no hours at all gives no arcs.
  */
 export function donutArcs(segments: UtilisationSegment[]): DonutArc[] {
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);

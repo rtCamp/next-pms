@@ -45,7 +45,7 @@ export function useSystemSettingsForm() {
     });
   }
 
-  /** An Int field as a number input; empty saves as 0, as in React. */
+  /** An Int field as a number input; empty saves as 0. */
   function number(field: NumberField): WritableComputedRef<string> {
     return computed({
       get: () => String(form![field] ?? ""),

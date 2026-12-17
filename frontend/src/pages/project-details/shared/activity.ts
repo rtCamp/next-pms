@@ -62,7 +62,7 @@ export function tableChangeText(change: ActivityTableChange): string {
   return `${parts.join(", ")} in ${change.label}`;
 }
 
-/** A key for an item; React's `type-timestamp` repeats when two saves share a second. */
+/** A key for an item; a `type-timestamp` key repeats when two saves share a second. */
 export function activityKey(item: ActivityItem, index: number): string {
   return `${item.type}-${item.timestamp}-${index}`;
 }

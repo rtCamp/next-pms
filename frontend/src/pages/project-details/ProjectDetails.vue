@@ -48,7 +48,7 @@ import { provideProjectDetails } from "./useProjectDetails";
 
 defineOptions({ inheritAttrs: false });
 
-const TAB_PANELS: Partial<Record<ProjectTabKey, Component>> = {
+const TAB_PANELS: Record<ProjectTabKey, Component> = {
   overview: OverviewTab,
   calendar: CalendarTab,
   email: EmailTab,
@@ -117,7 +117,7 @@ function selectTab(value: string | number) {
 }
 
 // An unknown or hidden tab leaves the URL once the project (and so the Reports
-// flag) has loaded, as in React.
+// flag) has loaded.
 watch(
   [doc, tabParam, editorOpen],
   () => {
@@ -146,7 +146,7 @@ watch(
   { immediate: true },
 );
 
-// React titles the tab with the bare project name. Re-applied after every
+// The tab is titled with the bare project name. Re-applied after every
 // navigation, which resets the title from the route meta.
 watch(
   [() => doc.value?.project_name, () => route.fullPath],
@@ -187,10 +187,7 @@ watch(
         :value="tab.value"
         class="min-h-0 flex-1 overflow-auto px-5 py-4"
       >
-        <component :is="TAB_PANELS[tab.value]" v-if="TAB_PANELS[tab.value]" />
-        <p v-else class="py-10 text-center text-p-sm text-ink-gray-5">
-          Not ported yet
-        </p>
+        <component :is="TAB_PANELS[tab.value]" />
       </TabPanel>
     </Tabs>
     <AboutSidebar

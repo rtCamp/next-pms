@@ -60,7 +60,7 @@ function sortDirection(column: string) {
   return field && sort.value.field === field ? sort.value.order : null;
 }
 
-// Same field flips the order; a new field starts descending, as in the React page.
+// Same field flips the order; a new field starts descending.
 function sortBy(column: string) {
   const field = SORT_FIELD_BY_COLUMN.get(column);
   if (!field) return;
@@ -124,11 +124,11 @@ useInfiniteScroll({
     <Spinner class="size-6" />
   </div>
   <LoadingOverlay v-else :active="taskList.isFilterRequest">
-    <!-- As in the React list: the header stays put and only the rows scroll; both
-         scroll sideways together when the columns are wider than the page. -->
+    <!-- The header stays put and only the rows scroll; both scroll sideways together
+         when the columns are wider than the page. -->
     <div class="flex min-h-0 flex-1 flex-col overflow-x-auto px-5">
-      <!-- Spacing from the React list: 8px row inset; rows and header step by 41px and
-           45px because React's 1px dividers take up space. -->
+      <!-- 8px row inset; rows and header step by 41px and 45px because the 1px
+           dividers take up space. -->
       <List
         :columns="columnWidths"
         :row-height="41"

@@ -24,7 +24,7 @@ import { useProjectColumns } from "./useProjectColumns";
 import { useProjectFilters } from "./useProjectFilters";
 import { useProjectList } from "./useProjectList";
 
-/** Pinned columns stay put only from this scroll-area width up, as in React (`@4xl`). */
+/** Pinned columns stay put only from this scroll-area width up (`@4xl`). */
 const STICKY_MIN_WIDTH = 896;
 
 const projectList = useProjectList();
@@ -122,7 +122,7 @@ function direction(sortField?: string) {
   return sortField && sort.value.field === sortField ? sort.value.order : null;
 }
 
-// Same field flips the order; a new field starts descending, as in the React page.
+// Same field flips the order; a new field starts descending.
 function sortBy(sortField?: string) {
   if (!sortField) return;
   const order =

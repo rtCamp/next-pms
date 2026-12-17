@@ -187,7 +187,6 @@ function resetAfterRequest() {
   mode.value = "default";
 }
 
-/** Messages from the React form's schema. */
 function validate(): boolean {
   if (!(form.duration > 0)) errors.duration = "Select Duration";
   if (!form.date.trim()) errors.date = "Select Date";

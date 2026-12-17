@@ -31,7 +31,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- label column sized to its content, as React; no grid-cols step for auto 1fr -->
+  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- label column sized to its content; no grid-cols step for auto 1fr -->
   <dl
     class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-4.5 text-base leading-tighter text-ink-gray-5"
   >

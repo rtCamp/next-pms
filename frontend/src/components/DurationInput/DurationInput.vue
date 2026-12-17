@@ -216,7 +216,7 @@ const grip = cva(
       error: { true: "bg-surface-red-4", false: "" },
       dragging: { true: "", false: "" },
     },
-    // The grip's 36% and 9% opacities match React and have no scale step.
+    // The grip's 36% and 9% opacities have no scale step.
     /* eslint-disable better-tailwindcss/no-restricted-classes */
     compoundVariants: [
       { error: false, dragging: true, class: "bg-surface-gray-10/[0.36]" },

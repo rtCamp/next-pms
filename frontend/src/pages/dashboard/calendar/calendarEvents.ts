@@ -44,7 +44,7 @@ export function calendarEvents(
     }));
 }
 
-/** The header text as React wrote it, e.g. `"Oct 12 – Oct 25, 2026"`. */
+/** The range's header text, e.g. `"Oct 12 – Oct 25, 2026"`. */
 export function calendarRangeLabel(rangeStart: Date, days: number): string {
   const start = dayjs(rangeStart);
   const end = start.add(days - 1, "day");

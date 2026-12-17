@@ -58,5 +58,5 @@ export const LINKED_RECORD_GROUPS: { type: LinkedRecordType; label: string }[] =
     { type: "Growth Initiative", label: "Growth initiatives" },
   ];
 
-/** The Growth tab's query param naming the initiative it opens (React's `GROWTH_DETAIL_PARAM`). */
+/** The Growth tab's query param naming the initiative it opens. */
 export const GROWTH_DETAIL_PARAM = "growth";

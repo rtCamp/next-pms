@@ -21,7 +21,7 @@ const clientFeedbackKey: InjectionKey<ClientFeedback> =
 
 /**
  * The client view's timeline window and selected month, kept by the Feedback tab so
- * they survive a switch to the team view and back, as in React.
+ * they survive a switch to the team view and back.
  */
 export function provideClientFeedback(): ClientFeedback {
   const state = createClientFeedback();

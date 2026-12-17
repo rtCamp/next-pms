@@ -110,7 +110,7 @@ export function exportFileName(title: string, now: Date): string {
   return `${slug}-${dayjs(now).format("YYYY-MM-DD-HHmmss")}.txt`;
 }
 
-/** Downloads the note's stored HTML as a `.txt` file, as React does. */
+/** Downloads the note's stored HTML as a `.txt` file. */
 export function exportNote(note: Pick<Note, "title" | "description">) {
   const url = URL.createObjectURL(
     new Blob([note.description], { type: "text/plain;charset=utf-8" }),

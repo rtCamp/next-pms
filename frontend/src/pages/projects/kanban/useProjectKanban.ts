@@ -11,7 +11,7 @@ type KanbanParams = Record<string, string | number | undefined>;
 
 /**
  * The kanban's projects, grouped by phase, for the page's filters. Sort and currency
- * don't apply to the board, as in the React page.
+ * don't apply to the board.
  */
 export function useProjectKanban() {
   const { filters } = useProjectFilters();

@@ -93,7 +93,7 @@ export function todoToForm(todo: Todo): TodoForm {
   };
 }
 
-/** React's rules: Title, Start and End are required only with the custom fields. */
+/** Title, Start and End are required only with the custom fields. */
 export function validateTodo(
   form: TodoForm,
   customFields: boolean,
@@ -196,7 +196,7 @@ export function linkOptions(records: LinkedRecord[]) {
 
 /**
  * The query a linked record's chip opens: the Growth tab on the initiative, or the
- * Calendar's list searched for the milestone or touchpoint, as React did.
+ * Calendar's list searched for the milestone or touchpoint.
  */
 export function linkedRecordQuery(
   record: LinkedRecord,

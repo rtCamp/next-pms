@@ -206,7 +206,6 @@ export function allocationEditLocks(
   };
 }
 
-/** The React form's validation, with its messages. */
 export function validateAllocationForm(
   form: AllocationForm,
 ): AllocationFormErrors {

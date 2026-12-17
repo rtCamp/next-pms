@@ -74,8 +74,8 @@ export function addWeekLabels(
 }
 
 /**
- * `existing` with the weeks of `payload` added or replaced. Holidays are appended, as
- * the React page does; `payload` decides the leaves of the weeks it covers.
+ * `existing` with the weeks of `payload` added or replaced. Holidays are appended;
+ * `payload` decides the leaves of the weeks it covers.
  */
 export function mergeTimesheetData(
   existing: TimesheetData,

@@ -73,7 +73,7 @@ const createOptions = [
           aria-label="Search description"
         />
       </div>
-      <!-- Select shows "All" for the "" option; unset, it shows the name as React does. -->
+      <!-- Select shows "All" for the "" option; unset, it shows the name. -->
       <Select
         :model-value="author || undefined"
         class="w-fit max-md:w-full"

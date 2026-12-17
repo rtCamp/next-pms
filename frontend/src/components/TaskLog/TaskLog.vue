@@ -75,7 +75,7 @@ const rangeModel = computed({
       <Spinner class="size-6" />
     </div>
     <template v-else>
-      <!-- Tucked up under the title, as React's -mt-[5%] did. -->
+      <!-- Tucked up under the title. -->
       <TaskBadges
         class="-mt-5.5 ml-6"
         :project-name="details.projectName"

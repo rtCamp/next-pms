@@ -36,7 +36,7 @@ const submitLabel = computed(
   () => shownStatus.value && SUBMIT_ACTION_LABEL[shownStatus.value],
 );
 
-// React greys the resubmit icon on an open, earlier rejected week.
+// The resubmit icon is greyed on an open, earlier rejected week.
 const actionIconClass = computed(() =>
   shownStatus.value === "Rejected" && !props.thisWeek && !collapsed.value
     ? "text-ink-gray-5"

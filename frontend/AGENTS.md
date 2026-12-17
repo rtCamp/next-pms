@@ -16,7 +16,6 @@ When sources disagree:
   (`node_modules/frappe-ui/src/`) > the `frappe-ui` skill > other skills > other Frappe apps (CRM, Helpdesk,
   Gameplan). Take patterns from those apps, never their dependency choices: they still use vuedraggable, Pinia and
   `createResource`.
-- **Behaviour:** the React app on the `develop` branch is the spec.
 
 Code is evidence, not authority. If a rule gives a clearly wrong answer, propose an edit to the rule instead of
 carving a quiet exception.
@@ -60,9 +59,9 @@ src/
                    (sidebarSections.ts), usePreloadRoute (loads a page's code on hovering
                    its link), StatusMessage for the status pages and SessionError; settings/ holds the Settings
                    dialog's panels and the Timesheet Settings form helpers (systemSettings.ts, with unit tests)
-  pages/           route components; WorkInProgress stands in for pages not rebuilt yet. A rebuilt page gets a
-                   folder (pages/tasks/, pages/projects/): the route component, its parts and dialogs, cells/, and
-                   page-only use* composables (provide/inject state, filters and columns kept in the URL);
+  pages/           route components. A page gets a folder (pages/tasks/, pages/projects/): the route component,
+                   its parts and dialogs, cells/, and page-only use* composables (provide/inject state, filters
+                   and columns kept in the URL);
                    pages/projects/ also has kanban/ and views/ (saved views)
                    Views that share a shell keep the shared parts at the folder root and one subfolder per view
                    (pages/timesheet/: layout, filters, dialogs; personal/, team/, project/). pages/allocations/
@@ -103,8 +102,8 @@ src/
 
 **Routes.** Give each route a `meta.title` (the tab title), and `meta.capability` when only some users may open
 it. The `beforeEach` guard in `router.ts` sends users without an Employee record to `/no-employee`
-and users without a route's capability to `/not-found`, as React does (unknown paths redirect there too); when the session lookups fail, `App.vue` shows SessionError (Retry,
-Log out) instead of the page. `meta.standalone` marks a status page: no sidebar, no guard checks.
+and users without a route's capability to `/not-found` (unknown paths redirect there too); when the session
+lookups fail, `App.vue` shows SessionError (Retry, Log out) instead of the page. `meta.standalone` marks a status page: no sidebar, no guard checks.
 `meta.scroll: false` hands scrolling to the page (DesktopShell stops scrolling it), for pages whose header or toolbar
 stays put while a pane scrolls, like the task list's rows. The note editor routes are children of `project-details`:
 the page shows them in place of its tabs, and `App.vue` keys the route view by project (`project:<id>`) rather than
@@ -116,10 +115,8 @@ Never edit the build output in `../next_pms/public/frontend` by hand.
 
 - **Skills** in `.agents/skills/` (symlinked into `.claude/skills/`): `frappe-ui` for any UI or data code;
   `vue-best-practices`, `vue-router-best-practices`, `vue-debug-guides`, `create-adaptable-composable` for Vue
-  questions; `port-frappe-ui-react-component` (ours) for porting React components, and its "Translate the tokens"
-  section before copying any class from React code (pages too). Vendored versions are pinned in
-  `skills-lock.json`; update with `npx skills update`, which overwrites local edits, so corrections go in
-  [Skill overrides](#skill-overrides) below.
+  questions. Vendored versions are pinned in `skills-lock.json`; update with `npx skills update`, which overwrites
+  local edits, so corrections go in [Skill overrides](#skill-overrides) below.
 - **Storybook MCP** at `http://localhost:6006/mcp` (needs `npm run storybook` running): `docs-list` / `docs-show`
   to look up our components, `test-run` to run story tests, `stories-preview` for links to share.
 - **Vue DevTools** on the dev server (`vite-plugin-vue-devtools`): Alt+Shift+D in the page, or
@@ -170,10 +167,9 @@ These win over the vendored skills.
 - Add React or another UI kit alongside frappe-ui.
 - Call the server with `fetch` or axios; use the frappe-ui composables (P3).
 - Add Pinia or another store library; shared state goes in a composable over frappe-ui calls, like `useSession()`.
-- Restyle frappe-ui's `Sidebar` parts beyond matching the React sidebar's layout. `AppSidebarHeader` replaces
-  `SidebarHeader` (React's 48px trigger and 32px logo), `AppSidebarSection` draws its own section heading and indents
-  its items, and the nav labels go in `SidebarItem`'s slot at 14px, all to match React; everything else composes
-  frappe-ui's parts as they are.
+- Restyle frappe-ui's `Sidebar` parts beyond the app's own layout. `AppSidebarHeader` replaces `SidebarHeader` (a
+  48px trigger and 32px logo), `AppSidebarSection` draws its own section heading and indents its items, and the nav
+  labels go in `SidebarItem`'s slot at 14px; everything else composes frappe-ui's parts as they are.
 - Hard-code colours or reach for raw Tailwind palettes; use the semantic tokens (P4).
 - Add an icon library; use `lucide-*` icons, and ask before adding one to `src/icons/` (P4).
 - Make broad refactors, rename public APIs or change backend code unless asked.

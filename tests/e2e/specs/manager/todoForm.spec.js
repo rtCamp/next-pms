@@ -27,8 +27,7 @@ const NO_CUSTOM_FIELDS =
 
 // The form saves through these whitelisted methods, not /api/resource/ToDo.
 const TODO_API = "next_pms.next_projects.api.todo";
-// The app calls them with fetch, which reports an aborted request as Chromium's
-// "Failed to fetch" (React's axios said "Network Error").
+// The app calls them with fetch, which reports an aborted request as Chromium's "Failed to fetch".
 const NETWORK_ERROR = "Failed to fetch";
 
 const assigneeHref = (email) => `/desk/user/${encodeURIComponent(email)}`;

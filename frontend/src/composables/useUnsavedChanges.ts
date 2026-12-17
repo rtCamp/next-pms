@@ -101,7 +101,7 @@ const unsavedChangesKey: InjectionKey<UnsavedChanges> =
   Symbol("unsavedChanges");
 
 /**
- * Guards a page against losing unsaved edits, as the React pages do: while the
+ * Guards a page against losing unsaved edits: while the
  * registered source has changes, any navigation (including a query change) and
  * guarded actions wait on the Save Changes dialog, and closing or reloading the tab
  * asks the browser's confirmation. Render `UnsavedChangesDialog` with the result.

@@ -13,7 +13,7 @@ export const PROJECT_WEEKS_PER_PAGE = 12;
 /** Projects per request in a project week. */
 export const PROJECT_PAGE_LENGTH = 4;
 
-/** Statuses the approval-status filter offers, in React's order. */
+/** Statuses the approval-status filter offers. */
 export const APPROVAL_FILTER_STATUSES: ApprovalStatusValue[] = [
   "Not Submitted",
   "Approved",
@@ -52,7 +52,7 @@ export const TIMESHEET_VIEWS: {
   },
 ];
 
-/** localStorage key of the liked tasks imported per week, as the React app wrote it. */
+/** localStorage key of the liked tasks imported per week; keep it, or saved imports are lost. */
 export const IMPORTED_TASKS_STORAGE_KEY = "next-pms:importedTasks";
 
 /** Weeks expanded on load when the user has no setting. */
@@ -141,7 +141,7 @@ export const TEAM_TIMESHEET_FILTER_FIELDS: FilterField[] = [
   },
 ];
 
-/** Leave durations of the time-off dialog, as React kept them. */
+/** Leave durations of the time-off dialog. */
 export const LEAVE_DURATIONS = [
   "full-day",
   "first-half",

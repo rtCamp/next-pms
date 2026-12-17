@@ -44,7 +44,7 @@ export const TYPE_FILTERS: { label: string; value: TypeFilter }[] = [
   { label: "Touchpoints", value: "touchpoints" },
 ];
 
-/** React reads at most this many items for a month, with no "more". */
+/** At most this many items are read for a month, with no "more". */
 export const MONTH_ITEM_LIMIT = 200;
 
 export const LIST_PAGE_SIZE = 20;
@@ -70,7 +70,7 @@ export const TYPE_TEXT_COLOR: Record<TimelineItemType, string> = {
   Touchpoint: "text-ink-violet-7",
 };
 
-/** The category a new item gets, as React. */
+/** The category a new item gets. */
 export const DEFAULT_CATEGORY: Record<TimelineItemType, string> = {
   Milestone: "Other - Milestone",
   Touchpoint: "Other - Touchpoint",

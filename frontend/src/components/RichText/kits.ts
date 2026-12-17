@@ -7,10 +7,9 @@ import {
 import type { RichTextKitName } from "./types";
 
 /**
- * The rich-text editor's extensions, matching the React app's text editor:
- * tables, task lists, text alignment, text colour and highlight, code blocks.
- * No media, mentions, tags, emoji or slash menu, as there. Built per editor;
- * `options` changes kit members, e.g. `{ taskList: false }`.
+ * The rich-text editor's extensions: tables, task lists, text alignment, text colour
+ * and highlight, code blocks. No media, mentions, tags, emoji or slash menu. Built per
+ * editor; `options` changes kit members, e.g. `{ taskList: false }`.
  */
 export function richTextExtensions(
   options: Partial<RichTextKitOptions> = {},
@@ -33,9 +32,9 @@ export function richTextExtensions(
 }
 
 /**
- * Undoes frappe-ui's editor styles React's editor lacks: highlights hug the
- * words in dark text, and task-list checkboxes are the browser's own. `&&`
- * outranks frappe-ui's `.ProseMirror mark`, which loads after our CSS.
+ * Undoes some of frappe-ui's editor styles: highlights hug the words in dark text, and
+ * task-list checkboxes are the browser's own. `&&` outranks frappe-ui's
+ * `.ProseMirror mark`, which loads after our CSS.
  */
 export const RICH_TEXT_KIT_CLASS =
   // eslint-disable-next-line better-tailwindcss/no-restricted-classes -- the stored HTML's marks and checkboxes take no props or slots

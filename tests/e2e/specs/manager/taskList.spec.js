@@ -569,7 +569,7 @@ test.describe("Manager: Task list", () => {
     await page.route("**/method/**task.add_task**", (route) => route.abort());
     await taskPage.submitButton.click();
 
-    // The browser's message for an aborted fetch; React's axios said "Network Error".
+    // The browser's message for an aborted fetch.
     await expect(taskPage.dialogMessage("Failed to fetch")).toBeVisible();
     await expect(taskPage.taskDialog).toBeVisible();
     await expect(taskPage.subjectInput).toHaveValue(data.subject);

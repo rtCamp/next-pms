@@ -49,7 +49,7 @@ const isRow = computed(() => props.layout === "row");
         :help="TRACKING_HELP.totalProjectValue"
       />
     </div>
-    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- the preset has no flex-grow scale; React gave the block twice the card's width -->
+    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- the preset has no flex-grow scale; the block takes twice the card's width -->
     <div :class="cn('flex flex-1', isRow && 'lg:flex-[2]')">
       <FinancialsBlock :show-project-value="false" :layout="layout" />
     </div>

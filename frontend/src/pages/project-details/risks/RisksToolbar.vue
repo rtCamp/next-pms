@@ -62,7 +62,7 @@ const LEVEL_OPTIONS = [
 <template>
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap gap-2">
-      <!-- Select shows "All" for the "" option; unset, it shows the name as React does. -->
+      <!-- Select shows "All" for the "" option; unset, it shows the name. -->
       <Select
         :model-value="quick.riskOwner || undefined"
         class="w-36 text-ink-gray-7"

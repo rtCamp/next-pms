@@ -41,7 +41,7 @@ async function add(repositoryId: string) {
     position="top"
   >
     <div class="flex flex-col gap-3">
-      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- React's 36px gap before the text; frappe-ui's TextInput leaves 32px beside a prefix -->
+      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 36px gap before the text; frappe-ui's TextInput leaves 32px beside a prefix -->
       <TextInput
         v-model="query"
         role="searchbox"
@@ -59,7 +59,7 @@ async function add(repositoryId: string) {
       </TextInput>
       <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
 
-      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- a thin scrollbar as React's list; no utility for scrollbar-width -->
+      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- a thin scrollbar; no utility for scrollbar-width -->
       <div
         class="h-55 overflow-y-auto rounded-6 border border-outline-gray-2 px-2.5 py-2 [scrollbar-width:thin]"
       >

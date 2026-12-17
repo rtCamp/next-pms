@@ -28,7 +28,7 @@ interface Segment {
 }
 
 // The longer fill is drawn first so the shorter one stays visible on top.
-// The defaults depend on draw order, matching the React component.
+// The defaults depend on draw order.
 const segments = computed<Segment[]>(() => {
   const primary = percent(props.value);
   const secondary =

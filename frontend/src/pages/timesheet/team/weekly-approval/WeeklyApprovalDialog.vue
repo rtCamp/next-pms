@@ -42,7 +42,7 @@ const reason = ref("");
 const reasonError = ref("");
 const rejectionError = ref("");
 
-// Hidden until the week has loaded, as React kept it.
+// Hidden until the week has loaded.
 const loaded = ref(false);
 const timesheet = useCall<TimesheetData, Params>({
   url: "/api/v2/method/next_pms.timesheet.api.timesheet.get_timesheet_data",
@@ -227,7 +227,7 @@ const fade = {
 </script>
 
 <template>
-  <!-- A sheet docked to the right, as in React; frappe-ui has no side sheet. -->
+  <!-- A sheet docked to the right; frappe-ui has no side sheet. -->
   <DialogRoot
     :open="open && loaded && view === 'approval'"
     @update:open="onOpenChange"

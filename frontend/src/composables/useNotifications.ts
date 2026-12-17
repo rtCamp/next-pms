@@ -169,7 +169,7 @@ export function provideNotifications(
 
 /**
  * The shell's notifications. Without the shell (stories) or for a user without
- * notification access, an empty set whose actions do nothing, as in React.
+ * notification access, an empty set whose actions do nothing.
  */
 export function useNotifications(): AppNotifications {
   return (

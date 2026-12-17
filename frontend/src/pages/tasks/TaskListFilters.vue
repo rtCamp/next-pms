@@ -116,7 +116,7 @@ const project = computed({
 });
 
 // Search, project and status live outside the Filter panel but count towards its
-// "Clear all", as in the React page.
+// "Clear all".
 const externalFilterCount = computed(
   () =>
     Number(filters.value.search !== "") +

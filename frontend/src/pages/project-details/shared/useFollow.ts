@@ -4,7 +4,7 @@ import { UPDATE_FOLLOW_URL } from "./constants";
 
 /**
  * Follows and unfollows documents of `doctype` with Frappe's document follow, toasting
- * the outcome as React did; `followOffMessage` is the error when follow is off for the user.
+ * the outcome; `followOffMessage` is the error when follow is off for the user.
  */
 export function useFollow(
   doctype: string,
