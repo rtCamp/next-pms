@@ -102,7 +102,7 @@ class TestEntryRules(IntegrationTestCase):
         self.assert_refused("needs a task", self.insert, self.entry(None))
 
     def test_timesheet_without_entries_is_refused(self):
-        self.assert_refused("at least one time entry", self.insert)
+        self.assert_refused("at least one time entry in time_logs", self.insert)
 
     def test_more_than_one_day_or_project_is_refused(self):
         first = self.entry(self.billable_task)

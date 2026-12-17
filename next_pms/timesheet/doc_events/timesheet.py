@@ -106,7 +106,7 @@ def apply_entry_rules(doc):
     if doc.docstatus == 2:
         return
     if not doc.time_logs:
-        throw(_("A timesheet needs at least one time entry."))
+        throw(_("A timesheet needs at least one time entry in {0}.").format("time_logs") + " " + _how_to_log_time())
     previous = None if doc.is_new() else doc.get_doc_before_save()
     saved = {row.name: row for row in previous.time_logs} if previous else {}
 
