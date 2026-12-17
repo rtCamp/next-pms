@@ -48,10 +48,13 @@ scripts/seed_project_timesheet_perf.py
 scripts/bench_project_timesheet.py
 scripts/bench_project_timesheet_http.py
 
-# Local LLM tooling files; the shared agent skills (.agents/skills,
-# .claude/skills links, skills-lock.json) are committed
+# Local LLM tooling files. Shared agent skills live in .agents/skills (pinned in
+# skills-lock.json). The .claude/skills links to them stay local: the Frappe Cloud
+# marketplace audit fails on symlinks in the repo.
 /.claude/*
 !/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/release-notes-pms/
 CLAUDE.local.md
 
 # Stray yarn.lock at repo root — not part of the build (npm workspaces)

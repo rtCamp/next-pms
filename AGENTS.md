@@ -11,7 +11,7 @@ next-pms is a Frappe app (projects, timesheets, allocations, reports) with a Vue
 | `next_pms/www/next-pms/` | Page that serves the SPA at `/next-pms` and passes boot data |
 | `frontend/` | Vue app — start at [`frontend/AGENTS.md`](frontend/AGENTS.md) |
 | `tests/` | Playwright e2e and visual tests |
-| `.agents/skills/` | Agent skills (also linked from `.claude/skills/`), pinned in `skills-lock.json` |
+| `.agents/skills/` | Agent skills, pinned in `skills-lock.json`; link them into `.claude/skills/` locally (see below) |
 
 ## Backend commands (from the bench root)
 
@@ -20,6 +20,15 @@ next-pms is a Frappe app (projects, timesheets, allocations, reports) with a Vue
   `property_setters.json`, each with a `module`; every migrate applies them. Don't use fixtures for them, and
   don't add a patch only to create a field.
 - Python is formatted and linted by the pre-commit hooks (ruff); run them before committing.
+
+## Agent skills
+
+`.claude/skills/` links to `.agents/skills/` are not committed, because the Frappe Cloud marketplace audit fails
+on symlinks. Create them locally from the repo root:
+
+```bash
+for d in .agents/skills/*/; do ln -sfn "../../${d%/}" ".claude/skills/$(basename "$d")"; done
+```
 
 ## Conventions
 
