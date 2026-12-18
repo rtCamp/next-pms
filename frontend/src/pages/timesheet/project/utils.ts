@@ -1,6 +1,7 @@
 import type {
   ProjectMember,
   ProjectMemberWeekPayload,
+  ProjectRef,
   ProjectWeekProjectsPayload,
 } from "./types";
 
@@ -58,4 +59,45 @@ export function applyRealtimeToPages(
     (page, index) => page.projects.length < pages[index].projects.length,
   );
   return droppedProject ? null : nextPages;
+}
+
+// A fixed locale rather than the browser's, ignoring case and accents, as the database's
+// collation does.
+const collator = new Intl.Collator("en", { sensitivity: "base" });
+
+/** Orders like the server pages projects: by `project_name`, then by id. */
+function compareProjects(a: ProjectRef, b: ProjectRef): number {
+  return (
+    collator.compare(a.project_name ?? "", b.project_name ?? "") ||
+    collator.compare(a.project, b.project)
+  );
+}
+
+/**
+ * Whether another user's change to `employee`'s week can show on the loaded pages: the
+ * employee is on a loaded project, the week has time on a loaded project, or on one that
+ * sorts into the loaded range, which only a project new to the week can. Says yes when
+ * the event names no projects.
+ */
+export function changeTouchesPages(
+  pages: ProjectWeekProjectsPayload[],
+  employee: string,
+  projects: ProjectRef[] | undefined,
+): boolean {
+  if (!projects) return true;
+  const loaded = pages.flatMap((page) => page.projects);
+  if (
+    loaded.some((project) =>
+      project.members.some((member) => member.employee === employee),
+    )
+  ) {
+    return true;
+  }
+  const loadedIds = new Set(loaded.map((project) => project.project));
+  const unloaded = projects.filter(({ project }) => !loadedIds.has(project));
+  if (unloaded.length < projects.length) return true;
+  if (unloaded.length === 0) return false;
+  const last = loaded.at(-1);
+  if (!last || !pages.at(-1)?.has_more) return true;
+  return unloaded.some((project) => compareProjects(project, last) <= 0);
 }

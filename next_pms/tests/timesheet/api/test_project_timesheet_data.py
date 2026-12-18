@@ -530,27 +530,33 @@ class TestProjectTimesheetPublisher(_ProjectTimesheetDataBase):
         events = {event for event, _, _ in self._capture(self.emp1, W1_MON)}
         self.assertIn("project_timesheet_info", events)
 
-    def test_site_room_publish_carries_no_member_detail(self):
-        """The site room holds every logged-in client, including ones that cannot read this
-        employee's week, so it may only be told *that* the week changed."""
-        broadcast = next(
-            message for _, message, kwargs in self._project_events(self.emp1, W1_MON) if kwargs.get("room")
-        )
+    def test_viewer_publish_carries_no_member_detail(self):
+        """Users other than the editor may only be told *that* the week changed, and which
+        projects it has time on, never the member detail."""
+        events = self._project_events(self.emp1, W1_MON)
+        self.assertFalse([kwargs for _, _, kwargs in events if kwargs.get("room")])
+        invalidation = next(message for _, message, kwargs in events if kwargs.get("user") == WRITE_USER)
 
-        self.assertEqual(sorted(broadcast.keys()), ["employee", "start_date"])
-        self.assertEqual(broadcast["employee"], self.emp1)
-        self.assertEqual(str(broadcast["start_date"]), W1_MON)
+        self.assertEqual(sorted(invalidation.keys()), ["employee", "projects", "start_date"])
+        self.assertEqual(invalidation["employee"], self.emp1)
+        self.assertEqual(str(invalidation["start_date"]), W1_MON)
+        self.assertTrue(invalidation["projects"])
+        self.assertEqual(sorted(invalidation["projects"][0]), ["project", "project_name"])
 
     def test_published_payload_matches_api_3(self):
-        payload = next(message for _, message, kwargs in self._project_events(self.emp1, W1_MON) if kwargs.get("user"))
+        editor = frappe.session.user
+        payload = next(
+            message for _, message, kwargs in self._project_events(self.emp1, W1_MON) if kwargs.get("user") == editor
+        )
 
-        self.assertEqual(sorted(payload.keys()), ["employee", "message", "start_date"])
+        self.assertEqual(sorted(payload.keys()), ["employee", "message", "projects", "start_date"])
         self.assertEqual(payload["employee"], self.emp1)
         self.assertEqual(str(payload["start_date"]), W1_MON)
 
         frappe.set_user("Administrator")
         expected = get_project_timesheet_member_week(employee=self.emp1, start_date=W1_MON, by_pass_access_check=True)
         self.assertEqual(payload["message"], expected)
+        self.assertEqual([entry["project"] for entry in payload["projects"]], list(expected["projects"]))
 
 
 class TestProjectTimesheetDataBackdateRestriction(_ProjectTimesheetDataBase):

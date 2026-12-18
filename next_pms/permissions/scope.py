@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import frappe
@@ -5,6 +6,7 @@ from frappe.utils.caching import request_cache
 
 from next_pms.permissions.capabilities import (
     ALL,
+    CAPABILITIES,
     REPORTS,
     REPORTS_AND_OWN_PROJECTS,
     Scope,
@@ -71,6 +73,75 @@ def _get_employee_scope(capability: str, user: str) -> EmployeeScope:
         managed_projects=managed_projects,
         project_members=_get_project_members(managed_projects),
     )
+
+
+def get_realtime_audience(
+    capability: str, employee: str, projects: Iterable[str] = ()
+) -> dict[str, frozenset[str] | None]:
+    """Users whose `capability` scope may reach `employee`, each mapped to the employee's
+    projects that user may see, or None when they see all of them. Covers every user for whom
+    `get_employee_scope(capability, user).allows(employee)` holds, or `allows(employee, p)` for
+    one of `projects`, plus possibly a few whose scope doesn't reach this employee. Everyone
+    returned holds the capability.
+
+    For addressing realtime events to the users who might show the employee, instead of to
+    everyone signed in. It mirrors `_get_employee_scope` from the employee's side, so a change
+    there needs one here too."""
+    grants = CAPABILITIES[capability]
+    audience: dict[str, frozenset[str] | None] = dict.fromkeys(
+        {"Administrator"} | _enabled_users_with_roles(tuple(r for r, s in grants.items() if s == ALL))
+    )
+    whole: set[str] = set()
+    by_project: dict[str, set[str]] = {}
+
+    user_id, reports_to = frappe.db.get_value("Employee", employee, ["user_id", "reports_to"]) or (None, None)
+    if user_id:
+        whole.add(user_id)
+
+    if any(s in (REPORTS, REPORTS_AND_OWN_PROJECTS) for s in grants.values()) and reports_to:
+        if manager_user := frappe.db.get_value("Employee", reports_to, "user_id"):
+            whole.add(manager_user)
+
+    if REPORTS_AND_OWN_PROJECTS in grants.values():
+        member_of = set(projects) | set(
+            frappe.get_all("Timesheet", filters={"employee": employee}, pluck="parent_project", distinct=True)
+        )
+        if user_id:
+            member_of.update(
+                frappe.get_all(
+                    "DocShare",
+                    filters={"user": user_id, "share_doctype": "Project", "everyone": 0},
+                    pluck="share_name",
+                )
+            )
+        member_of.discard(None)
+        fields = get_project_manager_fields()
+        if member_of and fields:
+            rows = frappe.get_all("Project", filters={"name": ["in", list(member_of)]}, fields=["name", *fields])
+            for row in rows:
+                for field in fields:
+                    if row[field]:
+                        by_project.setdefault(row[field], set()).add(row.name)
+
+    for user in whole - audience.keys():
+        if capability_scope(capability, user):
+            audience[user] = None
+    for user, managed in by_project.items():
+        if user not in audience and capability_scope(capability, user) == REPORTS_AND_OWN_PROJECTS:
+            audience[user] = frozenset(managed)
+    return audience
+
+
+@request_cache
+def _enabled_users_with_roles(roles: tuple[str, ...]) -> set[str]:
+    if not roles:
+        return set()
+    holders = frappe.get_all(
+        "Has Role", filters={"role": ["in", roles], "parenttype": "User"}, pluck="parent", distinct=True
+    )
+    if not holders:
+        return set()
+    return set(frappe.get_all("User", filters={"name": ["in", holders], "enabled": 1}, pluck="name"))
 
 
 def get_managed_projects(user: str) -> frozenset[str]:

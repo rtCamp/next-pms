@@ -903,23 +903,147 @@ class TestTeamTimesheetMemberWeek(_TeamTimesheetDataBase):
         finally:
             frappe.publish_realtime = original
 
+        self.assertFalse([kwargs for _, _, kwargs in published if kwargs.get("room")])
         info = [(message, kwargs) for event, message, kwargs in published if event == "timesheet_info"]
-        broadcast = next(message for message, kwargs in info if kwargs.get("room"))
-        self.assertEqual(sorted(broadcast), ["employee", "start_date"])
-        self.assertEqual(broadcast["employee"], self.r1)
+        invalidation = next(message for message, kwargs in info if kwargs.get("user") == "Administrator")
+        self.assertEqual(sorted(invalidation), ["employee", "start_date"])
+        self.assertEqual(invalidation["employee"], self.r1)
 
-        editor = next(message for message, kwargs in info if kwargs.get("user"))
+        editor = next(message for message, kwargs in info if kwargs.get("user") == WRITE_USER)
         self.assertEqual(sorted(editor), ["employee", "message", "start_date"])
         self.assertEqual(editor["employee"], self.r1)
         self.assertIn("tasks", editor["message"])
         self.assertIn("status", editor["message"])
 
-        personal_broadcast = next(
-            message
-            for event, message, kwargs in published
-            if event == f"timesheet_update::{self.r1}" and kwargs.get("room")
+        personal = [
+            (message, kwargs) for event, message, kwargs in published if event == f"timesheet_update::{self.r1}"
+        ]
+        employee_user = frappe.db.get_value("Employee", self.r1, "user_id")
+        self.assertNotEqual(employee_user, WRITE_USER)
+        self.assertEqual([kwargs["user"] for message, kwargs in personal if "message" in message], [])
+        week_keys = [(message, kwargs) for message, kwargs in personal if "week_key" in message]
+        self.assertEqual([kwargs["user"] for _, kwargs in week_keys], [employee_user] if employee_user else [])
+
+
+class TestRealtimeAudience(_TeamTimesheetDataBase):
+    """Team and project timesheet events go to the users whose scope reaches the employee,
+    not to everyone signed in."""
+
+    REVIEWER = "team.timesheet.reviewer@example.com"
+    OUTSIDER = "team.timesheet.outsider@example.com"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._make_user(cls.REVIEWER)
+        frappe.get_doc("User", cls.REVIEWER).add_roles("Projects User")
+        cls._make_user(cls.OUTSIDER)
+        frappe.get_doc("User", cls.OUTSIDER).add_roles("Projects User")
+        frappe.db.set_value("Employee", cls.mgr, "user_id", cls.REVIEWER)
+        frappe.db.set_value("Employee", cls.e2, "user_id", cls.OUTSIDER)
+        frappe.db.set_value("Project", cls.project_beta, "custom_engineering_manager", cls.REVIEWER)
+        frappe.clear_cache()
+
+    def _audience(self, employee, projects=()):
+        from next_pms.permissions.scope import get_realtime_audience
+
+        return get_realtime_audience("team_timesheet_pages", employee, projects)
+
+    def _publish(self, user, employee, affected_projects=()):
+        published = []
+
+        def capture(event, message, **kwargs):
+            published.append((event, message, kwargs))
+
+        frappe.set_user(user)
+        original = frappe.publish_realtime
+        frappe.publish_realtime = capture
+        try:
+            publish_timesheet_update(employee=employee, start_date=W1_MON, affected_projects=affected_projects)
+        finally:
+            frappe.publish_realtime = original
+            frappe.set_user("Administrator")
+        return published
+
+    def test_reports_manager_and_global_viewers_are_reached(self):
+        audience = self._audience(self.r1)
+        self.assertIn(self.REVIEWER, audience)
+        self.assertIn(WRITE_USER, audience)
+        self.assertIn("Administrator", audience)
+        self.assertNotIn(self.OUTSIDER, audience)
+
+    def test_project_manager_is_reached_through_logged_time(self):
+        audience = self._audience(self.e1)
+        self.assertIn(self.REVIEWER, audience)
+        self.assertNotIn(self.OUTSIDER, audience)
+
+    def test_project_manager_is_reached_through_the_weeks_projects(self):
+        self.assertNotIn(self.REVIEWER, self._audience(self.e2))
+        self.assertIn(self.REVIEWER, self._audience(self.e2, [self.project_beta]))
+
+    def test_employee_reaches_their_own_user(self):
+        self.assertIn(self.OUTSIDER, self._audience(self.e2))
+
+    def test_user_without_the_capability_is_left_out(self):
+        plain = self._make_user("team.timesheet.plain@example.com")
+        frappe.db.set_value("Employee", self.e1, "user_id", plain)
+        self.assertNotIn(plain, self._audience(self.e1))
+
+    def test_audience_covers_every_scope_that_allows_the_employee(self):
+        from next_pms.permissions.scope import _get_employee_scope
+
+        users = [self.REVIEWER, self.OUTSIDER, WRITE_USER, "Administrator"]
+        for employee in (self.mgr, self.r1, self.r2, self.r3, self.e1, self.e2):
+            audience = self._audience(employee)
+            for user in users:
+                scope = _get_employee_scope("team_timesheet_pages", user)
+                if scope.allows(employee):
+                    self.assertIn(user, audience, f"{user} can see {employee}")
+                if scope.is_unrestricted or employee == scope.employee or employee in scope.reports:
+                    self.assertIsNone(audience[user], f"{user} sees all of {employee}'s projects")
+                elif user in audience:
+                    for project in audience[user]:
+                        self.assertTrue(scope.allows(employee, project), f"{user} can't see {employee} on {project}")
+
+    def test_reports_manager_sees_every_project_and_project_manager_only_theirs(self):
+        self.assertIsNone(self._audience(self.r1)[self.REVIEWER])
+        self.assertEqual(self._audience(self.e1)[self.REVIEWER], frozenset({self.project_beta}))
+
+    def test_manager_of_a_project_the_change_left_is_reached(self):
+        self.assertNotIn(self.REVIEWER, self._audience(self.e2))
+        published = self._publish(WRITE_USER, self.e2, affected_projects=[self.project_beta])
+        sent = [message for event, message, kwargs in published if kwargs.get("user") == self.REVIEWER]
+        self.assertTrue(sent)
+        for message in sent:
+            self.assertNotIn("message", message)
+            self.assertFalse([p for p in message.get("projects", []) if p["project"] != self.project_beta])
+
+    def test_editor_who_sees_only_some_projects_gets_no_detail(self):
+        published = self._publish(self.REVIEWER, self.e1)
+        sent = [(event, message) for event, message, kwargs in published if kwargs.get("user") == self.REVIEWER]
+        self.assertTrue(sent)
+        for event, message in sent:
+            self.assertNotIn("message", message, event)
+            self.assertEqual({p["project"] for p in message.get("projects", [])} - {self.project_beta}, set(), event)
+
+    def test_touched_projects_include_the_project_the_change_left(self):
+        from next_pms.timesheet.doc_events.timesheet import _touched_projects
+
+        before = frappe._dict(parent_project="P-old", time_logs=[frappe._dict(project="P-old")])
+        doc = frappe._dict(
+            parent_project="P-new",
+            time_logs=[frappe._dict(project="P-new"), frappe._dict(project=None)],
+            get_doc_before_save=lambda: before,
         )
-        self.assertEqual(sorted(personal_broadcast), ["week_key"])
+        self.assertEqual(_touched_projects(doc), {"P-old", "P-new"})
+
+    def test_unrelated_projects_user_gets_no_event(self):
+        published = self._publish(WRITE_USER, self.r1)
+
+        recipients = {kwargs.get("user") for _, _, kwargs in published}
+        self.assertIn(self.REVIEWER, recipients)
+        self.assertNotIn(self.OUTSIDER, recipients)
+        self.assertFalse([kwargs for _, _, kwargs in published if kwargs.get("room")])
 
 
 class TestTeamTimesheetDataBackdateRestriction(_TeamTimesheetDataBase):

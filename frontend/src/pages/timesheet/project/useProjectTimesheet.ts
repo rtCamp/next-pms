@@ -13,10 +13,10 @@ import { useSocket } from "@/socket";
 import { errorMessage } from "@/utils/errors";
 import { PROJECT_WEEKS_PER_PAGE } from "@/pages/timesheet/constants";
 import { useTimesheetFilters } from "@/pages/timesheet/useTimesheetFilters";
+import { createStalePageQueue } from "@/pages/timesheet/stalePages";
 import { formatTimesheetWeekLabel } from "@/pages/timesheet/utils";
 import type {
   ProjectFilterArgs,
-  ProjectMemberWeekPayload,
   ProjectTimesheetInfoEvent,
   ProjectWeeksPayload,
 } from "./types";
@@ -32,10 +32,8 @@ interface Page {
 /** A new query (first page, earlier weeks kept on screen) or the next page. */
 type RequestKind = "query" | "next";
 
-/** Applies a realtime employee-week (or, with `null`, reloads) in the week it belongs to. */
-export type ProjectRefreshHandler = (
-  payload: ProjectMemberWeekPayload | null,
-) => void;
+/** Applies a realtime change to an employee's week in the week it belongs to. */
+export type ProjectRefreshHandler = (change: ProjectTimesheetInfoEvent) => void;
 
 const WEEKS_URL =
   "/api/v2/method/next_pms.timesheet.api.project.get_project_timesheet_weeks";
@@ -88,6 +86,22 @@ function createProjectTimesheet() {
   const failed = ref(false);
   let latestRequest = 0;
 
+  /** Reloads the page requested back from `date`, as a realtime update can change which weeks match. */
+  async function reloadPage(date: string) {
+    const shown = loaded.value;
+    // A new query is on its way, and brings its own pages.
+    if (!shown || shown.key !== queryKey.value) return;
+    const response = await refreshCall.submit({ ...queryParams.value, date });
+    // A new query replaced the pages, or set out to, meanwhile.
+    if (!response || loaded.value !== shown || queryKey.value !== shown.key) {
+      return;
+    }
+    pages.value = pages.value.map((page) =>
+      page.date === date ? { ...page, payload: response } : page,
+    );
+  }
+  const stalePages = createStalePageQueue(reloadPage);
+
   const weeks = computed(() =>
     pages.value
       .flatMap((page) => page.payload.weeks)
@@ -129,6 +143,7 @@ function createProjectTimesheet() {
       return;
     }
     pages.value = [page];
+    stalePages.clear();
     loaded.value = { key, filterArgs: args };
   }
 
@@ -141,21 +156,6 @@ function createProjectTimesheet() {
   watch(queryKey, () => fetchPage(query.value.weekDate, "query"), {
     immediate: true,
   });
-
-  /** Reloads every loaded page, as a realtime update can change which weeks match. */
-  async function refreshWeeks() {
-    const request = latestRequest;
-    for (const [index, page] of pages.value.entries()) {
-      const response = await refreshCall
-        .submit({ ...queryParams.value, date: page.date })
-        .catch(() => null);
-      // A new query replaced the pages meanwhile.
-      if (!response || request !== latestRequest) return;
-      pages.value = pages.value.map((current, at) =>
-        at === index ? { ...current, payload: response } : current,
-      );
-    }
-  }
 
   // Open weeks register here, so a realtime update can reach the week's projects.
   const projectRefreshers = new Map<string, ProjectRefreshHandler>();
@@ -177,8 +177,14 @@ function createProjectTimesheet() {
     if (!startDate) return;
     const week = weeks.value.find((week) => week.dates.includes(startDate));
     if (!week) return;
-    projectRefreshers.get(week.start_date)?.(event.message ?? null);
-    if (hasActiveFilter.value) refreshWeeks();
+    projectRefreshers.get(week.start_date)?.(event);
+    if (!hasActiveFilter.value) return;
+    const page = pages.value.find((page) =>
+      page.payload.weeks.some(
+        (loaded) => loaded.start_date === week.start_date,
+      ),
+    );
+    if (page) stalePages.mark(page.date);
   }
 
   socket.on("project_timesheet_info", onProjectTimesheetInfo);
