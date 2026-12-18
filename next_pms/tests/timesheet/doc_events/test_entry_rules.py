@@ -154,6 +154,56 @@ class TestEntryRules(IntegrationTestCase):
                 doc.time_logs[0].set(field, value)
                 self.assert_refused(message, doc.save)
 
+    def test_project_change_must_follow_the_task(self):
+        name = self.insert(self.entry(self.billable_task)).name
+        for rows_too in (True, False):
+            with self.subTest(rows_too=rows_too):
+                doc = frappe.get_doc("Timesheet", name)
+                doc.parent_project = self.other_project
+                if rows_too:
+                    doc.time_logs[0].project = self.other_project
+                self.assert_refused("holds one project", doc.save)
+
+    def test_move_onto_a_project_logged_that_day_is_refused(self):
+        name = self.insert(self.entry(self.billable_task)).name
+        self.insert(self.entry(self.other_task))
+        for dates in ({}, {"start_date": None, "end_date": None}):
+            with self.subTest(dates=dates):
+                doc = frappe.get_doc("Timesheet", name)
+                doc.update({"parent_project": self.other_project, **dates})
+                doc.time_logs[0].task = self.other_task
+                self.assert_refused("already exists", doc.save)
+
+    def test_new_entry_on_an_amendment_takes_the_task_billable_flag(self):
+        doc = self.insert(self.entry(self.billable_task))
+        doc.time_logs[0].db_set("is_billable", 0)
+        doc = frappe.get_doc("Timesheet", doc.name)
+        doc.submit()
+        doc = frappe.get_doc("Timesheet", doc.name)
+        doc.cancel()
+        amended = frappe.copy_doc(doc)
+        amended.update({"amended_from": doc.name, "docstatus": 0})
+        amended.insert(ignore_permissions=True)
+        amended = frappe.get_doc("Timesheet", amended.name)
+        amended.append("time_logs", self.entry(self.billable_task, is_billable=None))
+        amended.save()
+        self.assertEqual([row.is_billable for row in amended.time_logs], [0, 1])
+
+    def test_reversed_time_range_is_refused(self):
+        self.assert_refused(
+            "To Time cannot be before From Time",
+            self.insert,
+            self.entry(self.billable_task, hours=9, from_time=f"{self.day} 18:00:00", to_time=f"{self.day} 09:00:00"),
+        )
+        overnight = self.entry(
+            self.billable_task,
+            hours=None,
+            from_time=f"{self.day} 23:00:00",
+            to_time=f"{add_days(self.day, 1)} 01:00:00",
+        )
+        doc = self.insert(overnight)
+        self.assertEqual((doc.time_logs[0].hours, getdate(doc.start_date)), (2, getdate(self.day)))
+
     def test_replacing_every_saved_entry_is_refused(self):
         doc = frappe.get_doc("Timesheet", self.insert(self.entry(self.billable_task)).name)
         doc.set("time_logs", [self.entry(self.non_billable_task)])
@@ -169,6 +219,10 @@ class TestEntryRules(IntegrationTestCase):
         doc.save()
         self.assertEqual(doc.time_logs[0].is_billable, 0)
         self.assertFalse(doc.time_logs[1].task)
+        doc = frappe.get_doc("Timesheet", doc.name)
+        self.assertEqual(doc.time_logs[1].project, self.project)
+        doc.time_logs[0].description = "Edited again"
+        doc.save()
 
     def test_entry_cannot_be_saved_without_its_timesheet(self):
         row = self.insert(self.entry(self.billable_task)).time_logs[0]

@@ -483,12 +483,13 @@ class TestPmReport(TestNextPms):
                 "doctype": "Task",
                 "subject": "Changed To Non-Billable Task",
                 "project": self.project_name,
-                "custom_is_billable": 0,
             }
         ).insert(ignore_permissions=True)
         self.test_tasks.append(task.name)
+        # The entry is logged while the task is billable; the task is changed afterwards.
+        task.db_set("custom_is_billable", 1)
 
-        self._create_test_timesheet(
+        timesheet = self._create_test_timesheet(
             [
                 {
                     "task": task.name,
@@ -496,10 +497,13 @@ class TestPmReport(TestNextPms):
                     "hours": 3.0,
                     "from_time": "2026-06-05 09:00:00",
                     "to_time": "2026-06-05 12:00:00",
-                    "is_billable": 1,
                 }
             ]
         )
+        self.assertEqual(len(get_hours_breakdown(self.project_name, "2026-06-01", "2026-06-15")), 1)
+        task.db_set("custom_is_billable", 0)
+        self.assertEqual(frappe.db.get_value("Timesheet Detail", timesheet.time_logs[0].name, "is_billable"), 1)
+        self.assertEqual(frappe.db.get_value("Task", task.name, "custom_is_billable"), 0)
 
         breakdown = get_hours_breakdown(self.project_name, "2026-06-01", "2026-06-15")
         self.assertEqual(breakdown, [])

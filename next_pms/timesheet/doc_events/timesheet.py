@@ -9,6 +9,7 @@ from frappe.utils import (
     date_diff,
     flt,
     formatdate,
+    get_datetime,
     get_link_to_form,
     getdate,
     time_diff_in_hours,
@@ -44,7 +45,9 @@ def before_save(doc, method=None):
         to_time = get_datetime(data.to_time).replace(hour=0, minute=0, second=0, microsecond=0)
         doc.time_logs[key].from_time = from_time
         doc.time_logs[key].to_time = to_time
-        doc.time_logs[key].project = get_value("Task", {"name": doc.time_logs[key].task}, "project")
+        # An old entry without a task keeps its project.
+        if data.task:
+            doc.time_logs[key].project = get_value("Task", data.task, "project")
     validate_start_date(doc)
 
 
@@ -119,8 +122,9 @@ def apply_entry_rules(doc):
         )
     changed = [row for row in doc.time_logs if is_changed(row, saved.get(row.name))]
     for row in changed:
-        fill_from_task(row, is_new=row.name not in saved, amended=bool(doc.amended_from))
-    if changed:
+        # Only the rows an amendment is created with are copies that keep their billable choice.
+        fill_from_task(row, is_new=row.name not in saved, amended=bool(doc.amended_from) and not previous)
+    if changed or (previous and doc.parent_project != previous.parent_project):
         days = {getdate(row.from_time) for row in doc.time_logs}
         projects = {row.project for row in doc.time_logs}
         if previous:
@@ -134,11 +138,18 @@ def apply_entry_rules(doc):
         # Before validate_existing_timesheet, which looks for the same day and project.
         doc.parent_project = doc.time_logs[0].project
     elif (doc.employee, doc.parent_project) != (previous.employee, previous.parent_project):
+        # The day comes from the entries, whatever dates the caller sent.
+        set_date(doc)
         validate_existing_timesheet(doc)
 
 
 def is_changed(row, saved_row):
-    return not saved_row or row.task != saved_row.task or getdate(row.from_time) != getdate(saved_row.from_time)
+    return (
+        not saved_row
+        or row.task != saved_row.task
+        or row.project != saved_row.project
+        or getdate(row.from_time) != getdate(saved_row.from_time)
+    )
 
 
 def fill_from_task(row, is_new, amended):
@@ -149,6 +160,8 @@ def fill_from_task(row, is_new, amended):
             + " "
             + _how_to_log_time()
         )
+    if row.from_time and row.to_time and get_datetime(row.to_time) < get_datetime(row.from_time):
+        throw(_("Row {0}: To Time cannot be before From Time.").format(row.idx))
     row.project = task.project
     # As on the page: a saved entry keeps its billable choice when its task changes.
     if is_new and not (amended or row.flags.keep_billable):
