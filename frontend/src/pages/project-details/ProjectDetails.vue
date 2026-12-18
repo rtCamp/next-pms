@@ -160,7 +160,7 @@ watch(
 <template>
   <ProjectDetailsHeader />
   <div v-if="doc" class="flex min-h-0 flex-1 max-md:overflow-x-auto">
-    <div v-if="editorOpen" class="min-h-0 flex-1 overflow-auto">
+    <div v-if="editorOpen" class="relative min-h-0 flex-1 overflow-auto">
       <RouterView v-slot="{ Component: editor, route: editorRoute }">
         <component :is="editor" :key="editorRoute.fullPath" />
       </RouterView>
@@ -185,7 +185,7 @@ watch(
         v-for="tab in tabs"
         :key="tab.value"
         :value="tab.value"
-        class="min-h-0 flex-1 overflow-auto px-5 py-4"
+        class="relative min-h-0 flex-1 overflow-auto px-5 py-4"
       >
         <component :is="TAB_PANELS[tab.value]" />
       </TabPanel>
