@@ -53,6 +53,10 @@ def validate_pending_leave_balance(doc):
         # HRMS has already refused it, or warned for a leave type that allows a negative balance.
         return
 
+    # Serialize applications for the same employee, so two filed at once can't both count
+    # the same pending days. The locking read sees what the other one committed.
+    frappe.db.get_value("Employee", doc.employee, "name", for_update=True)
+
     leave = frappe.qb.DocType("Leave Application")
     pending = (
         frappe.qb.from_(leave)
@@ -66,6 +70,7 @@ def validate_pending_leave_balance(doc):
             & (leave.from_date <= allocation.to_date)
             & (leave.to_date >= allocation.from_date)
         )
+        .for_update()
     ).run()[0][0]
     pending = flt(pending, precision)
     if balance - pending >= flt(doc.total_leave_days, precision):
