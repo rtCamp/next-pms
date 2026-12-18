@@ -2,7 +2,19 @@ from collections import defaultdict
 
 import frappe
 from frappe import _, get_value, throw
-from frappe.utils import add_days, cint, date_diff, flt, formatdate, get_link_to_form, getdate, today
+from frappe.utils import (
+    add_days,
+    add_to_date,
+    cint,
+    date_diff,
+    flt,
+    formatdate,
+    get_datetime,
+    get_link_to_form,
+    getdate,
+    time_diff_in_hours,
+    today,
+)
 
 
 #  Doc Events for Timesheet DocType
@@ -16,6 +28,7 @@ def validate(doc, method=None):
 
 
 def before_insert(doc, method=None):
+    apply_entry_rules(doc)
     set_date(doc)
     validate_existing_timesheet(doc)
     validate_approved_timesheet(doc)
@@ -32,7 +45,9 @@ def before_save(doc, method=None):
         to_time = get_datetime(data.to_time).replace(hour=0, minute=0, second=0, microsecond=0)
         doc.time_logs[key].from_time = from_time
         doc.time_logs[key].to_time = to_time
-        doc.time_logs[key].project = get_value("Task", {"name": doc.time_logs[key].task}, "project")
+        # An old entry without a task keeps its project.
+        if data.task:
+            doc.time_logs[key].project = get_value("Task", data.task, "project")
     validate_start_date(doc)
 
 
@@ -57,6 +72,7 @@ def after_delete(doc, method=None):
 
 
 def before_validate(doc, method=None):
+    apply_entry_rules(doc)
     set_parent_project(doc)
     move_rejected_hours(doc)
 
@@ -78,7 +94,109 @@ def on_cancel(doc, method=None):
         publish_timesheet_update(doc.employee, doc.start_date)
 
 
+def refuse_direct_row(doc, method=None):
+    """Timesheet Detail: a row saved on its own skips every Timesheet rule and total. Rows saved
+    with their timesheet don't run this."""
+    throw(_("A time entry can only be saved with its timesheet.") + " " + _how_to_log_time())
+
+
 #  Custom Methods for Timesheet DocType events
+def apply_entry_rules(doc):
+    """Make every new or changed time entry what the timesheet page would save, whoever writes it:
+    the page, the desk, a script, an import or an AI assistant. What the task decides is filled in,
+    and what can't be decided is refused with the way to do it. Entries that didn't change are left
+    alone, so old timesheets can still be saved, approved and recalculated."""
+    if doc.docstatus == 2:
+        return
+    if not doc.time_logs:
+        throw(_("A timesheet needs at least one time entry in {0}.").format("time_logs") + " " + _how_to_log_time())
+    previous = None if doc.is_new() else doc.get_doc_before_save()
+    saved = {row.name: row for row in previous.time_logs} if previous else {}
+
+    protect_approval_status(doc, previous)
+    if saved and saved.keys().isdisjoint(row.name for row in doc.time_logs):
+        throw(
+            _("This would remove the {0} time entries already in {1}.").format(len(saved), doc.name)
+            + " "
+            + _how_to_log_time()
+        )
+    changed = [row for row in doc.time_logs if is_changed(row, saved.get(row.name))]
+    for row in changed:
+        # Only the rows an amendment is created with are copies that keep their billable choice.
+        fill_from_task(row, is_new=row.name not in saved, amended=bool(doc.amended_from) and not previous)
+    if changed or (previous and doc.parent_project != previous.parent_project):
+        days = {getdate(row.from_time) for row in doc.time_logs}
+        projects = {row.project for row in doc.time_logs}
+        if previous:
+            days.add(getdate(previous.start_date))
+            projects.add(doc.parent_project)
+        if len(days) > 1:
+            throw(_("A timesheet holds one day.") + " " + _how_to_log_time())
+        if len(projects) > 1:
+            throw(_("A timesheet holds one project.") + " " + _how_to_log_time())
+    if not previous:
+        # Before validate_existing_timesheet, which looks for the same day and project.
+        doc.parent_project = doc.time_logs[0].project
+    elif (doc.employee, doc.parent_project) != (previous.employee, previous.parent_project):
+        # The day comes from the entries, whatever dates the caller sent.
+        set_date(doc)
+        validate_existing_timesheet(doc)
+
+
+def is_changed(row, saved_row):
+    return (
+        not saved_row
+        or row.task != saved_row.task
+        or row.project != saved_row.project
+        or getdate(row.from_time) != getdate(saved_row.from_time)
+    )
+
+
+def fill_from_task(row, is_new, amended):
+    task = row.task and get_value("Task", row.task, ["project", "custom_is_billable"], as_dict=True)
+    if not task:
+        throw(
+            _("Row {0}: a time entry needs a task. Ask which one; do not guess.").format(row.idx)
+            + " "
+            + _how_to_log_time()
+        )
+    if row.from_time and row.to_time and get_datetime(row.to_time) < get_datetime(row.from_time):
+        throw(_("Row {0}: To Time cannot be before From Time.").format(row.idx))
+    row.project = task.project
+    # As on the page: a saved entry keeps its billable choice when its task changes.
+    if is_new and not (amended or row.flags.keep_billable):
+        row.is_billable = task.custom_is_billable
+    if not row.from_time and row.to_time:
+        row.from_time = add_to_date(row.to_time, hours=-flt(row.hours))
+    if not row.from_time:
+        throw(_("Row {0}: From Time is needed, for the day of the entry.").format(row.idx))
+    if not flt(row.hours) and not flt(row.rejected_hours) and row.to_time:
+        row.hours = time_diff_in_hours(row.to_time, row.from_time)
+    # Only the day is kept, so an entry that runs past midnight stays on the day it started.
+    row.to_time = row.from_time
+
+
+def protect_approval_status(doc, previous):
+    """The status comes from the approval flow. A new timesheet has none yet, and only a System
+    Manager may set it on their own timesheet, as in validate_self_approval."""
+    if not previous:
+        if doc.docstatus == 0:
+            doc.custom_approval_status = "Not Submitted"
+        return
+    from next_pms.timesheet.api.employee import get_employee_from_user
+
+    if doc.employee == get_employee_from_user() and "System Manager" not in frappe.get_roles():
+        doc.custom_approval_status = previous.custom_approval_status
+
+
+def _how_to_log_time() -> str:
+    # Short, as AI clients cut long errors: Frappe Flow keeps 300 characters.
+    return _(
+        "To log time from code or AI, call next_pms.timesheet.api.timesheet.bulk_save with timesheet_entries: "
+        "a list of date, task, hours, description, employee. It picks the right timesheet."
+    )
+
+
 def set_date(doc):
     if doc.docstatus == 2 and not doc.time_logs:
         return
@@ -455,6 +573,7 @@ def validate_existing_timesheet(doc, method=None):
             "end_date": doc.end_date,
             "parent_project": doc.parent_project,
             "docstatus": ["!=", 2],
+            "name": ["!=", doc.name or ""],
         },
     )
     if existing_timesheet:
@@ -462,6 +581,8 @@ def validate_existing_timesheet(doc, method=None):
             _("{0} already exists for the given date range.").format(
                 get_link_to_form("Timesheet", existing_timesheet, existing_timesheet)
             )
+            + " "
+            + _how_to_log_time()
         )
 
 
