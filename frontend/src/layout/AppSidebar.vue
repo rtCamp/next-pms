@@ -159,7 +159,7 @@ const menuItems = computed(() => [
     onClick: () => window.location.assign("/apps"),
   },
   {
-    label: "Switch To Desk",
+    label: "Switch to Desk",
     icon: "lucide-arrow-left-right",
     onClick: () => window.location.assign("/desk"),
   },
@@ -188,14 +188,14 @@ const menuItems = computed(() => [
       ]
     : []),
   {
-    label: "Toggle Theme",
+    label: "Toggle theme",
     icon: resolvedColorScheme.value === "dark" ? "lucide-sun" : "lucide-moon",
     onClick: () => {
       toggleColorScheme();
       rememberColorScheme(resolvedColorScheme.value);
     },
   },
-  { label: "Logout", icon: "lucide-log-out", onClick: () => emit("logout") },
+  { label: "Log out", icon: "lucide-log-out", onClick: () => emit("logout") },
 ]);
 </script>
 
