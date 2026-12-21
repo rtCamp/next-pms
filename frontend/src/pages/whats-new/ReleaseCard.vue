@@ -37,7 +37,7 @@ const headerClass =
       >
         <span
           :id="versionId"
-          class="whitespace-nowrap text-lg-semibold text-ink-gray-8"
+          class="whitespace-nowrap text-2xl-semibold tracking-[-0.005em] text-ink-gray-8"
         >
           v{{ release.version }}
         </span>
