@@ -408,6 +408,17 @@ class TestTaskSearch(IntegrationTestCase):
         self.assertTrue(result["has_more"])
         self.assertEqual(result["total_count"], len(RANK))
 
+    def test_tasks_ranked_alike_come_in_task_id_order_on_every_page(self):
+        frappe.set_user(EMPLOYEE_USER)
+        full = self._names(self._search("zqsxrank", projects=[self.rank], filter_recent=1))
+        rest = [name for name in full if name in {self.ranked[subject] for subject in REST}]
+        self.assertEqual(rest, sorted(rest))
+        pages = [
+            self._names(self._search("zqsxrank", projects=[self.rank], filter_recent=1, page_length=4, start=start))
+            for start in range(0, len(RANK), 4)
+        ]
+        self.assertEqual([name for page in pages for name in page], full)
+
     def test_order_by_replaces_the_ranking(self):
         frappe.set_user(EMPLOYEE_USER)
         result = self._search("zqsxrank", projects=[self.rank], filter_recent=1, order_by="subject asc")
@@ -432,6 +443,16 @@ class TestTaskSearch(IntegrationTestCase):
         )
         self.assertEqual([page["has_more"] for page in pages], [True, True, False, False])
         self.assertEqual([page["total_count"] for page in pages], [6, 6, 6, 6])
+
+    def test_pages_sorted_by_a_column_with_ties_never_repeat_or_skip_a_task(self):
+        pages = [
+            get_task_list(search="zqsxpage", projects=[self.paging], order_by="status desc", page_length=2, start=start)
+            for start in (0, 2, 4)
+        ]
+        self.assertEqual(
+            [name for page in pages for name in self._names(page)],
+            sorted(self.pages[:3]) + sorted(self.pages[3:]),
+        )
 
     def test_count_follows_search_status_projects_and_filters(self):
         kept = ["zqsxcount kept 1", "zqsxcount kept 2", "zqsxcount kept 3"]
