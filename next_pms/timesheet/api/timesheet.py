@@ -570,7 +570,8 @@ def update_timesheet_detail(
             else:
                 log["is_billable"] = frappe.get_value("Task", task, "custom_is_billable")
 
-            parent_doc.append("time_logs", log)
+            row = parent_doc.append("time_logs", log)
+            row.flags.keep_billable = True
         else:
             new_logs.append(
                 {
