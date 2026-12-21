@@ -26,6 +26,7 @@ import {
   useProjectColumns,
 } from "./useProjectColumns";
 import { useProjectFilters } from "./useProjectFilters";
+import WidestOption from "./WidestOption.vue";
 
 const props = defineProps<{
   /** The kanban has no columns or sort, so their controls are left out. */
@@ -80,6 +81,18 @@ const phase = computed({
   set: (value: string | number | null) => setPhase(value ? String(value) : ""),
 });
 
+// The values the filters' invisible copies show, so each keeps its widest width.
+// MultiSelect sizes itself for its placeholder and "N selected" already.
+const ragSizerValues = [[], ...RAG_OPTIONS.map(({ value }) => [value])];
+const phaseSizerValues = computed(() => [
+  null,
+  ...phaseOptions.value.map(({ value }) => value),
+]);
+const statusSizerValues = [
+  null,
+  ...PROJECT_STATUS_OPTIONS.map(({ value }) => value),
+];
+
 const status = computed({
   get: () => filters.value.status || null,
   set: (value: string | number | null) =>
@@ -124,20 +137,32 @@ const externalFilterCount = computed(
 <template>
   <div class="flex flex-wrap justify-between gap-2 px-5 py-3.5">
     <div class="flex flex-wrap gap-2">
+      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- TextInput has no prop to size its input from its text -->
       <TextInput
         v-model="search"
-        class="w-44 shrink-0"
+        class="shrink-0 [&_[data-slot=control]]:[field-sizing:content]"
         size="sm"
-        placeholder="Search project"
-        aria-label="Search project"
+        placeholder="Search projects"
+        aria-label="Search projects"
       />
-      <MultiSelect
-        v-model="ragStatus"
-        class="w-44 shrink-0"
-        :options="RAG_OPTIONS"
-        placeholder="RAG Status"
-        aria-label="RAG Status"
-      />
+      <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
+      <WidestOption :values="ragSizerValues">
+        <MultiSelect
+          v-model="ragStatus"
+          class="w-full"
+          :options="RAG_OPTIONS"
+          placeholder="RAG Status"
+          aria-label="RAG Status"
+        />
+        <template #sizer="{ value }">
+          <MultiSelect
+            :model-value="value"
+            :options="RAG_OPTIONS"
+            placeholder="RAG Status"
+            aria-label="RAG Status"
+          />
+        </template>
+      </WidestOption>
       <div class="flex shrink-0 items-center gap-1.5">
         <Combobox
           v-model="currency"
@@ -160,20 +185,44 @@ const externalFilterCount = computed(
         </Combobox>
         <InfoHoverCard :help="CURRENCY_HELP" />
       </div>
-      <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
-      <Select
-        v-model="phase"
-        :options="phaseOptions"
-        placeholder="Phases"
-        aria-label="Phases"
-      />
-      <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
-      <Select
-        v-model="status"
-        :options="PROJECT_STATUS_OPTIONS"
-        placeholder="Status"
-        aria-label="Status"
-      />
+      <WidestOption :values="phaseSizerValues">
+        <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
+        <Select
+          v-model="phase"
+          class="w-full"
+          :options="phaseOptions"
+          placeholder="Phases"
+          aria-label="Phases"
+        />
+        <template #sizer="{ value }">
+          <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
+          <Select
+            :model-value="value"
+            :options="phaseOptions"
+            placeholder="Phases"
+            aria-label="Phases"
+          />
+        </template>
+      </WidestOption>
+      <WidestOption :values="statusSizerValues">
+        <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
+        <Select
+          v-model="status"
+          class="w-full"
+          :options="PROJECT_STATUS_OPTIONS"
+          placeholder="Status"
+          aria-label="Status"
+        />
+        <template #sizer="{ value }">
+          <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
+          <Select
+            :model-value="value"
+            :options="PROJECT_STATUS_OPTIONS"
+            placeholder="Status"
+            aria-label="Status"
+          />
+        </template>
+      </WidestOption>
     </div>
     <div class="flex flex-wrap gap-2">
       <slot name="actions" />

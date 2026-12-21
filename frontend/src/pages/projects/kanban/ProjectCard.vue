@@ -16,7 +16,7 @@ const dateRange = computed(() =>
   [props.project.start_date, props.project.end_date]
     .filter((date): date is string => Boolean(date))
     .map(formatProjectDate)
-    .join(" - "),
+    .join(" – "),
 );
 
 const healthTooltip = computed(
@@ -31,11 +31,13 @@ const people = computed(() => [
     icon: "lucide-headset",
     tooltip: KANBAN_CARD_TOOLTIP.projectManager,
     person: props.project.project_manager,
+    empty: "N/A",
   },
   {
     icon: "lucide-code",
     tooltip: KANBAN_CARD_TOOLTIP.leadEngineer,
     person: props.project.engineering_manager,
+    empty: "Not assigned",
   },
 ]);
 
@@ -85,12 +87,14 @@ function onPointerUp(event: PointerEvent) {
       <Tooltip :text="KANBAN_CARD_TOOLTIP.dates">
         <div class="flex w-full items-center gap-2">
           <span class="lucide-calendar size-4 shrink-0" aria-hidden="true" />
+          <span class="sr-only">{{ KANBAN_CARD_TOOLTIP.dates }}:</span>
           <span class="truncate">{{ dateRange || "N/A" }}</span>
         </div>
       </Tooltip>
       <Tooltip v-for="row in people" :key="row.icon" :text="row.tooltip">
         <div class="flex w-full items-center gap-2">
           <span class="size-4 shrink-0" :class="row.icon" aria-hidden="true" />
+          <span class="sr-only">{{ row.tooltip }}:</span>
           <template v-if="row.person">
             <Avatar
               size="xs"
@@ -100,12 +104,13 @@ function onPointerUp(event: PointerEvent) {
             />
             <span class="truncate">{{ row.person.full_name }}</span>
           </template>
-          <span v-else class="truncate">N/A</span>
+          <span v-else class="truncate">{{ row.empty }}</span>
         </div>
       </Tooltip>
       <Tooltip :text="KANBAN_CARD_TOOLTIP.billingType">
         <div class="flex w-full items-center gap-2">
           <span class="lucide-layout-grid size-4 shrink-0" aria-hidden="true" />
+          <span class="sr-only">{{ KANBAN_CARD_TOOLTIP.billingType }}:</span>
           <span class="truncate">{{ project.billing_type ?? "N/A" }}</span>
         </div>
       </Tooltip>
