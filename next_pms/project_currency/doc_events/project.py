@@ -72,28 +72,45 @@ def validate_tech_stack(doc):
 
 
 def on_update(doc, method=None):
-    share_project_with_employee(doc)
+    share_project_with_members(doc)
 
 
-def share_project_with_employee(doc):
+def share_project_with_members(doc):
+    """Share the project with the people newly set on it: its managers and its billing team.
+
+    Runs for every billing type. Nobody loses access here: a replaced manager keeps their
+    share, since they may still be involved in the account.
+    """
+    users = get_project_member_users(doc)
+    if previous := doc.get_doc_before_save():
+        users -= get_project_member_users(previous)
+    share_project_with_users(doc.name, users)
+
+
+def get_project_member_users(doc) -> set[str]:
+    """Users set as the project's managers or on its billing team."""
+    import frappe
+
+    from next_pms.permissions.capabilities import get_project_manager_fields
+
+    users = {doc.get(fieldname) for fieldname in get_project_manager_fields()}
+    if employees := {row.employee for row in doc.get("custom_project_billing_team") or [] if row.employee}:
+        users.update(frappe.get_all("Employee", filters={"name": ["in", list(employees)]}, pluck="user_id"))
+    return {user for user in users if user}
+
+
+def share_project_with_users(project: str, users: set[str]) -> None:
+    """Give each user read access to the project, skipping those it's already shared with."""
     import frappe
     import frappe.share
-    from frappe import get_value
 
-    if doc.custom_billing_type and doc.custom_billing_type != "Time and Material":
+    users = users - {"Administrator", "Guest"}
+    if not users:
         return
-    employee_set = set()
-    for team in doc.custom_project_billing_team:
-        employee_set.add(team.employee)
-
-    if not employee_set:
-        return
-    for employee in employee_set:
-        user = get_value("Employee", employee, "user_id")
-        already_shared = frappe.db.exists(
-            "DocShare",
-            {"user": user, "share_name": doc.name, "share_doctype": "Project"},
-        )
-        if not user or already_shared:
-            continue
-        frappe.share.add_docshare("Project", doc.name, user=user, flags={"ignore_share_permission": True})
+    shared = frappe.get_all(
+        "DocShare",
+        filters={"share_doctype": "Project", "share_name": project, "user": ["in", list(users)]},
+        pluck="user",
+    )
+    for user in sorted(users - set(shared)):
+        frappe.share.add_docshare("Project", project, user=user, flags={"ignore_share_permission": True})

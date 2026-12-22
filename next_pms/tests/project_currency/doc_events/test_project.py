@@ -1,8 +1,9 @@
 import frappe
+import frappe.share
 from frappe.tests import IntegrationTestCase
 
 from next_pms.setup import install_custom_fields
-from next_pms.tests.utils import make_sales_stage, make_tech_stack
+from next_pms.tests.utils import make_sales_stage, make_tech_stack, make_test_employee
 
 
 class TestProjectTechStack(IntegrationTestCase):
@@ -181,3 +182,108 @@ class TestProjectDeliveryAccelerators(IntegrationTestCase):
             [(row.delivery_accelerator, row.idx) for row in saved],
             [("Test Accelerator A", 1), ("Test Accelerator B", 2)],
         )
+
+
+class TestProjectMemberSharing(IntegrationTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.users = [f"project-member-share-{index}@example.com" for index in range(4)]
+        for email in cls.users:
+            if not frappe.db.exists("User", email):
+                frappe.get_doc({"doctype": "User", "email": email, "first_name": email.split("@")[0]}).insert(
+                    ignore_permissions=True
+                )
+            frappe.get_doc("User", email).add_roles("Projects User")
+        cls.billing_user = cls.users[3]
+        cls.billing_employee = frappe.db.get_value("Employee", {"user_id": cls.billing_user}) or make_test_employee(
+            user_id=cls.billing_user
+        )
+
+    @staticmethod
+    def new_project(billing_type="Non-Billable", **values):
+        return frappe.get_doc(
+            {
+                "doctype": "Project",
+                "project_name": f"Member Share {frappe.generate_hash(length=8)}",
+                "custom_billing_type": billing_type,
+                "tech_stack": [] if billing_type == "Non-Billable" else make_tech_stack(),
+                **values,
+            }
+        )
+
+    @staticmethod
+    def shared_users(project):
+        return sorted(
+            frappe.get_all(
+                "DocShare",
+                filters={"share_doctype": "Project", "share_name": project.name, "read": 1},
+                pluck="user",
+            )
+        )
+
+    def test_new_project_is_shared_with_its_managers_for_every_billing_type(self):
+        pm, lead = self.users[:2]
+        for billing_type in ("Non-Billable", "Fixed Cost", "Retainer", "Time and Material"):
+            with self.subTest(billing_type=billing_type):
+                project = self.new_project(
+                    billing_type, custom_project_manager=pm, custom_engineering_manager=lead
+                ).insert(ignore_permissions=True)
+                self.assertEqual(self.shared_users(project), sorted([pm, lead]))
+
+    def test_new_project_is_shared_with_its_account_manager(self):
+        if not frappe.get_meta("Project").has_field("custom_account_manager_"):
+            self.skipTest("The Account Manager field isn't installed")
+        project = self.new_project(custom_account_manager_=self.users[2]).insert(ignore_permissions=True)
+        self.assertEqual(self.shared_users(project), [self.users[2]])
+
+    def test_billing_team_is_shared_whatever_the_billing_type(self):
+        project = self.new_project("Fixed Cost").insert(ignore_permissions=True)
+        project.append("custom_project_billing_team", {"employee": self.billing_employee, "valid_from": "2026-01-01"})
+        project.save(ignore_permissions=True)
+        self.assertEqual(self.shared_users(project), [self.billing_user])
+
+    def test_changing_the_manager_keeps_the_previous_one_shared(self):
+        old_pm, new_pm = self.users[:2]
+        project = self.new_project(custom_project_manager=old_pm).insert(ignore_permissions=True)
+
+        project.custom_project_manager = new_pm
+        project.save(ignore_permissions=True)
+
+        self.assertEqual(self.shared_users(project), sorted([old_pm, new_pm]))
+
+    def test_saving_again_creates_no_duplicate_shares(self):
+        pm = self.users[0]
+        project = self.new_project(custom_project_manager=pm, custom_engineering_manager=pm).insert(
+            ignore_permissions=True
+        )
+        project.notes = "Saved again"
+        project.save(ignore_permissions=True)
+
+        self.assertEqual(
+            frappe.db.count("DocShare", {"share_doctype": "Project", "share_name": project.name, "user": pm}), 1
+        )
+
+    def test_an_existing_share_is_left_as_it_is(self):
+        pm = self.users[0]
+        project = self.new_project().insert(ignore_permissions=True)
+        frappe.share.add_docshare("Project", project.name, user=pm, write=1, flags={"ignore_share_permission": True})
+
+        project.custom_project_manager = pm
+        project.save(ignore_permissions=True)
+
+        shares = frappe.get_all(
+            "DocShare", filters={"share_doctype": "Project", "share_name": project.name}, fields=["user", "write"]
+        )
+        self.assertEqual([(share.user, share.write) for share in shares], [(pm, 1)])
+
+    def test_unrelated_save_does_not_reshare_a_removed_member(self):
+        pm = self.users[0]
+        project = self.new_project(custom_project_manager=pm).insert(ignore_permissions=True)
+        frappe.share.remove("Project", project.name, pm)
+
+        project.reload()
+        project.notes = "Unrelated edit"
+        project.save(ignore_permissions=True)
+
+        self.assertEqual(self.shared_users(project), [])
