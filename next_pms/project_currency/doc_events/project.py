@@ -45,9 +45,9 @@ def validate_manager_roles(doc):
     from frappe import _
     from frappe.utils import get_fullname
 
-    from next_pms.permissions.capabilities import get_missing_manager_role, get_project_manager_fields
+    from next_pms.permissions.capabilities import ROLE_RESTRICTED_MANAGER_FIELDS, get_missing_manager_role
 
-    for fieldname in get_project_manager_fields():
+    for fieldname in ROLE_RESTRICTED_MANAGER_FIELDS:
         user = doc.get(fieldname)
         if not user or not doc.has_value_changed(fieldname):
             continue

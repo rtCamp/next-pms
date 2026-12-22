@@ -187,6 +187,13 @@ class TestTimesheetAccess(IntegrationTestCase):
 
         self.assertEqual(get_timesheet_approver_users(self.other_employee, nowdate()), {ADMIN_USER})
 
+    def test_approver_list_leaves_out_an_engineering_manager_without_the_role(self):
+        frappe.db.set_value("Project", self.other_project, "custom_engineering_manager", PLAIN_EMPLOYEE_USER)
+        self.addCleanup(frappe.db.set_value, "Project", self.other_project, "custom_engineering_manager", None)
+        self._log_week(self.other_employee, self.other_project, nowdate())
+
+        self.assertEqual(get_timesheet_approver_users(self.other_employee, nowdate()), set())
+
     def test_approver_list_ignores_projects_from_other_weeks(self):
         self._log_week(self.other_employee, self.approver_project, add_days(nowdate(), -7))
         self.assertNotIn(MANAGER_USER, get_timesheet_approver_users(self.other_employee, nowdate()))
