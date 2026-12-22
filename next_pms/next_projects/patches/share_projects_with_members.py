@@ -26,14 +26,12 @@ def execute():
         set(frappe.get_all("User", filters={"name": ["in", list(users)]}, pluck="name")) if users else set()
     )
     existing_users -= {"Administrator", "Guest"}
-    shared = set(
-        frappe.get_all(
-            "DocShare",
-            filters={"share_doctype": "Project", "everyone": 0},
-            fields=["share_name", "user"],
-            as_list=True,
+    shared = {
+        (share.share_name, share.user)
+        for share in frappe.get_all(
+            "DocShare", filters={"share_doctype": "Project", "everyone": 0}, fields=["share_name", "user"]
         )
-    )
+    }
 
     for project, project_users in members.items():
         for user in sorted(project_users & existing_users):
