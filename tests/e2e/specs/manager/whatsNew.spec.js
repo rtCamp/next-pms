@@ -132,7 +132,10 @@ test.describe("Global & Navigation: What's new", () => {
 
       const whatsNew = new WhatsNewPage(page);
       await expect(whatsNew.notes(latest)).toBeVisible();
-      await expect(whatsNew.toggle(latest)).toHaveAttribute("aria-expanded", "true");
+      await expect(whatsNew.toggle(latest)).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
 
       const toggle = whatsNew.toggle(older);
       await expect(toggle).toHaveAttribute("aria-expanded", "false");
