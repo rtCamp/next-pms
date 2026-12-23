@@ -98,9 +98,6 @@ test.describe("Global & Navigation: What's new", () => {
 
       const whatsNew = new WhatsNewPage(page);
       await expect(whatsNew.heading).toBeVisible();
-      await expect(whatsNew.installedVersion).toHaveText(
-        `You're on v${notes.current_version}`,
-      );
       await expect(whatsNew.releases).toHaveCount(notes.releases.length);
       const shown = await whatsNew.versions();
       expect(shown).toEqual(notes.releases.map(({ version }) => `v${version}`));

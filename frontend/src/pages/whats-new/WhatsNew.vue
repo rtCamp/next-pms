@@ -37,18 +37,10 @@ onMounted(() => title.value?.focus());
 
 <template>
   <PageHeaderBase class="z-10 border-b border-outline-gray-1 bg-surface-base">
-    <div
-      class="flex min-h-14 flex-wrap items-center justify-between gap-2 px-3 py-2"
-    >
+    <div class="flex h-14 items-center px-3 py-2">
       <h1 ref="title" tabindex="-1" class="flex min-w-0 focus:outline-none">
         <PageHeaderTitle>What's new</PageHeaderTitle>
       </h1>
-      <span
-        v-if="notes.data"
-        class="pr-2 text-sm text-ink-gray-5 max-md:w-full max-md:pr-0"
-      >
-        You're on v{{ notes.data.current_version }}
-      </span>
     </div>
   </PageHeaderBase>
   <div
