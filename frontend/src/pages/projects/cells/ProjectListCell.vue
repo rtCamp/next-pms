@@ -65,10 +65,14 @@ const costBurn = computed(() => {
     props.project.cost_burn;
   const percent = (value: number) =>
     total_budget > 0 ? (value / total_budget) * 100 : 0;
+  const used = percent(cost_accrued);
+  const forecast = percent(cost_forecasted);
   return {
-    value: percent(cost_accrued),
-    secondaryValue: percent(cost_forecasted),
+    value: used,
+    secondaryValue: forecast,
     markerValue: percent(target_cost),
+    primaryTooltip: `Cost used: ${Math.round(used)}% of budget`,
+    secondaryTooltip: `Forecast to finish: ${Math.round(forecast)}%`,
   };
 });
 </script>

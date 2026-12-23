@@ -168,6 +168,7 @@ const externalFilterCount = computed(
           class="w-full"
           :options="RAG_OPTIONS"
           placeholder="RAG Status"
+          hide-search
           aria-label="RAG Status"
         />
         <template #sizer="{ value }">
@@ -175,6 +176,7 @@ const externalFilterCount = computed(
             :model-value="value"
             :options="RAG_OPTIONS"
             placeholder="RAG Status"
+            hide-search
             aria-label="RAG Status"
           />
         </template>

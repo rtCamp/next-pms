@@ -91,13 +91,20 @@ const columnWidths = computed(() =>
 );
 const pinnedCount = computed(() => pinned.value.length);
 const pinLimit = computed(() => pinnedCount.value >= MAX_PINNED_COLUMNS);
+// With nothing pinned, a leading Project name column still stays put, so names don't
+// scroll away. It isn't pinned: the pin menu and saved views don't change.
+const stickyCount = computed(() =>
+  pinnedCount.value === 0 && columns.value[0]?.key === "name"
+    ? 1
+    : pinnedCount.value,
+);
 
 // Cells carry their own padding and the list has no column gap, so pinned cells
 // sit edge to edge and each one's offset is the sum of the widths before it.
 const stickyStyles = computed<(CSSProperties | undefined)[]>(() => {
   if (scrollerWidth.value < STICKY_MIN_WIDTH) return [];
   let left = 0;
-  return columns.value.slice(0, pinnedCount.value).map((column) => {
+  return columns.value.slice(0, stickyCount.value).map((column) => {
     const style = { left: `${left}px` };
     left += parseFloat(column.width);
     return style;
@@ -105,7 +112,7 @@ const stickyStyles = computed<(CSSProperties | undefined)[]>(() => {
 });
 
 function pinnedClass(index: number, header = false) {
-  if (index >= pinnedCount.value) return undefined;
+  if (index >= stickyCount.value) return undefined;
   return [
     "bg-surface-base",
     stickyStyles.value[index] && ["sticky", header ? "z-20" : "z-[1]"],

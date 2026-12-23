@@ -28,9 +28,9 @@ export const CHILD_TABLE_FILTER_FIELDS: Record<string, [string, string]> = {
 export const RAG_STATUSES: RagStatus[] = ["red", "amber", "green"];
 
 export const RAG_OPTIONS = [
-  { label: "Red", value: "red" },
-  { label: "Amber", value: "amber" },
   { label: "Green", value: "green" },
+  { label: "Amber", value: "amber" },
+  { label: "Red", value: "red" },
 ];
 
 export const PROJECT_STATUS_OPTIONS: {
@@ -153,7 +153,7 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
   },
   {
     key: "customer",
-    label: "Client name",
+    label: "Client",
     width: "190px",
     sortField: "customer",
   },
@@ -197,7 +197,7 @@ export const PROJECT_SORT_FIELDS = [
   { field: "custom_project_manager_name", label: "Project manager" },
   { field: "custom_engineering_manager_name", label: "Lead engineer" },
   { field: "project_type", label: "Project type" },
-  { field: "customer", label: "Client name" },
+  { field: "customer", label: "Client" },
   { field: "contract_end_date", label: "Contract end date" },
   { field: "modified", label: "Last Updated On" },
 ];

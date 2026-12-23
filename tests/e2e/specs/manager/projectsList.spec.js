@@ -195,7 +195,7 @@ test.describe("Manager: Projects list", () => {
     );
     const pinned = new URL(page.url()).searchParams.get("pinned");
 
-    await list.columnOptions("Client name").click();
+    await list.columnOptions("Client").click();
     const fourth = page.getByRole("menuitem", { name: "Pin column" });
     // Vue prints the limit under the disabled item instead of in a hover tooltip.
     await expect(fourth).toBeDisabled();
