@@ -81,6 +81,10 @@ const phase = computed({
   set: (value: string | number | null) => setPhase(value ? String(value) : ""),
 });
 
+const currencySizerValues = computed(() => [
+  null,
+  ...currencyOptions.value.map(({ value }) => value),
+]);
 // The values the filters' invisible copies show, so each keeps its widest width.
 // MultiSelect sizes itself for its placeholder and "N selected" already.
 const ragSizerValues = [[], ...RAG_OPTIONS.map(({ value }) => [value])];
@@ -164,25 +168,42 @@ const externalFilterCount = computed(
         </template>
       </WidestOption>
       <div class="flex shrink-0 items-center gap-1.5">
-        <Combobox
-          v-model="currency"
-          class="w-28"
-          :options="currencyOptions"
-          placeholder="Currency"
-          aria-label="Currency"
-        >
-          <template v-if="currency" #suffix="{ clear }">
-            <button
-              type="button"
-              class="inline-flex shrink-0 items-center justify-center rounded-1 text-ink-gray-6 outline-none hover:text-ink-gray-8 focus-visible:ring focus-visible:ring-outline-gray-3"
-              aria-label="Clear currency"
-              @pointerdown.stop
-              @click.stop="clear()"
+        <WidestOption :values="currencySizerValues">
+          <!-- eslint-disable better-tailwindcss/no-restricted-classes -- Combobox has no prop to size its input from its text -->
+          <Combobox
+            v-model="currency"
+            class="w-full [&_[data-slot=input]]:[field-sizing:content]"
+            :options="currencyOptions"
+            placeholder="Currency"
+            aria-label="Currency"
+          >
+            <template v-if="currency" #suffix="{ clear }">
+              <button
+                type="button"
+                class="inline-flex shrink-0 items-center justify-center rounded-1 text-ink-gray-6 outline-none hover:text-ink-gray-8 focus-visible:ring focus-visible:ring-outline-gray-3"
+                aria-label="Clear currency"
+                @pointerdown.stop
+                @click.stop="clear()"
+              >
+                <span class="lucide-x size-4" aria-hidden="true" />
+              </button>
+            </template>
+          </Combobox>
+          <template #sizer="{ value }">
+            <Combobox
+              class="[&_[data-slot=input]]:[field-sizing:content]"
+              :model-value="value"
+              :options="currencyOptions"
+              placeholder="Currency"
+              aria-label="Currency"
             >
-              <span class="lucide-x size-4" aria-hidden="true" />
-            </button>
+              <template v-if="value" #suffix>
+                <span class="lucide-x size-4" />
+              </template>
+            </Combobox>
           </template>
-        </Combobox>
+          <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
+        </WidestOption>
         <InfoHoverCard :help="CURRENCY_HELP" />
       </div>
       <WidestOption :values="phaseSizerValues">
