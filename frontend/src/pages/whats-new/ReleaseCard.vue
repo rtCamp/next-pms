@@ -5,16 +5,13 @@ import type { Release } from "./types";
 
 const props = defineProps<{ release: Release; isLatest: boolean }>();
 
-const open = ref(false);
+// Laid out like frappe-ui 1.2's Accordion, which the design uses; the app is on 1.0.
+const open = ref(props.isLatest);
 const versionId = useId();
 const contentId = useId();
-const expanded = computed(() => props.isLatest || open.value);
 const date = computed(() =>
   dayjs(props.release.date, "YYYY-MM-DD").format("D MMM YYYY"),
 );
-
-const headerClass =
-  "flex w-full flex-wrap items-center gap-2.5 px-5 py-4 text-left";
 </script>
 
 <template>
@@ -22,53 +19,45 @@ const headerClass =
     :aria-labelledby="versionId"
     class="overflow-hidden rounded-6 border border-outline-gray-1 bg-surface-base"
   >
-    <h2>
-      <component
-        :is="isLatest ? 'span' : 'button'"
-        :type="isLatest ? undefined : 'button'"
-        :aria-expanded="isLatest ? undefined : open"
-        :aria-controls="isLatest ? undefined : contentId"
-        :class="[
-          headerClass,
-          !isLatest &&
-            'transition-colors duration-100 ease-out hover:bg-surface-gray-2',
-        ]"
-        @click="isLatest || (open = !open)"
+    <h2 class="flex">
+      <button
+        type="button"
+        class="group flex flex-1 items-center gap-2 rounded-4 px-2 py-3 text-left focus-visible:ring-0 focus-visible:focus-ring"
+        :aria-expanded="open"
+        :aria-controls="contentId"
+        @click="open = !open"
       >
         <span
           :id="versionId"
-          class="whitespace-nowrap text-2xl-semibold tracking-[-0.005em] text-ink-gray-8"
+          class="min-w-0 flex-1 whitespace-nowrap text-2xl-semibold tracking-[-0.005em] text-ink-gray-8"
         >
           v{{ release.version }}
         </span>
-        <Badge
-          v-if="isLatest"
-          theme="blue"
-          variant="subtle"
-          size="sm"
-          label="Latest"
-        />
-        <span
-          class="ml-auto text-sm tabular-nums text-ink-gray-5 max-md:order-last max-md:ml-0 max-md:basis-full"
-        >
-          {{ date }}
+        <span class="flex shrink-0 items-center gap-2.5">
+          <Badge
+            v-if="isLatest"
+            theme="blue"
+            variant="subtle"
+            size="sm"
+            label="Latest"
+          />
+          <span class="text-sm tabular-nums text-ink-gray-5">{{ date }}</span>
         </span>
         <span
-          v-if="!isLatest"
           aria-hidden="true"
-          class="lucide-chevron-down size-4 shrink-0 text-ink-gray-5 transition-transform duration-150 ease-in-out motion-reduce:transition-none max-md:ml-auto"
+          class="lucide-chevron-down size-4 shrink-0 text-ink-gray-5 transition-transform duration-200 ease-in-out group-hover:text-ink-gray-8 motion-reduce:transition-none"
           :class="{ 'rotate-180': open }"
         />
-      </component>
+      </button>
     </h2>
-    <!-- eslint-disable vue/no-v-html, better-tailwindcss/no-unknown-classes -- the server sanitizes the HTML (nh3); `.release-notes` styles it below -->
-    <div
-      v-if="expanded"
-      :id="contentId"
-      class="release-notes border-t border-outline-gray-1 px-5 py-4"
-      v-html="release.html"
-    />
-    <!-- eslint-enable vue/no-v-html, better-tailwindcss/no-unknown-classes -->
+    <div v-if="open" :id="contentId" class="px-2 pb-3">
+      <!-- eslint-disable vue/no-v-html, better-tailwindcss/no-unknown-classes -- the server sanitizes the HTML (nh3); `.release-notes` styles it below -->
+      <div
+        class="release-notes border-t border-outline-gray-1 pt-4"
+        v-html="release.html"
+      />
+      <!-- eslint-enable vue/no-v-html, better-tailwindcss/no-unknown-classes -->
+    </div>
   </section>
 </template>
 

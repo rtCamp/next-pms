@@ -120,7 +120,7 @@ test.describe("Global & Navigation: What's new", () => {
     });
   });
 
-  test("TC423: Global search opens What's new; older releases start closed and open and close from their header, the latest has no toggle", async ({
+  test("TC423: Global search opens What's new; the latest release starts open, older ones start closed, and each opens and closes from its header", async ({
     browser,
   }) => {
     allure.story("Global & Navigation");
@@ -135,7 +135,7 @@ test.describe("Global & Navigation: What's new", () => {
 
       const whatsNew = new WhatsNewPage(page);
       await expect(whatsNew.notes(latest)).toBeVisible();
-      await expect(whatsNew.toggle(latest)).toHaveCount(0);
+      await expect(whatsNew.toggle(latest)).toHaveAttribute("aria-expanded", "true");
 
       const toggle = whatsNew.toggle(older);
       await expect(toggle).toHaveAttribute("aria-expanded", "false");

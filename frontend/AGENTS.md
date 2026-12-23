@@ -168,7 +168,7 @@ These win over the vendored skills.
 - Call the server with `fetch` or axios; use the frappe-ui composables (P3).
 - Add Pinia or another store library; shared state goes in a composable over frappe-ui calls, like `useSession()`.
 - Restyle frappe-ui's `Sidebar` parts beyond the app's own layout. `AppSidebarHeader` replaces `SidebarHeader` (a
-  48px trigger and 32px logo), `AppSidebarSection` draws its own section heading and indents its items, and the nav
+  48px trigger and 32px logo), `AppSidebarSection` draws its own section heading in stock `SidebarSection`'s style, and the nav
   labels go in `SidebarItem`'s slot at 14px; everything else composes frappe-ui's parts as they are.
 - Hard-code colours or reach for raw Tailwind palettes; use the semantic tokens (P4).
 - Add an icon library; use `lucide-*` icons, and ask before adding one to `src/icons/` (P4).

@@ -72,7 +72,6 @@ const bodyId = useId();
       <SidebarItem
         v-for="item in items"
         :key="item.to"
-        :class="{ 'pl-4': !sidebarCollapsed }"
         :label="item.label"
         :icon="item.icon"
         :route="item.to"
