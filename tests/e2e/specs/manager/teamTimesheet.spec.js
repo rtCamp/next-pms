@@ -57,15 +57,12 @@ test.describe("Manager: Team timesheet", () => {
     }
   };
 
-  test("TC231: The Timesheets breadcrumb menu switches between the Personal, Team and Project tabs", async ({
+  test("TC231: The Timesheets view menu switches between the Personal, Team and Project tabs", async ({
     page,
   }) => {
     allure.story("Team Timesheet");
     await team.goto();
-    await page
-      .getByRole("banner")
-      .getByRole("button", { name: "Team" })
-      .click();
+    await team.viewSwitcher.click();
     await expect(team.breadcrumbOptions).toHaveText([
       "Personal",
       "Team",
@@ -73,11 +70,11 @@ test.describe("Manager: Team timesheet", () => {
     ]);
     await page.keyboard.press("Escape");
 
-    await team.switchTab("Team", "Personal");
+    await team.switchTab("Personal");
     await expect(page).toHaveURL(/\/next-pms\/timesheet(\?|$)/);
-    await team.switchTab("Personal", "Project");
+    await team.switchTab("Project");
     await expect(page).toHaveURL(/\/next-pms\/timesheet\/project/);
-    await team.switchTab("Project", "Team");
+    await team.switchTab("Team");
     await expect(page).toHaveURL(/\/next-pms\/timesheet\/team/);
   });
 

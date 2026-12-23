@@ -55,7 +55,7 @@ export class TimesheetPage {
       "//header//button[@aria-haspopup='dialog']",
     );
     this.leaveButton = page.getByRole("button", {
-      name: "Add time-off",
+      name: "Add time off",
       exact: true,
     });
     // Scoped to the page header: "Add time" also names all ~100 day cells.

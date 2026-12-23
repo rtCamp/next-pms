@@ -17,9 +17,12 @@ export const ROW_CLASS =
   "flex w-full items-center justify-between border-b border-outline-gray-1 px-1 py-2 transition-colors";
 export const CELL_CLASS =
   "flex h-7 w-16 shrink-0 items-center justify-end whitespace-nowrap px-2 py-1.5";
-/** A cell holding a `TimeCell` button, which brings its own right padding. */
+/** A day column's text cell, centred over the `TimeCell` buttons below it. */
+export const DAY_CELL_CLASS =
+  "flex h-7 w-16 shrink-0 items-center justify-center whitespace-nowrap px-2 py-1.5";
+/** A day column's cell holding a `TimeCell` button. */
 export const BUTTON_CELL_CLASS =
-  "flex h-7 w-16 shrink-0 items-center justify-end whitespace-nowrap pl-2";
+  "flex h-7 w-16 shrink-0 items-center justify-center whitespace-nowrap";
 export const ACTION_CELL_CLASS =
   "flex h-7 w-12 shrink-0 items-center justify-end whitespace-nowrap";
 
