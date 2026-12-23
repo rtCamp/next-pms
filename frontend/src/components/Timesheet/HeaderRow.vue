@@ -2,7 +2,7 @@
 import { InfoHoverCard } from "@/components/InfoHoverCard";
 import { cn } from "@/utils/cn";
 import LevelLabels from "./LevelLabels.vue";
-import { ACTION_CELL_CLASS, CELL_CLASS } from "./constants";
+import { ACTION_CELL_CLASS, CELL_CLASS, DAY_CELL_CLASS } from "./constants";
 import type { HeaderRowProps } from "./types";
 
 defineProps<HeaderRowProps>();
@@ -19,7 +19,7 @@ defineProps<HeaderRowProps>();
     <div
       v-for="(day, index) in days"
       :key="`${day}-${index}`"
-      :class="[CELL_CLASS, 'text-sm text-ink-gray-5']"
+      :class="[DAY_CELL_CLASS, 'text-sm text-ink-gray-5']"
     >
       {{ day }}
     </div>

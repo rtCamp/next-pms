@@ -8,6 +8,7 @@ import {
   ACTION_CELL_CLASS,
   APPROVAL_STATUS_BADGE,
   CELL_CLASS,
+  DAY_CELL_CLASS,
   ROW_CLASS,
   SOLID_ACTION_ICON,
   SUBMIT_ACTION_LABEL,
@@ -77,7 +78,7 @@ function splitDate(date: string) {
       <div
         v-for="date in dates"
         :key="date"
-        :class="[CELL_CLASS, 'text-sm text-ink-gray-5']"
+        :class="[DAY_CELL_CLASS, 'text-sm text-ink-gray-5']"
         :aria-current="thisWeek && date === today ? 'date' : undefined"
       >
         <span>

@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { Tooltip } from "frappe-ui";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
-import { ACTION_CELL_CLASS, CELL_CLASS, ROW_CLASS } from "./constants";
+import {
+  ACTION_CELL_CLASS,
+  CELL_CLASS,
+  DAY_CELL_CLASS,
+  ROW_CLASS,
+} from "./constants";
 import type { TimeOffRowProps } from "./types";
 
 withDefaults(defineProps<TimeOffRowProps>(), {
@@ -37,17 +42,12 @@ defineSlots<{
     >
       <div
         :class="[
-          CELL_CLASS,
+          DAY_CELL_CLASS,
           'text-base lining-nums tabular-nums',
           entry.holiday ? 'text-ink-gray-4' : 'text-ink-gray-6',
         ]"
       >
-        <span
-          v-if="entry.time === ''"
-          class="ml-2 flex-1 text-center text-ink-gray-4"
-        >
-          -
-        </span>
+        <span v-if="entry.time === ''" class="text-ink-gray-4">-</span>
         <span v-else>{{ entry.time }}</span>
         <span v-if="entry.holidayDescription" class="sr-only">
           {{ entry.holidayDescription }}

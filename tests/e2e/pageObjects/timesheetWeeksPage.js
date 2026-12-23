@@ -19,7 +19,7 @@ export class TimesheetWeeksPage extends TimesheetTabPage {
       .getByRole("banner")
       .getByRole("button", { name: "Add time", exact: true });
     this.addTimeOffButton = page.getByRole("button", {
-      name: "Add time-off",
+      name: "Add time off",
       exact: true,
     });
 
