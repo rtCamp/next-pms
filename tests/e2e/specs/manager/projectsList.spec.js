@@ -47,11 +47,11 @@ test.describe("Manager: Projects list", () => {
     expect(starts).toContain("20");
   });
 
-  test("TC301: A search that matches no project shows 'No projects found.'", async () => {
+  test("TC301: A search that matches no project shows the no-match empty state", async () => {
     allure.story("Projects");
     await list.open({ search: `${SEARCH} no such project` });
     await expect(
-      list.page.getByText("No projects found.", { exact: true }),
+      list.page.getByText("No projects match these filters", { exact: true }),
     ).toBeVisible();
     await expect(list.projectListItems).toHaveCount(0);
   });
@@ -88,7 +88,7 @@ test.describe("Manager: Projects list", () => {
     await list.open({ search: GREEN });
     await list.choose(list.statusSelect, "Open");
     await expect(
-      list.page.getByText("No projects found.", { exact: true }),
+      list.page.getByText("No projects match these filters", { exact: true }),
     ).toBeVisible();
     await list.open({ search: RED, status: "Open" });
     await expect.poll(() => list.names()).toEqual([RED]);

@@ -2,9 +2,9 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { Avatar, Tooltip } from "frappe-ui";
-import { formatProjectDate } from "@/utils/date";
 import RagDot from "../cells/RagDot.vue";
 import { CLICK_DRAG_THRESHOLD_PX } from "../constants";
+import { formatDateRange } from "../format";
 import { KANBAN_CARD_TOOLTIP, PROJECT_HEALTH_TOOLTIP } from "../help";
 import type { KanbanProjectItem, RagStatus } from "../types";
 
@@ -13,10 +13,7 @@ const props = defineProps<{ project: KanbanProjectItem }>();
 const router = useRouter();
 
 const dateRange = computed(() =>
-  [props.project.start_date, props.project.end_date]
-    .filter((date): date is string => Boolean(date))
-    .map(formatProjectDate)
-    .join(" – "),
+  formatDateRange(props.project.start_date, props.project.end_date),
 );
 
 const healthTooltip = computed(
@@ -31,7 +28,7 @@ const people = computed(() => [
     icon: "lucide-headset",
     tooltip: KANBAN_CARD_TOOLTIP.projectManager,
     person: props.project.project_manager,
-    empty: "N/A",
+    empty: "—",
   },
   {
     icon: "lucide-code",
@@ -63,37 +60,47 @@ function onPointerUp(event: PointerEvent) {
   <div
     role="link"
     tabindex="0"
-    :aria-label="project.project_name"
-    class="flex w-full cursor-pointer flex-col gap-2.5 rounded-8 border border-outline-elevation-2 bg-surface-base pb-3 shadow-sm hover:bg-surface-gray-2 focus:outline-none focus-visible:ring focus-visible:ring-outline-gray-3"
+    :aria-label="
+      healthTooltip
+        ? `${project.project_name}, ${healthTooltip}`
+        : project.project_name
+    "
+    class="flex w-full cursor-pointer flex-col gap-3 rounded-6 border border-outline-gray-1 bg-surface-base p-4 shadow-sm transition-colors hover:border-outline-gray-3 focus:outline-none focus-visible:ring focus-visible:ring-outline-gray-3"
     @pointerdown="onPointerDown"
     @pointerup="onPointerUp"
     @keydown.enter.prevent="open"
     @keydown.space.prevent="open"
   >
-    <div
-      class="flex w-full items-center gap-2 rounded-t-8 border-b border-outline-gray-1 px-3.5 py-3"
-    >
+    <div class="flex items-start gap-2">
       <Tooltip v-if="healthTooltip" :text="healthTooltip">
-        <RagDot :status="project.rag_status" />
+        <span class="flex h-5 shrink-0 items-center">
+          <RagDot :status="project.rag_status" />
+        </span>
       </Tooltip>
       <span
-        class="min-w-0 flex-1 truncate text-base-medium leading-tighter text-ink-gray-7"
+        class="line-clamp-2 min-w-0 flex-1 text-base-medium text-ink-gray-8"
+        :title="project.project_name"
         >{{ project.project_name }}</span
       >
     </div>
-    <div
-      class="flex w-full flex-col gap-3.5 px-4 text-base leading-tighter text-ink-gray-6"
-    >
+    <div class="flex w-full flex-col gap-2.5 text-base text-ink-gray-7">
       <Tooltip :text="KANBAN_CARD_TOOLTIP.dates">
-        <div class="flex w-full items-center gap-2">
-          <span class="lucide-calendar size-4 shrink-0" aria-hidden="true" />
+        <div class="flex min-w-0 items-center gap-2">
+          <span
+            class="lucide-calendar size-4 shrink-0 text-ink-gray-6"
+            aria-hidden="true"
+          />
           <span class="sr-only">{{ KANBAN_CARD_TOOLTIP.dates }}:</span>
-          <span class="truncate">{{ dateRange || "N/A" }}</span>
+          <span class="truncate tabular-nums">{{ dateRange || "—" }}</span>
         </div>
       </Tooltip>
       <Tooltip v-for="row in people" :key="row.icon" :text="row.tooltip">
-        <div class="flex w-full items-center gap-2">
-          <span class="size-4 shrink-0" :class="row.icon" aria-hidden="true" />
+        <div class="flex min-w-0 items-center gap-2">
+          <span
+            class="size-4 shrink-0 text-ink-gray-6"
+            :class="row.icon"
+            aria-hidden="true"
+          />
           <span class="sr-only">{{ row.tooltip }}:</span>
           <template v-if="row.person">
             <Avatar
@@ -104,14 +111,17 @@ function onPointerUp(event: PointerEvent) {
             />
             <span class="truncate">{{ row.person.full_name }}</span>
           </template>
-          <span v-else class="truncate">{{ row.empty }}</span>
+          <span v-else class="truncate text-ink-gray-5">{{ row.empty }}</span>
         </div>
       </Tooltip>
       <Tooltip :text="KANBAN_CARD_TOOLTIP.billingType">
-        <div class="flex w-full items-center gap-2">
-          <span class="lucide-layout-grid size-4 shrink-0" aria-hidden="true" />
+        <div class="flex min-w-0 items-center gap-2">
+          <span
+            class="lucide-layout-grid size-4 shrink-0 text-ink-gray-6"
+            aria-hidden="true"
+          />
           <span class="sr-only">{{ KANBAN_CARD_TOOLTIP.billingType }}:</span>
-          <span class="truncate">{{ project.billing_type ?? "N/A" }}</span>
+          <span class="truncate">{{ project.billing_type ?? "—" }}</span>
         </div>
       </Tooltip>
     </div>

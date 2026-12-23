@@ -20,6 +20,8 @@ export interface ProjectListColumn {
   /** CSS width of the column, e.g. `"240px"`. */
   width: string;
   sortField?: string;
+  /** Alignment and inset classes the column's header and cells both get. */
+  cellClass?: string;
   /** Left out of the default layout; users add it back with the column selector. */
   defaultHidden?: boolean;
 }

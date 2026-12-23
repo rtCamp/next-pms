@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Combobox, MultiSelect, Select, TextInput } from "frappe-ui";
+import { Button, Combobox, MultiSelect, Select, TextInput } from "frappe-ui";
 import { ColumnSelector } from "@/components/ColumnSelector";
 import { Filter, FilterLinkValue } from "@/components/Filter";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
@@ -44,6 +44,8 @@ const {
   setAdvanced,
   setSort,
   resetFilters,
+  clearFilters,
+  isFiltered,
 } = useProjectFilters();
 const {
   selectedColumns,
@@ -72,10 +74,10 @@ const currency = computed({
 });
 
 const phaseOptions = computed(() => [
+  { label: "All phases", value: "" },
   ...projectPhases.phases.map(({ phase }) => ({ label: phase, value: phase })),
-  { label: "All", value: "" },
 ]);
-// No phase shows the placeholder rather than "All".
+// No phase shows the placeholder, which reads the same as the "All phases" option.
 const phase = computed({
   get: () => filters.value.phase || null,
   set: (value: string | number | null) => setPhase(value ? String(value) : ""),
@@ -139,16 +141,26 @@ const externalFilterCount = computed(
 </script>
 
 <template>
-  <div class="flex flex-wrap justify-between gap-2 px-5 py-3.5">
-    <div class="flex flex-wrap gap-2">
+  <div
+    class="flex flex-wrap items-center justify-between gap-2 px-3 pt-5 pb-4 sm:px-5"
+  >
+    <div class="flex flex-wrap items-center gap-2">
       <!-- eslint-disable better-tailwindcss/no-restricted-classes -- TextInput has no prop to size its input from its text -->
       <TextInput
         v-model="search"
         class="shrink-0 [&_[data-slot=control]]:[field-sizing:content]"
         size="sm"
+        type="search"
         placeholder="Search projects"
         aria-label="Search projects"
-      />
+      >
+        <template #prefix>
+          <span
+            class="lucide-search size-4 shrink-0 text-ink-gray-5"
+            aria-hidden="true"
+          />
+        </template>
+      </TextInput>
       <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
       <WidestOption :values="ragSizerValues">
         <MultiSelect
@@ -212,7 +224,7 @@ const externalFilterCount = computed(
           v-model="phase"
           class="w-full"
           :options="phaseOptions"
-          placeholder="Phases"
+          placeholder="All phases"
           aria-label="Phases"
         />
         <template #sizer="{ value }">
@@ -220,7 +232,7 @@ const externalFilterCount = computed(
           <Select
             :model-value="value"
             :options="phaseOptions"
-            placeholder="Phases"
+            placeholder="All phases"
             aria-label="Phases"
           />
         </template>
@@ -231,7 +243,7 @@ const externalFilterCount = computed(
           v-model="status"
           class="w-full"
           :options="PROJECT_STATUS_OPTIONS"
-          placeholder="Status"
+          placeholder="All statuses"
           aria-label="Status"
         />
         <template #sizer="{ value }">
@@ -239,13 +251,19 @@ const externalFilterCount = computed(
           <Select
             :model-value="value"
             :options="PROJECT_STATUS_OPTIONS"
-            placeholder="Status"
+            placeholder="All statuses"
             aria-label="Status"
           />
         </template>
       </WidestOption>
+      <Button
+        v-if="isFiltered"
+        variant="ghost"
+        label="Clear filters"
+        @click="clearFilters"
+      />
     </div>
-    <div class="flex flex-wrap gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <slot name="actions" />
       <ColumnSelector
         v-if="!props.kanban"

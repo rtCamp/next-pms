@@ -78,8 +78,8 @@ export class ProjectPage {
     this.columnsButton = page.getByRole("button", { name: "Columns" });
 
     // Locator for the empty state. The list has no cell roles any more and the
-    // wording changed from "No results" to "No projects found."
-    this.noResultsCell = page.getByText(/no projects found/i);
+    // wording is "No projects found.", or "No projects match these filters" when filtered.
+    this.noResultsCell = page.getByText(/no projects (found|match these filters)/i);
 
     //More Actions
     this.moreActionsButton = page.getByRole("button", { name: "More Actions" });

@@ -35,21 +35,29 @@ const text = computed(() => {
   const key = column.key;
   if ((AMOUNT_KEYS as readonly string[]).includes(key)) {
     const value = project[key as (typeof AMOUNT_KEYS)[number]];
-    return isNumber(value) ? formatCurrency(value, project.currency) : "N/A";
+    return isNumber(value) ? formatCurrency(value, project.currency) : "—";
   }
   if (key === "profit_margin") {
     return isNumber(project.profit_margin)
       ? formatPercentage(project.profit_margin)
-      : "N/A";
+      : "—";
   }
   if (key === "cost_burn_percent") {
-    return project.cost_burn ? null : "N/A";
+    return project.cost_burn ? null : "—";
   }
   if ((TEXT_KEYS as readonly string[]).includes(key)) {
-    return project[key as (typeof TEXT_KEYS)[number]] || "N/A";
+    return project[key as (typeof TEXT_KEYS)[number]] || "—";
   }
   return null;
 });
+
+// A loss shows in red.
+const negative = computed(
+  () =>
+    props.column.key === "profit_margin" &&
+    isNumber(props.project.profit_margin) &&
+    props.project.profit_margin < 0,
+);
 
 const costBurn = computed(() => {
   if (!props.project.cost_burn) return null;
@@ -82,6 +90,7 @@ const costBurn = computed(() => {
   <DateCell
     v-else-if="(DATE_KEYS as readonly string[]).includes(column.key)"
     :date="project[column.key as (typeof DATE_KEYS)[number]]"
+    :due-date="column.key === 'next_milestone'"
   />
   <PersonCell
     v-else-if="column.key === 'project_manager'"
@@ -90,10 +99,12 @@ const costBurn = computed(() => {
   <PersonCell
     v-else-if="column.key === 'engineering_manager'"
     :person="project.engineering_manager"
+    empty="Not assigned"
   />
   <span
     v-else-if="text !== null"
-    class="block truncate text-base text-ink-gray-6"
+    class="block truncate text-base"
+    :class="negative ? 'text-ink-red-6' : 'text-ink-gray-7'"
   >
     {{ text }}
   </span>

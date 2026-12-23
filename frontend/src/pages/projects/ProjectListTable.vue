@@ -19,6 +19,7 @@ import { LoadingOverlay } from "@/components/LoadingOverlay";
 import { useInfiniteScroll } from "@/composables/useInfiniteScroll";
 import ProjectListCell from "./cells/ProjectListCell.vue";
 import ColumnHeader from "./ColumnHeader.vue";
+import NoMatchingProjects from "./NoMatchingProjects.vue";
 import { MAX_PINNED_COLUMNS, MONETARY_SORT_FIELDS } from "./constants";
 import { useProjectColumns } from "./useProjectColumns";
 import { useProjectFilters } from "./useProjectFilters";
@@ -64,7 +65,7 @@ function onDragEnd(event: DragEndEvent) {
   groups[group] = arrayMove(groups[group], source.initialIndex, source.index);
   reorder(groups);
 }
-const { filters, sort, setSort } = useProjectFilters();
+const { filters, sort, setSort, isFiltered } = useProjectFilters();
 
 const scroller = useTemplateRef("scroller");
 const scrollerWidth = ref(0);
@@ -141,13 +142,15 @@ function sortBy(sortField?: string) {
     <Spinner class="size-6" />
   </div>
   <LoadingOverlay v-else :active="projectList.isFilterRequest">
-    <div class="flex min-h-0 flex-1 flex-col px-5">
-      <p
+    <div class="flex min-h-0 flex-1 flex-col px-3 sm:px-5">
+      <template
         v-if="!projectList.isFilterRequest && projectList.rows.length === 0"
-        class="py-6 text-center text-base text-ink-gray-5"
       >
-        No projects found.
-      </p>
+        <NoMatchingProjects v-if="isFiltered" />
+        <p v-else class="py-6 text-center text-base text-ink-gray-5">
+          No projects found.
+        </p>
+      </template>
       <div v-else ref="scroller" class="min-h-0 flex-1 overflow-auto">
         <DragDropProvider
           :sensors="DRAG_SENSORS"
@@ -157,7 +160,7 @@ function sortBy(sortField?: string) {
         >
           <List
             :columns="columnWidths"
-            :row-height="40"
+            :row-height="44"
             aria-label="Projects"
             class="w-max min-w-full list-gap-0"
           >
@@ -166,7 +169,7 @@ function sortBy(sortField?: string) {
                 v-for="(column, index) in columns"
                 :key="column.key"
                 class="h-full px-1"
-                :class="pinnedClass(index, true)"
+                :class="[column.cellClass, pinnedClass(index, true)]"
                 :style="stickyStyles[index]"
                 :column="column"
                 :pinned="index < pinnedCount"
@@ -184,7 +187,7 @@ function sortBy(sortField?: string) {
                   v-for="(column, index) in columns"
                   :key="column.key"
                   class="h-full min-w-0 px-1"
-                  :class="pinnedClass(index)"
+                  :class="[column.cellClass, pinnedClass(index)]"
                   :style="stickyStyles[index]"
                 >
                   <ProjectListCell :project="item" :column="column" />

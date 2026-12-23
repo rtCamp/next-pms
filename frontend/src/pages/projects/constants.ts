@@ -37,10 +37,10 @@ export const PROJECT_STATUS_OPTIONS: {
   label: string;
   value: ProjectStatus | "";
 }[] = [
+  { label: "All statuses", value: "" },
   { label: "Open", value: "Open" },
   { label: "Completed", value: "Completed" },
   { label: "Cancelled", value: "Cancelled" },
-  { label: "All", value: "" },
 ];
 
 export const BILLING_TYPE_OPTIONS = [
@@ -74,67 +74,74 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
   {
     key: "name",
     label: "Project name",
-    width: "240px",
+    width: "300px",
     sortField: "project_name",
   },
   {
     key: "phase",
     label: "Phase",
-    width: "160px",
+    width: "150px",
     sortField: "custom_project_phase",
   },
   {
     key: "burn_rate_per_week",
     label: "Burn rate/week",
-    width: "150px",
+    width: "140px",
+    cellClass: "justify-end tabular-nums",
     sortField: "burn_rate_per_week",
   },
   {
     key: "cost_burn_percent",
     label: "Cost burn",
-    width: "140px",
+    width: "180px",
+    cellClass: "pl-4",
     sortField: "cost_burn_percent",
   },
   {
     key: "total_budget",
     label: "Total budget",
-    width: "130px",
+    width: "140px",
+    cellClass: "justify-end tabular-nums",
     sortField: "total_budget",
   },
   {
     key: "profit_margin",
     label: "Profit margin",
     width: "130px",
+    cellClass: "justify-end tabular-nums",
     sortField: "profit_margin",
   },
   {
     key: "start_date",
     label: "Start date",
     width: "130px",
+    cellClass: "pl-4 tabular-nums",
     sortField: "expected_start_date",
   },
   {
     key: "next_milestone",
     label: "Next milestone",
     width: "150px",
+    cellClass: "tabular-nums",
     sortField: "custom_next_milestone",
   },
   {
     key: "end_date",
     label: "End date",
-    width: "120px",
+    width: "130px",
+    cellClass: "tabular-nums",
     sortField: "expected_end_date",
   },
   {
     key: "project_manager",
     label: "Project manager",
-    width: "200px",
+    width: "190px",
     sortField: "custom_project_manager_name",
   },
   {
     key: "engineering_manager",
     label: "Lead engineer",
-    width: "200px",
+    width: "190px",
     sortField: "custom_engineering_manager_name",
   },
   {
@@ -147,19 +154,21 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
   {
     key: "customer",
     label: "Client name",
-    width: "180px",
+    width: "190px",
     sortField: "customer",
   },
   {
     key: "contract_end_date",
     label: "Contract end date",
-    width: "170px",
+    width: "150px",
+    cellClass: "tabular-nums",
     sortField: "contract_end_date",
   },
   {
     key: "lifetime_value_to_date",
     label: "Lifetime value to date",
     width: "170px",
+    cellClass: "justify-end tabular-nums",
     defaultHidden: true,
   },
   {
@@ -193,7 +202,7 @@ export const PROJECT_SORT_FIELDS = [
   { field: "modified", label: "Last Updated On" },
 ];
 
-export const KANBAN_COLUMN_WIDTH = 284;
+export const KANBAN_COLUMN_WIDTH = 296;
 
 /** A press that moves further than this is a drag, not a click on the card. */
 export const CLICK_DRAG_THRESHOLD_PX = 5;
