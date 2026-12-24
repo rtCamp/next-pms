@@ -24,7 +24,7 @@ const { isDragging } = useSortable({
 <template>
   <div
     ref="card"
-    class="h-full rounded-8 transition-shadow"
+    class="rounded-6 transition-shadow"
     :class="isDragging && 'shadow-xl'"
   >
     <ProjectCard :project="project" />

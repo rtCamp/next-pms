@@ -115,15 +115,12 @@ function isSaved(view?: ProjectView) {
 <template>
   <Dropdown v-model:open="menuOpen" :options="options" align="start">
     <template #default>
-      <button
-        type="button"
-        class="flex min-w-0 items-center gap-1 rounded-4 px-0.5 py-1 text-lg-medium text-ink-gray-9"
+      <Button
+        variant="ghost"
+        icon="lucide-chevron-down"
+        tooltip="Switch view"
         :aria-label="`View: ${views.activeView?.label ?? ''}`"
-      >
-        <ViewIcon :icon="views.activeView?.icon" />
-        <span class="truncate">{{ views.activeView?.label }}</span>
-        <span class="lucide-chevron-down size-4 shrink-0" aria-hidden="true" />
-      </button>
+      />
     </template>
     <template #item-prefix="{ item }">
       <ViewIcon :icon="item.view ? item.view.icon : item.icon" />

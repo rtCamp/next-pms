@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from "vue";
-import { Spinner } from "frappe-ui";
+import { Breadcrumbs, Spinner } from "frappe-ui";
 import AddProjectDialog from "./AddProjectDialog.vue";
 import ProjectKanban from "./kanban/ProjectKanban.vue";
 import ProjectFilters from "./ProjectFilters.vue";
@@ -44,15 +44,12 @@ function refresh() {
   <template v-if="views.activeView && currencyReady">
     <ProjectsHeader @add-project="addProject()">
       <template #breadcrumbs>
-        <nav aria-label="Breadcrumb" class="flex min-w-0 items-center">
-          <span class="px-0.5 py-1 text-lg-medium text-ink-gray-5">
-            Projects
-          </span>
-          <span class="mx-0.5 text-base text-ink-gray-4" aria-hidden="true">
-            /
-          </span>
+        <div class="flex min-w-0 items-center gap-1">
+          <Breadcrumbs
+            :items="[{ label: 'Projects' }, { label: views.activeView.label }]"
+          />
           <ViewsDropdown />
-        </nav>
+        </div>
       </template>
     </ProjectsHeader>
     <ProjectFilters :kanban="views.isKanban">

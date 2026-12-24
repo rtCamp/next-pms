@@ -78,6 +78,21 @@ export function useProjectFilters() {
     patchQuery({ advanced: advanced.length ? JSON.stringify(advanced) : "" });
   }
 
+  /** Clears search, RAG status, phase, status and the Filter panel; currency and sort stay. */
+  function clearFilters() {
+    patchQuery({ search: "", rag: "", phase: "", status: "", advanced: "" });
+  }
+
+  /** Any filter that narrows the projects is set. */
+  const isFiltered = computed(
+    () =>
+      filters.value.search !== "" ||
+      filters.value.ragStatus.length > 0 ||
+      filters.value.phase !== "" ||
+      filters.value.status !== "" ||
+      filters.value.advanced.length > 0,
+  );
+
   function setSort(next: SortState | null) {
     patchQuery({ sortField: next?.field, sortOrder: next?.order });
   }
@@ -97,5 +112,7 @@ export function useProjectFilters() {
     setAdvanced,
     setSort,
     resetFilters,
+    clearFilters,
+    isFiltered,
   };
 }

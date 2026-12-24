@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Combobox, MultiSelect, Select, TextInput } from "frappe-ui";
+import { Button, Combobox, MultiSelect, Select, TextInput } from "frappe-ui";
 import { ColumnSelector } from "@/components/ColumnSelector";
 import { Filter, FilterLinkValue } from "@/components/Filter";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
@@ -26,6 +26,7 @@ import {
   useProjectColumns,
 } from "./useProjectColumns";
 import { useProjectFilters } from "./useProjectFilters";
+import WidestOption from "./WidestOption.vue";
 
 const props = defineProps<{
   /** The kanban has no columns or sort, so their controls are left out. */
@@ -43,6 +44,8 @@ const {
   setAdvanced,
   setSort,
   resetFilters,
+  clearFilters,
+  isFiltered,
 } = useProjectFilters();
 const {
   selectedColumns,
@@ -71,14 +74,30 @@ const currency = computed({
 });
 
 const phaseOptions = computed(() => [
+  { label: "All phases", value: "" },
   ...projectPhases.phases.map(({ phase }) => ({ label: phase, value: phase })),
-  { label: "All", value: "" },
 ]);
-// No phase shows the placeholder rather than "All".
+// No phase shows the placeholder, which reads the same as the "All phases" option.
 const phase = computed({
   get: () => filters.value.phase || null,
   set: (value: string | number | null) => setPhase(value ? String(value) : ""),
 });
+
+const currencySizerValues = computed(() => [
+  null,
+  ...currencyOptions.value.map(({ value }) => value),
+]);
+// The values the filters' invisible copies show, so each keeps its widest width.
+// MultiSelect sizes itself for its placeholder and "N selected" already.
+const ragSizerValues = [[], ...RAG_OPTIONS.map(({ value }) => [value])];
+const phaseSizerValues = computed(() => [
+  null,
+  ...phaseOptions.value.map(({ value }) => value),
+]);
+const statusSizerValues = [
+  null,
+  ...PROJECT_STATUS_OPTIONS.map(({ value }) => value),
+];
 
 const status = computed({
   get: () => filters.value.status || null,
@@ -122,60 +141,131 @@ const externalFilterCount = computed(
 </script>
 
 <template>
-  <div class="flex flex-wrap justify-between gap-2 px-5 py-3.5">
-    <div class="flex flex-wrap gap-2">
+  <div
+    class="flex flex-wrap items-center justify-between gap-2 px-3 pt-5 pb-4 sm:px-5"
+  >
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- TextInput has no prop to size its input from its text -->
       <TextInput
         v-model="search"
-        class="w-44 shrink-0"
+        class="shrink-0 [&_[data-slot=control]]:[field-sizing:content]"
         size="sm"
-        placeholder="Search project"
-        aria-label="Search project"
-      />
-      <MultiSelect
-        v-model="ragStatus"
-        class="w-44 shrink-0"
-        :options="RAG_OPTIONS"
-        placeholder="RAG Status"
-        aria-label="RAG Status"
-      />
+        type="search"
+        placeholder="Search projects"
+        aria-label="Search projects"
+      >
+        <template #prefix>
+          <span
+            class="lucide-search size-4 shrink-0 text-ink-gray-5"
+            aria-hidden="true"
+          />
+        </template>
+      </TextInput>
+      <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
+      <WidestOption :values="ragSizerValues">
+        <MultiSelect
+          v-model="ragStatus"
+          class="w-full"
+          :options="RAG_OPTIONS"
+          placeholder="RAG Status"
+          hide-search
+          aria-label="RAG Status"
+        />
+        <template #sizer="{ value }">
+          <MultiSelect
+            :model-value="value"
+            :options="RAG_OPTIONS"
+            placeholder="RAG Status"
+            hide-search
+            aria-label="RAG Status"
+          />
+        </template>
+      </WidestOption>
       <div class="flex shrink-0 items-center gap-1.5">
-        <Combobox
-          v-model="currency"
-          class="w-28"
-          :options="currencyOptions"
-          placeholder="Currency"
-          aria-label="Currency"
-        >
-          <template v-if="currency" #suffix="{ clear }">
-            <button
-              type="button"
-              class="inline-flex shrink-0 items-center justify-center rounded-1 text-ink-gray-6 outline-none hover:text-ink-gray-8 focus-visible:ring focus-visible:ring-outline-gray-3"
-              aria-label="Clear currency"
-              @pointerdown.stop
-              @click.stop="clear()"
+        <WidestOption :values="currencySizerValues">
+          <!-- eslint-disable better-tailwindcss/no-restricted-classes -- Combobox has no prop to size its input from its text -->
+          <Combobox
+            v-model="currency"
+            class="w-full [&_[data-slot=input]]:[field-sizing:content]"
+            :options="currencyOptions"
+            placeholder="Currency"
+            aria-label="Currency"
+          >
+            <template v-if="currency" #suffix="{ clear }">
+              <button
+                type="button"
+                class="inline-flex shrink-0 items-center justify-center rounded-1 text-ink-gray-6 outline-none hover:text-ink-gray-8 focus-visible:ring focus-visible:ring-outline-gray-3"
+                aria-label="Clear currency"
+                @pointerdown.stop
+                @click.stop="clear()"
+              >
+                <span class="lucide-x size-4" aria-hidden="true" />
+              </button>
+            </template>
+          </Combobox>
+          <template #sizer="{ value }">
+            <Combobox
+              class="[&_[data-slot=input]]:[field-sizing:content]"
+              :model-value="value"
+              :options="currencyOptions"
+              placeholder="Currency"
+              aria-label="Currency"
             >
-              <span class="lucide-x size-4" aria-hidden="true" />
-            </button>
+              <template v-if="value" #suffix>
+                <span class="lucide-x size-4" />
+              </template>
+            </Combobox>
           </template>
-        </Combobox>
+          <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
+        </WidestOption>
         <InfoHoverCard :help="CURRENCY_HELP" />
       </div>
-      <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
-      <Select
-        v-model="phase"
-        :options="phaseOptions"
-        placeholder="Phases"
-        aria-label="Phases"
-      />
-      <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
-      <Select
-        v-model="status"
-        :options="PROJECT_STATUS_OPTIONS"
-        placeholder="Status"
-        aria-label="Status"
+      <WidestOption :values="phaseSizerValues">
+        <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
+        <Select
+          v-model="phase"
+          class="w-full"
+          :options="phaseOptions"
+          placeholder="All phases"
+          aria-label="Phases"
+        />
+        <template #sizer="{ value }">
+          <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
+          <Select
+            :model-value="value"
+            :options="phaseOptions"
+            placeholder="All phases"
+            aria-label="Phases"
+          />
+        </template>
+      </WidestOption>
+      <WidestOption :values="statusSizerValues">
+        <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
+        <Select
+          v-model="status"
+          class="w-full"
+          :options="PROJECT_STATUS_OPTIONS"
+          placeholder="All statuses"
+          aria-label="Status"
+        />
+        <template #sizer="{ value }">
+          <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- aria-label reaches frappe-ui's trigger -->
+          <Select
+            :model-value="value"
+            :options="PROJECT_STATUS_OPTIONS"
+            placeholder="All statuses"
+            aria-label="Status"
+          />
+        </template>
+      </WidestOption>
+      <Button
+        v-if="isFiltered"
+        variant="ghost"
+        label="Clear filters"
+        @click="clearFilters"
       />
     </div>
-    <div class="flex flex-wrap gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <slot name="actions" />
       <ColumnSelector
         v-if="!props.kanban"
