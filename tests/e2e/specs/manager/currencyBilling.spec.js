@@ -211,16 +211,16 @@ test.describe("Manager: Currency & Billing", () => {
       await projectPage.clickHeader(column);
       await expect(projectPage.columnHeader(column)).toHaveAttribute(
         "aria-sort",
-        "descending",
+        "ascending",
       );
-      await expect.poll(() => projectPage.projectOrder()).toEqual([usd, inr]);
+      await expect.poll(() => projectPage.projectOrder()).toEqual([inr, usd]);
 
       await projectPage.clickHeader(column);
       await expect(projectPage.columnHeader(column)).toHaveAttribute(
         "aria-sort",
-        "ascending",
+        "descending",
       );
-      await expect.poll(() => projectPage.projectOrder()).toEqual([inr, usd]);
+      await expect.poll(() => projectPage.projectOrder()).toEqual([usd, inr]);
     }
 
     // With no currency chosen the sort is dropped, and the two columns no longer sort.

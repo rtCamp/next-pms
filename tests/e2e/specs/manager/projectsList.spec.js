@@ -205,22 +205,27 @@ test.describe("Manager: Projects list", () => {
     expect(new URL(page.url()).searchParams.get("pinned")).toBe(pinned);
   });
 
-  test("TC310: A column header sorts the list, a second click reverses it, and Clear sort returns to Last Updated On", async ({
+  test("TC310: A column header sorts the list ascending, then descending, a third click clears it, and Clear sort returns to Last Updated On", async ({
     page,
   }) => {
     allure.story("Projects");
     await list.open({ search: SEARCH });
     await list.clickHeader("Project name");
+    await expect.poll(() => list.sortState("Project name")).toBe("ascending");
+    await expect(page).toHaveURL(/sortOrder=asc/);
+    const ascending = await list.projectOrder();
+    expect(ascending).toEqual([...ascending].sort());
+
+    await list.clickHeader("Project name");
     await expect.poll(() => list.sortState("Project name")).toBe("descending");
-    await expect(page).toHaveURL(/sortOrder=desc/);
     const descending = await list.projectOrder();
     expect(descending).toEqual([...descending].sort().reverse());
 
     await list.clickHeader("Project name");
-    await expect.poll(() => list.sortState("Project name")).toBe("ascending");
-    const ascending = await list.projectOrder();
-    expect(ascending).toEqual([...ascending].sort());
+    await expect.poll(() => list.sortState("Project name")).toBe("none");
+    await expect(page).not.toHaveURL(/sortField=/);
 
+    await list.clickHeader("Project name");
     await list.openSortMenu();
     await list.sortPanel.getByRole("button", { name: "Clear sort" }).click();
     await expect(page).not.toHaveURL(/sortField=/);

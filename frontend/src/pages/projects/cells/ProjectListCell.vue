@@ -35,7 +35,10 @@ const text = computed(() => {
   const key = column.key;
   if ((AMOUNT_KEYS as readonly string[]).includes(key)) {
     const value = project[key as (typeof AMOUNT_KEYS)[number]];
-    return isNumber(value) ? formatCurrency(value, project.currency) : "—";
+    // Whole units, and no amount when it's zero.
+    return isNumber(value) && value !== 0
+      ? formatCurrency(value, project.currency, { wholeUnits: true })
+      : "—";
   }
   if (key === "profit_margin") {
     return isNumber(project.profit_margin)
@@ -61,7 +64,7 @@ const negative = computed(
 
 const costBurn = computed(() => {
   if (!props.project.cost_burn) return null;
-  const { cost_accrued, cost_forecasted, target_cost, total_budget } =
+  const { cost_accrued, cost_forecasted, total_budget } =
     props.project.cost_burn;
   const percent = (value: number) =>
     total_budget > 0 ? (value / total_budget) * 100 : 0;
@@ -70,7 +73,6 @@ const costBurn = computed(() => {
   return {
     value: used,
     secondaryValue: forecast,
-    markerValue: percent(target_cost),
     primaryTooltip: `Cost used: ${Math.round(used)}% of budget`,
     secondaryTooltip: `Forecast to finish: ${Math.round(forecast)}%`,
   };

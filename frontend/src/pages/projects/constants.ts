@@ -43,12 +43,17 @@ export const PROJECT_STATUS_OPTIONS: {
   { label: "Cancelled", value: "Cancelled" },
 ];
 
-export const BILLING_TYPE_OPTIONS = [
-  "Non-Billable",
-  "Fixed Cost",
-  "Retainer",
-  "Time and Material",
-].map((type) => ({ label: type, value: type }));
+/** Billing types in sentence case, keyed by their stored value. */
+export const BILLING_TYPE_LABELS: Record<string, string> = {
+  "Non-Billable": "Non-Billable",
+  "Fixed Cost": "Fixed cost",
+  Retainer: "Retainer",
+  "Time and Material": "Time and material",
+};
+
+export const BILLING_TYPE_OPTIONS = Object.entries(BILLING_TYPE_LABELS).map(
+  ([value, label]) => ({ label, value }),
+);
 
 /** The query params a saved view stores, besides its column layout. */
 export const FILTER_PARAM_KEYS = [
@@ -84,10 +89,13 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
     sortField: "custom_project_phase",
   },
   {
+    // Right-aligned columns are wider than the board's, for the info icon and pin menu
+    // it doesn't have.
     key: "burn_rate_per_week",
     label: "Burn rate/week",
-    width: "140px",
+    width: "160px",
     cellClass: "justify-end tabular-nums",
+    align: "end",
     sortField: "burn_rate_per_week",
   },
   {
@@ -100,15 +108,17 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
   {
     key: "total_budget",
     label: "Total budget",
-    width: "140px",
+    width: "150px",
     cellClass: "justify-end tabular-nums",
+    align: "end",
     sortField: "total_budget",
   },
   {
     key: "profit_margin",
     label: "Profit margin",
-    width: "130px",
+    width: "150px",
     cellClass: "justify-end tabular-nums",
+    align: "end",
     sortField: "profit_margin",
   },
   {
@@ -160,7 +170,7 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
   {
     key: "contract_end_date",
     label: "Contract end date",
-    width: "150px",
+    width: "170px",
     cellClass: "tabular-nums",
     sortField: "contract_end_date",
   },
@@ -169,6 +179,7 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
     label: "Lifetime value to date",
     width: "170px",
     cellClass: "justify-end tabular-nums",
+    align: "end",
     defaultHidden: true,
   },
   {

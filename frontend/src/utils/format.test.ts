@@ -74,6 +74,13 @@ describe("formatCurrency", () => {
     expect(formatCurrency(1234.56, "JPY")).toMatch(/^[￥¥]1,235$/);
   });
 
+  it("rounds to whole units when asked", () => {
+    expect(formatCurrency(4200000.6, "INR", { wholeUnits: true })).toBe(
+      "₹42,00,001",
+    );
+    expect(formatCurrency(1234.5, "USD", { wholeUnits: true })).toBe("$1,235");
+  });
+
   it("formats unlisted currencies in the Indian format", () => {
     expect(formatCurrency(1234567, "SGD")).toMatch(/^SGD\s12,34,567\.00$/);
   });

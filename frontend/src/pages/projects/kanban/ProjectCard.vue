@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { Avatar, Tooltip } from "frappe-ui";
 import RagDot from "../cells/RagDot.vue";
-import { CLICK_DRAG_THRESHOLD_PX } from "../constants";
+import { BILLING_TYPE_LABELS, CLICK_DRAG_THRESHOLD_PX } from "../constants";
 import { formatDateRange } from "../format";
 import { KANBAN_CARD_TOOLTIP, PROJECT_HEALTH_TOOLTIP } from "../help";
 import type { KanbanProjectItem, RagStatus } from "../types";
@@ -121,7 +121,12 @@ function onPointerUp(event: PointerEvent) {
             aria-hidden="true"
           />
           <span class="sr-only">{{ KANBAN_CARD_TOOLTIP.billingType }}:</span>
-          <span class="truncate">{{ project.billing_type ?? "—" }}</span>
+          <span class="truncate">{{
+            project.billing_type
+              ? (BILLING_TYPE_LABELS[project.billing_type] ??
+                project.billing_type)
+              : "—"
+          }}</span>
         </div>
       </Tooltip>
     </div>

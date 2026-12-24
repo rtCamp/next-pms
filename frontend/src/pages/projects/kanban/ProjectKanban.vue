@@ -19,7 +19,14 @@ defineEmits<{ addProject: [phase: string] }>();
 
 const kanban = useProjectKanban();
 const projectPhases = useProjectPhases();
-const { isFiltered } = useProjectFilters();
+const { filters, isFiltered } = useProjectFilters();
+
+// A phase filter leaves only that phase's column.
+const shownPhases = computed(() =>
+  filters.value.phase
+    ? projectPhases.phases.filter(({ phase }) => phase === filters.value.phase)
+    : projectPhases.phases,
+);
 
 type IdsByPhase = Record<string, string[]>;
 
@@ -110,7 +117,7 @@ async function onDragEnd(event: DragEndEvent) {
   >
     <div class="flex min-h-0 flex-1 gap-3 overflow-auto px-3 pb-10 sm:px-5">
       <KanbanColumn
-        v-for="phase in projectPhases.phases"
+        v-for="phase in shownPhases"
         :key="phase.phase"
         :phase="phase"
         :projects="

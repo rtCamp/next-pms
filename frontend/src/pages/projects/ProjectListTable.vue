@@ -130,14 +130,16 @@ function direction(sortField?: string) {
   return sortField && sort.value.field === sortField ? sort.value.order : null;
 }
 
-// Same field flips the order; a new field starts descending.
+// A new field sorts ascending, the next click descending, and the third clears it.
 function sortBy(sortField?: string) {
   if (!sortField) return;
-  const order =
-    sort.value.field === sortField && sort.value.order === "desc"
-      ? "asc"
-      : "desc";
-  setSort({ field: sortField, order });
+  if (sort.value.field !== sortField) {
+    setSort({ field: sortField, order: "asc" });
+  } else if (sort.value.order === "asc") {
+    setSort({ field: sortField, order: "desc" });
+  } else {
+    setSort(null);
+  }
 }
 </script>
 
