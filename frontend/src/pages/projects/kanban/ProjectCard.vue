@@ -65,7 +65,7 @@ function onPointerUp(event: PointerEvent) {
         ? `${project.project_name}, ${healthTooltip}`
         : project.project_name
     "
-    class="flex w-full cursor-pointer flex-col gap-3 rounded-6 border border-outline-gray-1 bg-surface-base p-4 shadow-sm transition-colors hover:border-outline-gray-3 focus:outline-none focus-visible:ring focus-visible:ring-outline-gray-3"
+    class="relative flex w-full cursor-pointer flex-col gap-3 rounded-6 border border-outline-gray-1 bg-surface-base p-4 shadow-sm transition-colors hover:border-outline-gray-3 focus:outline-none focus-visible:ring focus-visible:ring-outline-gray-3"
     @pointerdown="onPointerDown"
     @pointerup="onPointerUp"
     @keydown.enter.prevent="open"
