@@ -21,10 +21,11 @@ type Story = StoryObj<typeof meta>;
 
 export const OpensOnHover: Story = {
   play: async ({ canvasElement }) => {
-    const trigger = within(canvasElement).getByRole("button", {
-      name: "About Cost burn",
-    });
-    await userEvent.hover(trigger);
+    // The card mounts on first hover and replaces the trigger element, so
+    // query it again rather than holding on to it.
+    const trigger = () =>
+      within(canvasElement).getByRole("button", { name: "About Cost burn" });
+    await userEvent.hover(trigger());
     await waitFor(() =>
       expect(
         screen.getByText("Cost burn = actual cost ÷ target cost"),
@@ -34,7 +35,7 @@ export const OpensOnHover: Story = {
     expect(
       screen.getByText("The forecast comes from the remaining allocations."),
     ).toBeVisible();
-    await userEvent.unhover(trigger);
+    await userEvent.unhover(trigger());
     await userEvent.hover(canvasElement);
     await waitFor(() =>
       expect(screen.queryByText("Used so far")).not.toBeInTheDocument(),

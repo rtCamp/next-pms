@@ -203,7 +203,7 @@ export class DashboardPage {
     });
     const day = this.page
       .getByRole("grid", { name: "Calendar dates" })
-      .getByRole("gridcell", { name: new RegExp(`^${isoDate}`) });
+      .locator(`[role=gridcell][data-value="${isoDate}"]`);
     for (let step = 0; step < 24; step++) {
       if (await day.isVisible()) break;
       const text = (await shown.innerText()).trim();
