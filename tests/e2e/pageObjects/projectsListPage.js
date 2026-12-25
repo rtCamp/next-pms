@@ -120,10 +120,7 @@ export class ProjectsListPage extends ProjectPage {
 
   /** The label the view menu button shows for the open view. */
   async openViewLabel() {
-    return (await pageHeader(this.page).innerText()).replace(
-      /\s+/g,
-      " ",
-    );
+    return (await pageHeader(this.page).innerText()).replace(/\s+/g, " ");
   }
 
   /** The "x" beside Filter clears everything; with the panel open its click only closes the panel. */

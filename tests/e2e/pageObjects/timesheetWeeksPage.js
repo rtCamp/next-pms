@@ -85,12 +85,9 @@ export class TimesheetWeeksPage extends TimesheetTabPage {
 
   /** The week's status badge text, e.g. "Not submitted". */
   async weekStatus(label) {
+    // frappe-ui's Badge, a <span> since 1.3 (a <div> before).
     return (
-      // frappe-ui's Badge, a <span> since 1.3 (a <div> before).
-      await this.weekHeader(label)
-        .locator(".rounded-full")
-        .first()
-        .innerText()
+      await this.weekHeader(label).locator(".rounded-full").first().innerText()
     ).trim();
   }
 
