@@ -76,11 +76,15 @@ CAPABILITIES: dict[str, dict[str, Scope]] = {
 }
 
 
+# Roles that let a project's manager approve its timesheets.
 MANAGER_FIELD_ROLES: dict[str, tuple[str, ...]] = {
     "custom_project_manager": (PROJECTS_USER, SYSTEM_MANAGER),
     "custom_engineering_manager": (PROJECTS_USER, SYSTEM_MANAGER),
     "custom_account_manager_": (PROJECTS_USER, SYSTEM_MANAGER),
 }
+
+# Manager fields that only accept holders of those roles. Anyone can be the Lead Engineer.
+ROLE_RESTRICTED_MANAGER_FIELDS = ("custom_project_manager", "custom_account_manager_")
 
 
 def get_project_manager_fields() -> list[str]:

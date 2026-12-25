@@ -157,7 +157,7 @@
       "fieldtype": "Link",
       "options": "User",
       "insert_after": "custom_column_break_q1p3v",
-      "description": "Must have the Projects User or System Manager role.",
+      "description": "Needs the Projects User or System Manager role to approve this project's timesheets.",
       "module": "Project Currency"
     },
     {

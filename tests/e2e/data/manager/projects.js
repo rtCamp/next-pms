@@ -93,9 +93,9 @@ module.exports = {
       ],
     }),
     ...pages,
-    // A Lead Engineer must hold at least Projects User (TC329).
+    // Anyone can be the Lead Engineer, so this one holds no PMS management role (TC329).
     payloadCreateWeekEmployees: {
-      PrjEngineer: { managed: false, user: { roles: ["Projects User"] } },
+      PrjEngineer: { managed: false, user: { roles: ["Employee"] } },
     },
     payloadShareProject5: [
       {

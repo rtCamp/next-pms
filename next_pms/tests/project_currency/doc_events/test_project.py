@@ -118,9 +118,9 @@ class TestProjectManagerRoles(IntegrationTestCase):
             }
         )
 
-    def test_engineering_manager_without_projects_user_is_rejected(self):
-        with self.assertRaisesRegex(frappe.ValidationError, "Projects User"):
-            self.new_project(custom_engineering_manager=self.no_role_user).insert(ignore_permissions=True)
+    def test_engineering_manager_needs_no_role(self):
+        project = self.new_project(custom_engineering_manager=self.no_role_user).insert(ignore_permissions=True)
+        self.assertEqual(project.custom_engineering_manager, self.no_role_user)
 
     def test_project_manager_without_projects_user_is_rejected(self):
         with self.assertRaisesRegex(frappe.ValidationError, "Projects User"):
@@ -142,7 +142,7 @@ class TestProjectManagerRoles(IntegrationTestCase):
 
     def test_existing_under_roled_manager_does_not_block_other_edits(self):
         project = self.new_project().insert(ignore_permissions=True)
-        frappe.db.set_value("Project", project.name, "custom_engineering_manager", self.no_role_user)
+        frappe.db.set_value("Project", project.name, "custom_project_manager", self.no_role_user)
 
         project = frappe.get_doc("Project", project.name)
         project.notes = "Edited while the manager lacks the role"
