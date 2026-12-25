@@ -277,6 +277,17 @@ class TestProjectMemberSharing(IntegrationTestCase):
         )
         self.assertEqual([(share.user, share.write) for share in shares], [(pm, 1)])
 
+    def test_disabled_users_are_not_shared(self):
+        pm, lead = self.users[:2]
+        frappe.db.set_value("User", pm, "enabled", 0)
+        self.addCleanup(frappe.db.set_value, "User", pm, "enabled", 1)
+
+        project = self.new_project(custom_project_manager=pm, custom_engineering_manager=lead).insert(
+            ignore_permissions=True
+        )
+
+        self.assertEqual(self.shared_users(project), [lead])
+
     def test_unrelated_save_does_not_reshare_a_removed_member(self):
         pm = self.users[0]
         project = self.new_project(custom_project_manager=pm).insert(ignore_permissions=True)

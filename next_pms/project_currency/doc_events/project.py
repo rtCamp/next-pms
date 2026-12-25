@@ -100,13 +100,15 @@ def get_project_member_users(doc) -> set[str]:
 
 
 def share_project_with_users(project: str, users: set[str]) -> None:
-    """Give each user read access to the project, skipping those it's already shared with."""
+    """Give each enabled user read access to the project, skipping those it's already shared with."""
     import frappe
     import frappe.share
 
     users = users - {"Administrator", "Guest"}
     if not users:
         return
+    users = set(frappe.get_all("User", filters={"name": ["in", list(users)], "enabled": 1}, pluck="name"))
+    # add_docshare resets an existing share to read-only, so users who already have one are skipped
     shared = frappe.get_all(
         "DocShare",
         filters={"share_doctype": "Project", "share_name": project, "user": ["in", list(users)]},

@@ -7,8 +7,8 @@ from next_pms.permissions.capabilities import get_project_manager_fields
 
 
 def execute():
-    """Share every project, whatever its billing type, with its managers and billing team (read
-    access), unless it's shared with them already."""
+    """Share every project, whatever its billing type, with its enabled managers and billing team
+    (read access), unless it's shared with them already."""
     manager_fields = get_project_manager_fields()
     members = defaultdict(set)
 
@@ -22,10 +22,12 @@ def execute():
         members[row.parent].add(employee_users.get(row.employee))
 
     users = {user for project_users in members.values() for user in project_users if user}
-    existing_users = (
-        set(frappe.get_all("User", filters={"name": ["in", list(users)]}, pluck="name")) if users else set()
+    enabled_users = (
+        set(frappe.get_all("User", filters={"name": ["in", list(users)], "enabled": 1}, pluck="name"))
+        if users
+        else set()
     )
-    existing_users -= {"Administrator", "Guest"}
+    enabled_users -= {"Administrator", "Guest"}
     shared = {
         (share.share_name, share.user)
         for share in frappe.get_all(
@@ -34,7 +36,8 @@ def execute():
     }
 
     for project, project_users in members.items():
-        for user in sorted(project_users & existing_users):
+        for user in sorted(project_users & enabled_users):
+            # add_docshare would reset an existing share to read-only
             if (project, user) in shared:
                 continue
             add_docshare("Project", project, user=user, flags={"ignore_share_permission": True})
