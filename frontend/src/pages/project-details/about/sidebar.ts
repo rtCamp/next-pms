@@ -92,37 +92,20 @@ export interface ManagerChange {
   field: (typeof MANAGER_FIELDS)[ManagerRole];
   /** Share the project with this user, who isn't a member yet. */
   shareWith?: string;
-  /** Take read access away from the previous manager. */
-  unshareFrom?: string;
 }
 
 /**
- * The writes a manager change needs: set the field, share the project with the new
- * manager, and unshare it from the previous one unless they're still the other manager.
+ * The writes a manager change needs: set the field and share the project with the new
+ * manager. The previous manager keeps their access, since they may still be involved.
  */
 export function planManagerChange(
   role: ManagerRole,
   userId: string | null,
-  project: {
-    custom_project_manager?: string | null;
-    custom_engineering_manager?: string | null;
-  },
   memberUserIds: string[],
 ): ManagerChange {
-  const field = MANAGER_FIELDS[role];
-  const otherField =
-    MANAGER_FIELDS[
-      role === "project_manager" ? "engineering_manager" : "project_manager"
-    ];
-  const previous = project[field] || undefined;
-  const other = project[otherField] || undefined;
   return {
-    field,
+    field: MANAGER_FIELDS[role],
     shareWith: userId && !memberUserIds.includes(userId) ? userId : undefined,
-    unshareFrom:
-      previous && previous !== userId && previous !== other
-        ? previous
-        : undefined,
   };
 }
 

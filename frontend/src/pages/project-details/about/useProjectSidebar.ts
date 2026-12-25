@@ -152,12 +152,10 @@ function createProjectSidebar() {
         toast.error("Billing team members cannot be assigned as a manager");
         return;
       }
-      const project = doc.value;
-      if (!project) return;
-      const change = planManagerChange(role, userId, project, memberUserIds());
+      if (!doc.value) return;
+      const change = planManagerChange(role, userId, memberUserIds());
       await setValue({ [change.field]: userId ?? "" });
       if (change.shareWith) await share(change.shareWith);
-      if (change.unshareFrom) await unshare(change.unshareFrom);
     });
   }
 
