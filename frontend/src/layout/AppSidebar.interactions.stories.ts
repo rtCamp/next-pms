@@ -190,7 +190,8 @@ export const CollapsedShowsClosedSections: Story = {
       canvas.getByRole("link", { name: "Projects", hidden: true }),
     ).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Expand" }));
-    await expect(team()).not.toBeVisible();
+    // The section slides shut.
+    await waitFor(() => expect(team()).not.toBeVisible());
     await expect(
       canvas.getByRole("button", { name: "Allocations", hidden: true }),
     ).toHaveAttribute("aria-expanded", "false");
@@ -212,12 +213,12 @@ export const MobileCollapsedShowsClosedSections: Story = {
   },
 };
 
-/** Logout sits in the header menu and is left to the parent. */
+/** Log out sits in the header menu and is left to the parent. */
 export const LogOut: Story = {
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Next PMS/ }));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Logout" }),
+      await screen.findByRole("menuitem", { name: "Log out" }),
     );
     await waitFor(() => expect(args.onLogout).toHaveBeenCalledOnce());
   },
@@ -233,10 +234,10 @@ export const HeaderMenu: Story = {
       .map((item) => item.textContent?.trim());
     await expect(labels).toEqual([
       "Apps",
-      "Switch To Desk",
+      "Switch to Desk",
       "Settings",
-      "Toggle Theme",
-      "Logout",
+      "Toggle theme",
+      "Log out",
     ]);
 
     await userEvent.keyboard("{Escape}");
@@ -316,11 +317,11 @@ export const WhatsNewUnseen: Story = {
     });
     await expect(labels).toEqual([
       "Apps",
-      "Switch To Desk",
+      "Switch to Desk",
       "Settings",
       "What's new",
-      "Toggle Theme",
-      "Logout",
+      "Toggle theme",
+      "Log out",
     ]);
     await userEvent.click(
       screen.getByRole("menuitem", { name: "What's new, new release" }),

@@ -17,7 +17,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The newest release: open, with the Latest badge and no toggle. */
+/** The newest release: starts open, with the Latest badge. */
 export const Latest: Story = {};
 
 /** An older release starts closed; its header opens it. */

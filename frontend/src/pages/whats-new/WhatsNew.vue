@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, useTemplateRef, watch } from "vue";
-import { Alert, PageHeaderBase, Skeleton, useCall } from "frappe-ui";
+import {
+  Alert,
+  PageHeader,
+  PageHeaderTitle,
+  Skeleton,
+  useCall,
+} from "frappe-ui";
 import { useWhatsNew } from "@/composables/useWhatsNew";
 import ReleaseCard from "./ReleaseCard.vue";
 import type { ReleaseNotes } from "./types";
@@ -30,25 +36,11 @@ onMounted(() => title.value?.focus());
 </script>
 
 <template>
-  <PageHeaderBase class="z-10 border-b border-outline-gray-1 bg-surface-base">
-    <div
-      class="flex min-h-14 flex-wrap items-center justify-between gap-2 px-3 py-2"
-    >
-      <h1
-        ref="title"
-        tabindex="-1"
-        class="text-lg-medium text-ink-gray-8 focus:outline-none"
-      >
-        What's new
-      </h1>
-      <span
-        v-if="notes.data"
-        class="pr-2 text-base text-ink-gray-5 max-md:w-full max-md:pr-0"
-      >
-        You're on v{{ notes.data.current_version }}
-      </span>
-    </div>
-  </PageHeaderBase>
+  <PageHeader>
+    <h1 ref="title" tabindex="-1" class="flex min-w-0 focus:outline-none">
+      <PageHeaderTitle>What's new</PageHeaderTitle>
+    </h1>
+  </PageHeader>
   <div
     class="mx-auto flex max-w-[940px] flex-col gap-4 px-5 pb-10 pt-5 max-md:px-3"
   >

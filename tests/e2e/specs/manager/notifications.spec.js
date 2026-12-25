@@ -120,13 +120,13 @@ test.describe("Global & Navigation: notifications and sign-out", () => {
     });
   });
 
-  test("TC405: Logout ends the session and returns to the login page", async ({
+  test("TC405: Log out ends the session and returns to the login page", async ({
     browser,
   }) => {
     allure.story("Global & Navigation");
     await signedInAs(browser, "AcSysMgr", async ({ page, nav }) => {
       await nav.goto("/timesheet");
-      await nav.chooseFromMenu("Logout");
+      await nav.chooseFromMenu("Log out");
       await expect(page).toHaveURL(/\/login/);
       await expect(
         page.getByRole("textbox", { name: "Password" }),
