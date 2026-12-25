@@ -214,11 +214,13 @@ doc_events = {
             "next_pms.resource_management.doctype.resource_allocation.resource_allocation.clear_cache",
         ],
     },
+    "Timesheet Detail": {"before_validate": "next_pms.timesheet.doc_events.timesheet.refuse_direct_row"},
     "Task": {
         "after_insert": "next_pms.project_currency.doc_events.task.after_insert",
         "validate": "next_pms.project_currency.doc_events.task.validate",
     },
     "Leave Application": {
+        "validate": "next_pms.timesheet.doc_events.leave_application.validate",
         "after_insert": "next_pms.next_pms.notifications.leave_application_after_insert",
         "on_update": [
             "next_pms.resource_management.doctype.resource_allocation.resource_allocation.clear_cache",

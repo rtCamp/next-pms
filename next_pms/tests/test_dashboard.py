@@ -98,6 +98,11 @@ class TestTimeUtilisation(IntegrationTestCase):
                 "note": "",
                 "time_logs": [
                     {
+                        "task": frappe.get_doc(
+                            {"doctype": "Task", "subject": "Fixture task", "custom_is_billable": is_billable}
+                        )
+                        .insert(ignore_permissions=True)
+                        .name,
                         "description": "Time utilisation test entry",
                         "from_time": from_time,
                         "to_time": add_to_date(from_time, hours=hours),

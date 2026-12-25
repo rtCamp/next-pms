@@ -82,12 +82,21 @@ export interface ProjectMemberWeekPayload {
   >;
 }
 
+/** A project the employee's week has time on, as the realtime event names it. */
+export interface ProjectRef {
+  project: string;
+  project_name: string | null;
+}
+
 /**
  * Payload of the `project_timesheet_info` realtime event. Only the user who saved the
- * timesheet gets `message`; everyone else gets an invalidation and reloads the week.
+ * timesheet gets `message`; the other users who may show the employee get an
+ * invalidation and reload the week if it touches what they have loaded.
  */
 export interface ProjectTimesheetInfoEvent {
   message?: ProjectMemberWeekPayload | null;
   employee?: string;
   start_date?: string;
+  /** The projects the employee's week has time on after the change. */
+  projects?: ProjectRef[];
 }

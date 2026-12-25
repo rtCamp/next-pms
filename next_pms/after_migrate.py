@@ -5,6 +5,9 @@ import frappe
 INDEX_TO_ADD = {
     # A task's time logs within a time range: the task view's hours per employee.
     "Timesheet Detail": [["task", "from_time"]],
+    "Resource Allocation": [["employee", "allocation_end_date"], ["project", "allocation_end_date"]],
+    "NextPMS Notifications": [["user", "viewed", "creation"], ["linked_doctype", "linked_document"]],
+    "Employee": [["reports_to", "status"]],
 }
 
 

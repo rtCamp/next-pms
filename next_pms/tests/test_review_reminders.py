@@ -65,6 +65,9 @@ class TestSendReviewReminders(IntegrationTestCase):
                 "note": "",
                 "time_logs": [
                     {
+                        "task": frappe.get_doc({"doctype": "Task", "subject": "Fixture task", "custom_is_billable": 0})
+                        .insert(ignore_permissions=True)
+                        .name,
                         "description": "Review reminder test entry",
                         "from_time": from_time,
                         "to_time": add_to_date(from_time, hours=2),
