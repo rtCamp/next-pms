@@ -39,7 +39,7 @@ class TestManagerUserQuery(IntegrationTestCase):
         frappe.set_user("Administrator")
 
     def test_lists_only_enabled_projects_users_and_system_managers(self):
-        for fieldname in ("custom_project_manager", "custom_engineering_manager", "custom_account_manager_"):
+        for fieldname in ("custom_project_manager", "custom_account_manager_"):
             self.assertEqual(_search(fieldname), {PU_USER, SM_USER}, fieldname)
 
     def test_works_for_a_projects_user_without_role_read_access(self):
@@ -50,5 +50,6 @@ class TestManagerUserQuery(IntegrationTestCase):
         self.assertEqual(_search("custom_project_manager", txt="Quillfeather"), {SM_USER})
 
     def test_rejects_other_fields(self):
-        with self.assertRaises(frappe.ValidationError):
-            _search("owner")
+        for fieldname in ("owner", "custom_engineering_manager"):
+            with self.subTest(fieldname=fieldname), self.assertRaises(frappe.ValidationError):
+                _search(fieldname)

@@ -70,7 +70,7 @@ const addCustomersOpen = ref(false);
       v-else
       type="multiple"
       :default-value="OPEN"
-      class="min-h-0 flex-1 overflow-y-auto"
+      class="relative min-h-0 flex-1 overflow-y-auto"
     >
       <SidebarSection
         v-for="section in SECTIONS"

@@ -64,7 +64,7 @@ function sidebar(overrides: Partial<ProjectSidebar> = {}): ProjectSidebar {
     ],
     manager_roles: {
       project_manager: ["Projects User", "System Manager"],
-      engineering_manager: ["Projects User", "System Manager"],
+      engineering_manager: [],
     },
     missing_manager_roles: { project_manager: null, engineering_manager: null },
     is_shared_with_everyone: false,

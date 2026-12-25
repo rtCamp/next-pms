@@ -1,15 +1,15 @@
 import frappe
 from frappe import _
 
-from next_pms.permissions.capabilities import MANAGER_FIELD_ROLES
+from next_pms.permissions.capabilities import MANAGER_FIELD_ROLES, ROLE_RESTRICTED_MANAGER_FIELDS
 
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def manager_user_query(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
-    """Link search for a Project manager field: enabled users holding a role the field accepts."""
+    """Link search for a role-restricted Project manager field: enabled users holding a role the field accepts."""
     fieldname = (filters or {}).get("fieldname")
-    if fieldname not in MANAGER_FIELD_ROLES:
+    if fieldname not in ROLE_RESTRICTED_MANAGER_FIELDS:
         frappe.throw(_("Unknown manager field: {0}").format(fieldname))
 
     # get_all: the User roles table is permlevel 1, so callers without System Manager can't filter on it.

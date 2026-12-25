@@ -56,3 +56,4 @@ next_pms.next_projects.patches.setup_delivery_accelerators
 next_pms.next_pms.patches.setup_employee_salary_docperms
 next_pms.next_pms.patches.populate_employee_salary_fields
 next_pms.next_projects.patches.share_projects_with_members
+next_pms.next_pms.patches.create_missing_notification_templates
