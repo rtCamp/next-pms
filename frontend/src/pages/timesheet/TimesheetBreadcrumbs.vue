@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { Breadcrumbs, Button, Dropdown } from "frappe-ui";
+import { Button, Dropdown } from "frappe-ui";
 import { useSession } from "@/session";
 import { TIMESHEET_VIEWS } from "./constants";
 
@@ -33,17 +33,32 @@ const viewOptions = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-w-0 items-center gap-1">
-    <Breadcrumbs
-      :items="[{ label: 'Timesheets' }, { label: activeView.label }]"
-    />
+  <nav aria-label="Breadcrumb" class="flex min-w-0 items-center">
+    <span class="px-0.5 py-1 text-lg-medium text-ink-gray-5">Timesheets</span>
+    <span class="mx-0.5 text-base text-ink-gray-4" aria-hidden="true">/</span>
     <Dropdown v-if="canReview" :options="viewOptions" align="start">
-      <Button
-        variant="ghost"
-        icon="lucide-chevron-down"
-        label="Switch timesheets view"
-        tooltip="Switch view"
-      />
+      <Button variant="ghost" class="h-auto min-w-0 rounded-4 px-0.5 py-1">
+        <span
+          class="flex min-w-0 items-center gap-1 text-lg-medium text-ink-gray-9"
+        >
+          <span
+            :class="[activeView.icon, 'size-4 shrink-0']"
+            aria-hidden="true"
+          />
+          <span class="truncate">{{ activeView.label }}</span>
+          <span
+            class="lucide-chevron-down size-4 shrink-0"
+            aria-hidden="true"
+          />
+        </span>
+      </Button>
     </Dropdown>
-  </div>
+    <span
+      v-else
+      aria-current="page"
+      class="truncate px-0.5 py-1 text-lg-medium text-ink-gray-9"
+    >
+      {{ activeView.label }}
+    </span>
+  </nav>
 </template>

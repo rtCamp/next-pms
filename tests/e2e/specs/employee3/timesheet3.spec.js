@@ -3,7 +3,13 @@ import path from "path";
 import { TimesheetPage } from "../../pageObjects/timesheetPage";
 import * as allure from "allure-js-commons";
 import { readJSONFile } from "../../utils/fileUtils";
-import { durationToSeconds, secondsToDuration } from "../../utils/dateUtils";
+import {
+  durationToSeconds,
+  getDateForWeekday,
+  getFormattedDate,
+  secondsToDuration,
+} from "../../utils/dateUtils";
+import { createTimesheet } from "../../utils/api/timesheetRequests";
 
 //Add type hints to help VS Code recognize TimesheetPage
 /** @type {TimesheetPage} */
@@ -87,8 +93,25 @@ test.describe("Employee3 : Timesheet", () => {
     expect(cellText).toContain("-");
   });
 
-  test("TC7: Submit the weekly timesheet ", async ({ page }) => {
+  test("TC7: Submit the weekly timesheet ", async ({ page, jsonDir }) => {
     allure.story("Timesheet");
+    const TC7data = (await readJSONFile(path.join(jsonDir, "TC7.json"))).TC7;
+    const { task, employee } = TC7data.payloadCreateTimesheet;
+
+    // A week short of its expected hours cannot be sent, so the rest of it is booked first.
+    for (const day of ["Tue", "Wed", "Thu", "Fri"]) {
+      await createTimesheet(
+        {
+          task,
+          description: "<p>TC7 - fills the week to its expected hours.</p>",
+          hours: "8",
+          date: getFormattedDate(getDateForWeekday(day)),
+          employee,
+        },
+        "admin",
+      );
+    }
+    await page.reload();
 
     // Submit timesheet
     await timesheetPage.submitTimesheet();

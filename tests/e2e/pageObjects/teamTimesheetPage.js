@@ -103,9 +103,11 @@ export class TeamTimesheetPage extends TimesheetTabPage {
     await this.weekHeaders.first().waitFor({ timeout: scaleTimeout(40000) });
   }
 
-  /** The chevron beside the Timesheets breadcrumb opens the menu that switches tab. */
   get viewSwitcher() {
-    return this.page.getByRole("banner").getByRole("button", { name: "Switch timesheets view", exact: true });
+    return this.page
+      .getByRole("banner")
+      .getByRole("navigation", { name: "Breadcrumb" })
+      .getByRole("button");
   }
 
   async switchTab(to) {
@@ -113,7 +115,7 @@ export class TeamTimesheetPage extends TimesheetTabPage {
     await this.page.getByRole("menuitem", { name: to, exact: true }).click();
   }
 
-  get breadcrumbOptions() {
+  get viewOptions() {
     return this.page.getByRole("menuitem");
   }
 

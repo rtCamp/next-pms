@@ -32,7 +32,7 @@ test.describe("Employee: Submit a week for approval", () => {
     jsonDir,
   }) => {
     allure.story("Timesheet");
-    // Five seeded days, a slow submit and a status poll need more than the default.
+    // Five full seeded days (a week short of its hours cannot be sent), a slow submit and a status poll need more than the default.
     test.setTimeout(scaleTimeout(80000));
     const data = (await readJSONFile(path.join(jsonDir, "TC220.json")))[
       "TC220"
@@ -63,7 +63,7 @@ test.describe("Employee: Submit a week for approval", () => {
         {
           task: data.payloadDeleteTask.taskID,
           description: "<p>TC220 - time to send for approval</p>",
-          hours: "1",
+          hours: "8",
           date: dateInWeek(3, day),
           employee: process.env.EMP_ID,
         },
@@ -133,6 +133,78 @@ test.describe("Employee: Submit a week for approval", () => {
       await updateDocument("Project", project, {
         custom_engineering_manager: "",
       });
+    }
+  });
+
+  test("TC425: A week short of its expected hours cannot be submitted", async ({
+    jsonDir,
+  }) => {
+    allure.story("Timesheet");
+    test.setTimeout(scaleTimeout(60000));
+    const data = (await readJSONFile(path.join(jsonDir, "TC425.json")))[
+      "TC425"
+    ];
+    const project = await findProjectId(data.payloadCreateProject);
+    const label = weekLabel(5);
+    const submits = [];
+
+    const booked = () =>
+      getDocList(
+        "Timesheet",
+        [
+          ["employee", "=", process.env.EMP_ID],
+          ["parent_project", "=", project],
+        ],
+        { fields: ["name", "docstatus"] },
+      );
+    const clear = async () => {
+      for (const { name, docstatus } of await booked()) {
+        if (docstatus === 1) await cancelDocument("Timesheet", name);
+        await deleteDocument("Timesheet", name);
+      }
+    };
+    await clear();
+    await createTimesheet(
+      {
+        task: data.payloadDeleteTask.taskID,
+        description: "<p>TC425 - one hour of a full week</p>",
+        hours: "1",
+        date: dateInWeek(5, "Mon"),
+        employee: process.env.EMP_ID,
+      },
+      "admin",
+    );
+    weeks.page.on("request", (request) => {
+      if (request.url().includes("timesheet.submit_for_approval")) {
+        submits.push(request.url());
+      }
+    });
+
+    try {
+      await weeks.goto();
+      await weeks.expandWeek(label);
+      await weeks.submitButton(label).click();
+      await weeks.submitDialog.waitFor();
+
+      await expect(weeks.submitDialog.getByRole("alert")).toContainText(
+        /This week is \S+ short of \S+/,
+      );
+      await expect(weeks.submitDialog).toContainText(
+        "Log the missing hours before you submit for approval.",
+      );
+      const submit = weeks.submitDialog.getByRole("button", {
+        name: "Submit",
+        exact: true,
+      });
+      await expect(submit).toBeDisabled();
+      await submit.click({ force: true });
+      expect(submits).toHaveLength(0);
+
+      await weeks.page.keyboard.press("Escape");
+      await weeks.reload(label);
+      expect(await weeks.weekStatus(label)).toBe("Not submitted");
+    } finally {
+      await clear();
     }
   });
 });

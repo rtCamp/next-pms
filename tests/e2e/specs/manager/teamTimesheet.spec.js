@@ -63,11 +63,7 @@ test.describe("Manager: Team timesheet", () => {
     allure.story("Team Timesheet");
     await team.goto();
     await team.viewSwitcher.click();
-    await expect(team.breadcrumbOptions).toHaveText([
-      "Personal",
-      "Team",
-      "Project",
-    ]);
+    await expect(team.viewOptions).toHaveText(["Personal", "Team", "Project"]);
     await page.keyboard.press("Escape");
 
     await team.switchTab("Personal");

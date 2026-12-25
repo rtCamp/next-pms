@@ -22,7 +22,6 @@ export const GRID_COLUMNS = [
 export const INDENT_CLASS = ["pl-3", "pl-7.5", "pl-13.5", "pl-19.5"] as const;
 export const ROW_CLASS =
   "border-b border-outline-gray-1 py-2 transition-colors";
-/** A day or total cell, centred in its column. */
 export const DAY_CELL_CLASS = "justify-center";
 export const ACTION_CELL_CLASS = "justify-end";
 
