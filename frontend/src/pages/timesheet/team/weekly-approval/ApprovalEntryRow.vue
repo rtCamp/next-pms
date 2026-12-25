@@ -94,9 +94,7 @@ watch(description, () => (descriptionError.value = ""));
       <div v-if="editing && !locked" class="mt-3 flex flex-col gap-2">
         <DurationInput
           v-model="hours"
-          snap="smooth"
           variant="outline"
-          inline-label="Duration"
           :max-duration="maxDuration"
           allow-overflow
         />

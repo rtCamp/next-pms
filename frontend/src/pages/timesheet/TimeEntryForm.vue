@@ -66,11 +66,9 @@ function onCommentKeydown(event: KeyboardEvent) {
   <div class="flex w-full flex-col gap-2">
     <DurationInput
       v-model="duration"
-      snap="smooth"
       :hours-left="hoursLeft"
       :label="durationLabel"
       required
-      inline-label="Duration"
       :max-duration="maxDuration"
       :disabled="mutating"
       :error="errors.duration"

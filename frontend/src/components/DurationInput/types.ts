@@ -1,4 +1,3 @@
-export type DurationInputSnapMode = "step" | "smooth";
 export type DurationInputSize = "sm" | "md";
 export type DurationInputVariant = "subtle" | "outline";
 
@@ -11,24 +10,20 @@ export interface DurationInputProps {
   label?: string;
   /** Appends a required asterisk to the label. */
   required?: boolean;
-  /** Label shown inside the slider track. */
-  inlineLabel?: string;
   /** Slider maximum, in hours. */
   maxDuration?: number;
   /** Hours remaining; the header shows `hoursLeft - value` as "left" or "over". */
   hoursLeft?: number;
-  /** `step` moves the slider in 30-minute steps; `smooth` drags freely and snaps on release. */
-  snap?: DurationInputSnapMode;
-  /** Height of the control. */
+  /** Size of the text field. */
   size?: DurationInputSize;
   /** Visual style of the control. */
   variant?: DurationInputVariant;
   /** Disables the slider and the text field. */
   disabled?: boolean;
-  /** Shows a spinner before the text field. */
+  /** Shows a spinner in the text field. */
   loading?: boolean;
-  /** Error styling; a string is also shown as a message below the control. */
-  error?: boolean | string;
+  /** Shown below the control. */
+  error?: string;
   /** Lets a typed value exceed `maxDuration`; the slider stays capped at the maximum. */
   allowOverflow?: boolean;
 }

@@ -336,7 +336,6 @@ function shortcutDate(daysAgo: number) {
             label="Duration"
             required
             size="md"
-            snap="smooth"
             :max-duration="maxDuration"
             :hours-left="hoursLeft"
             :loading="hoursLoading"

@@ -95,7 +95,7 @@ export const Slider: Story = {
       expect(canvas.getByRole("textbox")).toHaveValue("04:30");
       expect(canvas.getByText("30m over")).toBeInTheDocument();
     });
-    await expect(slider).toHaveAttribute("aria-valuetext", "4h 30m");
+    await expect(slider).toHaveAttribute("aria-valuenow", "4.5");
   },
 };
 
@@ -116,7 +116,7 @@ export const ClampsToMax: Story = {
     });
     await expect(canvas.getByRole("slider")).toHaveAttribute(
       "aria-valuenow",
-      "480",
+      "8",
     );
   },
 };
@@ -139,7 +139,7 @@ export const AllowOverflow: Story = {
     });
     await expect(canvas.getByRole("slider")).toHaveAttribute(
       "aria-valuenow",
-      "480",
+      "8",
     );
   },
 };

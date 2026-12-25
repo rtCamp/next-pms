@@ -11,19 +11,16 @@ const meta = {
     label: "Duration",
     size: "sm",
     variant: "subtle",
-    snap: "step",
     maxDuration: 8,
     hoursLeft: 8,
     modelValue: 0.5,
     loading: false,
-    error: false,
     disabled: false,
     allowOverflow: false,
     "onUpdate:modelValue": fn(),
   },
   argTypes: {
     modelValue: { control: "number" },
-    snap: { control: "select", options: ["step", "smooth"] },
     size: { control: "select", options: ["sm", "md"] },
     variant: { control: "select", options: ["subtle", "outline"] },
     error: { control: "text" },
@@ -78,23 +75,8 @@ export const Loading: Story = {
   args: { loading: true, modelValue: 2 },
 };
 
-export const ErrorState: Story = {
-  name: "Error",
-  args: { error: true, modelValue: 2 },
-};
-
 export const ErrorMessage: Story = {
   args: { error: "Duration is required", modelValue: 0 },
-};
-
-export const InlineLabel: Story = {
-  args: {
-    label: "4h 30m left today",
-    inlineLabel: "Duration",
-    required: true,
-    snap: "smooth",
-    modelValue: 1,
-  },
 };
 
 export const MediumOutlineWithoutLabel: Story = {

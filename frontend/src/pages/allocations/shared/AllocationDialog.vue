@@ -319,7 +319,6 @@ function avatarOf(option: unknown) {
           <DurationInput
             id="hours-per-day"
             v-model="form.hoursPerDay"
-            snap="smooth"
             variant="outline"
             size="md"
             :disabled="state.locks.isHoursPerDayLocked"

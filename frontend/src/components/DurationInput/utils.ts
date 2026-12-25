@@ -1,6 +1,4 @@
-import type { DurationInputSnapMode } from "./types";
-
-export const SLIDER_STEP_MINUTES = 30;
+export const SLIDER_STEP_HOURS = 0.5;
 
 /**
  * Parses decimal hours (`1.5`, `.5`) or `H:M` (`5:3`, `:30`, `5:`, `1:75`) into decimal hours.
@@ -19,26 +17,6 @@ export function timeToFloat(value: string): number {
 
 export function clampHours(hours: number, maxHours: number): number {
   return Math.min(Math.max(hours, 0), maxHours);
-}
-
-export function snapToSliderStep(minutes: number): number {
-  return Math.round(minutes / SLIDER_STEP_MINUTES) * SLIDER_STEP_MINUTES;
-}
-
-/** Minutes the slider shows: smooth mode previews the step it will snap to on release. */
-export function getPreviewMinutes(
-  minutes: number,
-  snap: DurationInputSnapMode,
-): number {
-  return snap === "smooth" ? snapToSliderStep(minutes) : minutes;
-}
-
-export function getSliderHours(
-  minutes: number,
-  snap: DurationInputSnapMode,
-  maxHours: number,
-): number {
-  return clampHours(getPreviewMinutes(minutes, snap) / 60, maxHours);
 }
 
 export function normalizeCommittedHours(
@@ -74,14 +52,4 @@ export function formatHoursBalance(hours: number): string {
   if (h === 0) return `${m}m`;
   if (m === 0) return `${h}h`;
   return `${h}h ${m}m`;
-}
-
-/** Positions (in %) of the step notches shown while dragging. */
-export function getNotchOffsets(maxMinutes: number): number[] {
-  const totalSteps = Math.floor(maxMinutes / SLIDER_STEP_MINUTES);
-  return Array.from(
-    { length: Math.max(totalSteps - 1, 0) },
-    // -0.5 centres the 1px notch on the step.
-    (_, i) => ((i + 1) / totalSteps) * 100 - 0.5,
-  );
 }
