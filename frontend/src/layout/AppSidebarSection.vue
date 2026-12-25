@@ -23,6 +23,10 @@ const hasActiveItem = computed(() =>
 );
 
 const closed = ref(!hasActiveItem.value);
+const sectionCollapsed = computed({
+  get: () => !props.sidebarCollapsed && closed.value,
+  set: (value) => (closed.value = value),
+});
 watch(
   () => route.path,
   () => {
@@ -35,9 +39,15 @@ watch(
   <SidebarSection
     :label="sidebarCollapsed ? undefined : label"
     collapsible
-    :collapsed="!sidebarCollapsed && closed"
-    @update:collapsed="closed = Boolean($event)"
+    v-model:collapsed="sectionCollapsed"
   >
+    <div
+      v-if="sidebarCollapsed"
+      aria-hidden="true"
+      class="flex h-7 items-center px-2"
+    >
+      <hr class="w-full border-t border-outline-gray-2" />
+    </div>
     <SidebarItem
       v-for="item in items"
       :key="item.to"
