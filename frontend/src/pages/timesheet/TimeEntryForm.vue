@@ -70,7 +70,6 @@ function onCommentKeydown(event: KeyboardEvent) {
       :hours-left="hoursLeft"
       :label="durationLabel"
       required
-      inline-label="Duration"
       :max-duration="maxDuration"
       :disabled="mutating"
       :error="errors.duration"

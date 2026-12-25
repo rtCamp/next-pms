@@ -157,3 +157,41 @@ export const DisabledState: Story = {
     await expect(canvas.getByRole("status", { name: "Loading" })).toBeVisible();
   },
 };
+
+export const UnlabelledFieldIsNamedDuration: Story = {
+  args: { label: undefined, variant: "outline", modelValue: 1 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("textbox", { name: "Duration" })).toHaveValue(
+      "01:00",
+    );
+    await expect(
+      canvas.getByRole("slider", { name: "Duration" }),
+    ).toBeVisible();
+  },
+};
+
+const expectValueFits = async (canvasElement: HTMLElement) => {
+  const input = within(canvasElement).getByRole<HTMLInputElement>("textbox");
+  await expect(input).toHaveValue("10:30");
+  const style = getComputedStyle(input);
+  const context = document.createElement("canvas").getContext("2d")!;
+  context.font = style.font;
+  const contentWidth =
+    input.clientWidth -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight);
+  await expect(context.measureText(input.value).width).toBeLessThanOrEqual(
+    contentWidth,
+  );
+};
+
+export const FieldFitsItsValue: Story = {
+  args: { size: "sm", modelValue: 10.5, allowOverflow: true },
+  play: ({ canvasElement }) => expectValueFits(canvasElement),
+};
+
+export const FieldFitsItsValueWhileLoading: Story = {
+  args: { size: "sm", modelValue: 10.5, allowOverflow: true, loading: true },
+  play: ({ canvasElement }) => expectValueFits(canvasElement),
+};

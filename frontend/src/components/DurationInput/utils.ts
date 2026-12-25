@@ -75,13 +75,3 @@ export function formatHoursBalance(hours: number): string {
   if (m === 0) return `${h}h`;
   return `${h}h ${m}m`;
 }
-
-/** Positions (in %) of the step notches shown while dragging. */
-export function getNotchOffsets(maxMinutes: number): number[] {
-  const totalSteps = Math.floor(maxMinutes / SLIDER_STEP_MINUTES);
-  return Array.from(
-    { length: Math.max(totalSteps - 1, 0) },
-    // -0.5 centres the 1px notch on the step.
-    (_, i) => ((i + 1) / totalSteps) * 100 - 0.5,
-  );
-}
