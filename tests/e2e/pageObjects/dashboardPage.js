@@ -1,6 +1,7 @@
 import { gotoWithRetry } from "../utils/navigation";
 import { escapeRegExp } from "../utils/stringUtils";
 import { scaleTimeout } from "../utils/timeouts";
+import { pageHeader } from "./pageHeader";
 
 const API = "next_pms.api.dashboard.";
 
@@ -16,7 +17,7 @@ export class DashboardPage {
   constructor(page) {
     this.page = page;
     this.greeting = page.getByRole("heading", { level: 2, name: /^Hey, / });
-    this.breadcrumbs = page.getByRole("banner").getByRole("button");
+    this.breadcrumbs = pageHeader(page).getByRole("button");
 
     // Notifications card and tray
     this.seeAll = page.getByRole("button", { name: "See all", exact: true });
@@ -203,7 +204,7 @@ export class DashboardPage {
     });
     const day = this.page
       .getByRole("grid", { name: "Calendar dates" })
-      .getByRole("gridcell", { name: new RegExp(`^${isoDate}`) });
+      .locator(`[role=gridcell][data-value="${isoDate}"]`);
     for (let step = 0; step < 24; step++) {
       if (await day.isVisible()) break;
       const text = (await shown.innerText()).trim();

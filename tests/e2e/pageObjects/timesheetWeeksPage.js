@@ -3,6 +3,7 @@ import { gotoWithRetry } from "../utils/navigation";
 import { scaleTimeout } from "../utils/timeouts";
 import { rowToggle } from "./timesheetGrid";
 import { TimesheetTabPage } from "./timesheetTabPage";
+import { pageHeader } from "./pageHeader";
 
 /**
  * The Personal Timesheet tab seen as weeks: each week has a header (label, status,
@@ -15,9 +16,10 @@ export class TimesheetWeeksPage extends TimesheetTabPage {
   constructor(page) {
     super(page);
 
-    this.addTimeButton = page
-      .getByRole("banner")
-      .getByRole("button", { name: "Add time", exact: true });
+    this.addTimeButton = pageHeader(page).getByRole("button", {
+      name: "Add time",
+      exact: true,
+    });
     this.addTimeOffButton = page.getByRole("button", {
       name: "Add time-off",
       exact: true,
@@ -83,11 +85,9 @@ export class TimesheetWeeksPage extends TimesheetTabPage {
 
   /** The week's status badge text, e.g. "Not submitted". */
   async weekStatus(label) {
+    // frappe-ui's Badge, a <span> since 1.3 (a <div> before).
     return (
-      await this.weekHeader(label)
-        .locator("div.rounded-full")
-        .first()
-        .innerText()
+      await this.weekHeader(label).locator(".rounded-full").first().innerText()
     ).trim();
   }
 

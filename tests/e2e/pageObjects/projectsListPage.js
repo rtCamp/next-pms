@@ -1,6 +1,7 @@
 import { gotoWithRetry } from "../utils/navigation";
 import { scaleTimeout } from "../utils/timeouts";
 import { ProjectPage } from "./projectPage";
+import { pageHeader } from "./pageHeader";
 
 /**
  * The Projects list's toolbar, columns, views and Kanban board, on top of the list
@@ -19,9 +20,10 @@ export class ProjectsListPage extends ProjectPage {
     this.statusSelect = page.getByRole("combobox", { name: "Status" });
     // The breadcrumb's view button: "View: List view", "View: Kanban view" or a saved view's label.
     this.viewMenu = page.getByRole("button", { name: /^View: / });
-    this.addProjectButton = page
-      .getByRole("banner")
-      .getByRole("button", { name: "Add project", exact: true });
+    this.addProjectButton = pageHeader(page).getByRole("button", {
+      name: "Add project",
+      exact: true,
+    });
     this.addProjectDialog = page.getByRole("dialog", { name: "Add Project" });
   }
 
@@ -118,10 +120,7 @@ export class ProjectsListPage extends ProjectPage {
 
   /** The label the view menu button shows for the open view. */
   async openViewLabel() {
-    return (await this.page.getByRole("banner").innerText()).replace(
-      /\s+/g,
-      " ",
-    );
+    return (await pageHeader(this.page).innerText()).replace(/\s+/g, " ");
   }
 
   /** The "x" beside Filter clears everything; with the panel open its click only closes the panel. */

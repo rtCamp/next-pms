@@ -62,7 +62,9 @@ export const PickedDateShowsItsWeek: Story = {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
 
     await userEvent.click(
-      await screen.findByRole("gridcell", { name: "2026-10-29" }),
+      await screen.findByRole("gridcell", {
+        name: "Thursday, 29 October 2026",
+      }),
     );
     await waitFor(() =>
       expect(canvas.getByText("Oct 26 - Nov 8, 2026")).toBeVisible(),

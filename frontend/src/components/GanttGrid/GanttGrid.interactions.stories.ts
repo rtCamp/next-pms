@@ -30,23 +30,25 @@ const projectVariant = {
   rowHeaderLabel: "Projects",
 };
 
+// A row's card mounts on first hover or focus and replaces the toggle element,
+// so query it again after each interaction rather than holding on to it.
 const toggle = (canvasElement: HTMLElement, name: string) =>
   within(canvasElement).getByRole("button", { name: `Toggle ${name}` });
 
 export const ExpandsAndCollapsesARow: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const asha = toggle(canvasElement, "Asha Rao");
-    await expect(asha).toHaveAttribute("aria-expanded", "false");
+    const asha = () => toggle(canvasElement, "Asha Rao");
+    await expect(asha()).toHaveAttribute("aria-expanded", "false");
     await expect(canvas.queryByText("Beacon API")).not.toBeInTheDocument();
 
-    await userEvent.click(asha);
-    await expect(asha).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(asha());
+    await expect(asha()).toHaveAttribute("aria-expanded", "true");
     await expect(args.onToggle).toHaveBeenCalledWith("HR-EMP-0001", true);
     await waitFor(() => expect(canvas.getByText("Beacon API")).toBeVisible());
 
-    await userEvent.click(asha);
-    await expect(asha).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(asha());
+    await expect(asha()).toHaveAttribute("aria-expanded", "false");
     await expect(args.onToggle).toHaveBeenLastCalledWith("HR-EMP-0001", false);
     await waitFor(() =>
       expect(canvas.queryByText("Beacon API")).not.toBeInTheDocument(),
@@ -56,12 +58,13 @@ export const ExpandsAndCollapsesARow: Story = {
 
 export const KeyboardToggles: Story = {
   play: async ({ canvasElement }) => {
-    const ben = toggle(canvasElement, "Ben Ito");
-    ben.focus();
+    const ben = () => toggle(canvasElement, "Ben Ito");
+    ben().focus();
+    await waitFor(() => expect(ben()).toHaveFocus());
     await userEvent.keyboard("{Enter}");
-    await expect(ben).toHaveAttribute("aria-expanded", "true");
+    await expect(ben()).toHaveAttribute("aria-expanded", "true");
     await userEvent.keyboard(" ");
-    await expect(ben).toHaveAttribute("aria-expanded", "false");
+    await expect(ben()).toHaveAttribute("aria-expanded", "false");
   },
 };
 
@@ -226,9 +229,10 @@ const bar = (canvasElement: HTMLElement, name: string) =>
 
 /** Expands a row and waits for its rows to finish growing, so bars stay put. */
 async function expand(canvasElement: HTMLElement, name: string) {
-  const button = toggle(canvasElement, name);
-  await userEvent.click(button);
-  const firstChild = button.closest("tr")!.nextElementSibling!;
+  await userEvent.click(toggle(canvasElement, name));
+  const firstChild = toggle(canvasElement, name).closest(
+    "tr",
+  )!.nextElementSibling!;
   await waitFor(() =>
     expect(firstChild.getBoundingClientRect().height).toBeGreaterThanOrEqual(
       CELL_HEIGHT,
@@ -631,14 +635,19 @@ export const RecurringAllocationsDontResize: Story = {
 export const PendingResizeGuardsCollapsing: Story = {
   play: async ({ canvasElement, args }) => {
     await dragEdge(canvasElement, await ashaAtlas(canvasElement), "end", 2);
-    const asha = toggle(canvasElement, "Asha Rao");
-    await userEvent.click(asha);
+    const asha = () => toggle(canvasElement, "Asha Rao");
+    await userEvent.click(asha());
     const dialog = await screen.findByRole("dialog", { name: "Save Changes" });
-    await expect(asha).toHaveAttribute("aria-expanded", "true");
+    // The modal dialog hides the grid from role queries.
+    await expect(
+      within(canvasElement).getByLabelText("Toggle Asha Rao"),
+    ).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Discard Changes" }),
     );
-    await expect(asha).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() =>
+      expect(asha()).toHaveAttribute("aria-expanded", "false"),
+    );
     await expect(args.onEdit).not.toHaveBeenCalled();
   },
 };
