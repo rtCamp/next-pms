@@ -1,6 +1,6 @@
 // The Team and Project grids are flat lists of rows: a row's children follow it as
-// siblings, indented one step further (pl-7.5, then pl-13.5, then pl-19.5), with no
-// container or ARIA region around them. Each collapsible row has a "Toggle <label>" button.
+// siblings, their first cell indented one step further (pl-7.5, then pl-13.5, then
+// pl-19.5), with no container around them. Each collapsible row has a "Toggle <label>" button.
 export const ROW = "div.border-b.transition-colors";
 export const WEEK_LABEL =
   /^Toggle (This week|Last week|[A-Z][a-z]{2} \d+(, \d{4})? - )/;
@@ -63,7 +63,7 @@ export const weekHeader = (page, label) => rowsLabelled(page, page, label);
 
 /** A week: its header row and every row under it. */
 export const weekRegion = (page, label) =>
-  page.locator("div.scroll-mt-7").filter({ has: rowToggle(page, label) });
+  page.locator("div.scroll-mt-8").filter({ has: rowToggle(page, label) });
 
 /**
  * The rows nested under a chain of open rows, e.g. `[{ level: "pl-7.5", label: project },
@@ -71,7 +71,7 @@ export const weekRegion = (page, label) =>
  * at its level or above, where every row of the chain is the nearest one at its level.
  */
 export const nestedRows = (scope, path) => {
-  const levels = path.map(({ level }) => hasClass(level));
+  const levels = path.map(({ level }) => `./div[1][${hasClass(level)}]`);
   const chain = path
     .map(
       ({ label }, index) =>
@@ -83,8 +83,12 @@ export const nestedRows = (scope, path) => {
   );
 };
 
+/** A row's day and Total cells: every cell but the label and the action. */
+const COLUMNS =
+  ':scope > [data-slot="list-cell"]:not(:first-child):not(:last-child)';
+
 /** The seven day cells of a row, Monday first; empty ones are named "Add time". */
-export const dayCells = (row) => row.locator(":scope > div.w-16 > button");
+export const dayCells = (row) => row.locator(`${COLUMNS} > button`);
 
 /**
  * What a row prints in its day and Total columns: the seven days, Monday first, then
@@ -95,7 +99,7 @@ export const rowColumns = async (row) => {
   // A cell under the pointer hides its text behind a plus, and innerText skips hidden text.
   await row.page().mouse.move(0, 0);
   return row
-    .locator(":scope > div.w-16")
+    .locator(COLUMNS)
     .evaluateAll((columns) =>
       columns.map((column) => column.innerText.trim().split("\n")[0].trim()),
     );

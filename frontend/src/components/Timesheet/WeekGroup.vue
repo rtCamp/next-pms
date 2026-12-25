@@ -35,8 +35,8 @@ const props = withDefaults(defineProps<WeekGroupProps>(), {
 });
 
 const emit = defineEmits<{
-  /** The week's submit or resubmit button was pressed. */
-  submit: [];
+  /** The week's submit or resubmit button was pressed, with its hours. */
+  submit: [hours: { total: number; expected: number }];
   /** The week was collapsed or expanded. */
   toggle: [collapsed: boolean];
 }>();
@@ -55,7 +55,7 @@ defineSlots<{
 }>();
 
 // Leaves room for the sticky header row when the week scrolls into view.
-const STICKY_HEADER_OFFSET = 28;
+const STICKY_HEADER_OFFSET = 32;
 
 const collapsed = ref(props.defaultCollapsed);
 const weekEl = useTemplateRef<HTMLElement>("week");
@@ -65,6 +65,7 @@ const READ_ONLY_TOTALS: WeekTotals = {
   cells: [],
   hoursPerDay: [],
   dailyHours: 0,
+  expected: 0,
   theme: TOTAL_HOURS_THEME.none,
 };
 
@@ -134,28 +135,31 @@ function onToggle(value: boolean) {
 }
 
 function onSubmit() {
-  if (!props.readOnly && canSubmitForApproval(props.status)) emit("submit");
+  if (!props.readOnly && canSubmitForApproval(props.status)) {
+    emit("submit", {
+      total: totals.value.total,
+      expected: totals.value.expected,
+    });
+  }
 }
 </script>
 
 <template>
-  <div ref="week" class="scroll-mt-7">
-    <div class="sticky top-7 z-10 bg-surface-base">
-      <WeekRow
-        v-bind="$attrs"
-        :label="label"
-        :status="status"
-        :dates="shortDates(dates)"
-        :today="todayLabel"
-        :this-week="todayLabel !== ''"
-        :total-hours="floatToTime(totals.total)"
-        :total-hours-theme="totals.theme"
-        :badge-label="badgeLabel"
-        :collapsed="collapsed"
-        @update:collapsed="onToggle"
-        @submit="onSubmit"
-      />
-    </div>
+  <div ref="week" class="scroll-mt-8">
+    <WeekRow
+      v-bind="$attrs"
+      :label="label"
+      :status="status"
+      :dates="shortDates(dates)"
+      :today="todayLabel"
+      :this-week="todayLabel !== ''"
+      :total-hours="floatToTime(totals.total)"
+      :total-hours-theme="totals.theme"
+      :badge-label="badgeLabel"
+      :collapsed="collapsed"
+      @update:collapsed="onToggle"
+      @submit="onSubmit"
+    />
     <div v-if="!collapsed" class="pb-4">
       <slot
         :total-hours="floatToTime(totals.total)"

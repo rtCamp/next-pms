@@ -17,11 +17,9 @@ const toggle = (canvasElement: HTMLElement) =>
     name: "Toggle Atlas UI Stabilization",
   });
 
-export const RowClickToggles: Story = {
+export const ToggleCollapses: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByText("Atlas UI Stabilization"),
-    );
+    await userEvent.click(toggle(canvasElement));
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "false",

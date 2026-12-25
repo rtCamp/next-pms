@@ -4,11 +4,13 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import TaskCard from "./TaskCard.vue";
 import TaskRow from "./TaskRow.vue";
 import { CARD, LOCKED, WEEK } from "./TaskRow.fixtures";
+import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/TaskRow/Interactions",
   component: TaskRow,
   tags: ["interaction"],
+  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     label: "UI Responsiveness Testing",

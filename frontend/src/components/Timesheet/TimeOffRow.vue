@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { Tooltip } from "frappe-ui";
+import { ListCell, ListRow } from "frappe-ui/list";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
 import {
   ACTION_CELL_CLASS,
-  CELL_CLASS,
   DAY_CELL_CLASS,
+  INDENT_CLASS,
   ROW_CLASS,
 } from "./constants";
 import type { TimeOffRowProps } from "./types";
 
 withDefaults(defineProps<TimeOffRowProps>(), {
-  label: "Time-off",
+  level: 1,
+  label: "Time off",
   totalHours: "",
 });
 
@@ -21,49 +23,51 @@ defineSlots<{
 </script>
 
 <template>
-  <div :class="ROW_CLASS">
-    <div class="flex min-w-0 flex-1 items-center gap-2 text-ink-gray-8">
-      <span class="flex w-4 shrink-0 items-center">
+  <ListRow :class="ROW_CLASS">
+    <ListCell :class="['min-w-0 gap-2 text-ink-gray-8', INDENT_CLASS[level]]">
+      <span class="flex shrink-0 items-center">
         <slot name="prefix">
           <span class="lucide-calendar-x-2 size-4" aria-hidden="true" />
         </slot>
       </span>
-      <div class="flex min-w-0 items-center gap-1.5">
-        <span class="min-w-0 truncate text-base-medium">{{ label }}</span>
-        <InfoHoverCard v-if="help" :help="help" />
-      </div>
-    </div>
+      <span class="min-w-0 truncate text-base-medium">{{ label }}</span>
+      <InfoHoverCard v-if="help" :help="help" />
+    </ListCell>
 
-    <Tooltip
+    <ListCell
       v-for="(entry, index) in timeOffEntries"
       :key="index"
-      :text="entry.holidayDescription ?? ''"
-      :disabled="!entry.holidayDescription"
+      :class="DAY_CELL_CLASS"
     >
-      <div
-        :class="[
-          DAY_CELL_CLASS,
-          'text-base lining-nums tabular-nums',
-          entry.holiday ? 'text-ink-gray-4' : 'text-ink-gray-6',
-        ]"
+      <Tooltip
+        :text="entry.holidayDescription ?? ''"
+        :disabled="!entry.holidayDescription"
       >
-        <span v-if="entry.time === ''" class="text-ink-gray-4">-</span>
-        <span v-else>{{ entry.time }}</span>
-        <span v-if="entry.holidayDescription" class="sr-only">
-          {{ entry.holidayDescription }}
+        <span
+          class="text-base lining-nums tabular-nums"
+          :class="
+            entry.time === '' || entry.holiday
+              ? 'text-ink-gray-4'
+              : 'text-ink-gray-6'
+          "
+        >
+          {{ entry.time === "" ? "-" : entry.time }}
+          <span v-if="entry.holidayDescription" class="sr-only">
+            {{ entry.holidayDescription }}
+          </span>
         </span>
-      </div>
-    </Tooltip>
+      </Tooltip>
+    </ListCell>
 
-    <div
+    <ListCell
       :class="[
-        CELL_CLASS,
+        DAY_CELL_CLASS,
         'text-base-medium text-ink-amber-7 lining-nums tabular-nums',
       ]"
     >
       {{ totalHours }}
-    </div>
+    </ListCell>
 
-    <div :class="ACTION_CELL_CLASS" />
-  </div>
+    <ListCell :class="ACTION_CELL_CLASS" />
+  </ListRow>
 </template>

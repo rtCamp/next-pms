@@ -1,13 +1,25 @@
 <script setup lang="ts">
+import {
+  List,
+  ListCell,
+  ListHeader,
+  ListHeaderCell,
+  ListRow,
+} from "frappe-ui/list";
 import type { LeaveBalanceRow } from "./leaveBalance";
 
 defineProps<{ rows: LeaveBalanceRow[] }>();
+
+const COLUMNS = ["minmax(0,1fr)", "4.25rem", "2.75rem", "7.25rem", "4.5rem"];
 
 const NUMBER_COLUMNS = [
   { key: "allocated", label: "Allocated" },
   { key: "used", label: "Used" },
   { key: "pendingApproval", label: "Pending approval" },
 ] as const;
+
+const HEADER_CELL_CLASS = "text-p-xs font-medium text-ink-gray-5";
+const NUMBER_CELL_CLASS = "justify-end py-1.5 tabular-nums";
 </script>
 
 <template>
@@ -18,57 +30,58 @@ const NUMBER_COLUMNS = [
     >
       Leave balance
     </span>
-    <div class="overflow-x-auto rounded-4 border border-outline-gray-2">
-      <table
-        class="w-full border-collapse text-p-sm tabular-nums"
-        aria-labelledby="leave-balance-label"
-      >
-        <thead
-          class="border-b border-outline-gray-2 bg-surface-gray-1 text-p-xs text-ink-gray-5"
+    <List
+      :columns="COLUMNS"
+      divider="none"
+      aria-labelledby="leave-balance-label"
+      class="overflow-clip rounded-4 border border-outline-gray-2 text-p-sm"
+    >
+      <ListHeader class="bg-surface-gray-1">
+        <ListHeaderCell :class="[HEADER_CELL_CLASS, 'pl-2.5 pr-1.5']">
+          Leave type
+        </ListHeaderCell>
+        <ListHeaderCell
+          v-for="column in NUMBER_COLUMNS"
+          :key="column.key"
+          :class="[HEADER_CELL_CLASS, 'justify-end whitespace-nowrap px-1.5']"
         >
-          <tr>
-            <th scope="col" class="px-1.5 py-2 sm:px-2.5 text-left font-medium">
-              Leave type
-            </th>
-            <th
-              v-for="column in NUMBER_COLUMNS"
-              :key="column.key"
-              scope="col"
-              class="px-1.5 py-2 sm:px-2.5 text-right font-medium"
-            >
-              {{ column.label }}
-            </th>
-            <th
-              scope="col"
-              class="px-1.5 py-2 sm:px-2.5 text-right font-medium"
-            >
-              Available
-            </th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-outline-gray-1">
-          <tr v-for="row in rows" :key="row.leaveType">
-            <th
-              scope="row"
-              class="px-1.5 py-2 sm:px-2.5 text-left font-normal text-ink-gray-8"
-            >
-              {{ row.leaveType }}
-            </th>
-            <td
-              v-for="column in NUMBER_COLUMNS"
-              :key="column.key"
-              class="px-1.5 py-2 sm:px-2.5 text-right text-ink-gray-6"
-            >
-              {{ row[column.key] }}
-            </td>
-            <td
-              class="px-1.5 py-2 sm:px-2.5 text-right font-semibold text-ink-gray-9"
-            >
-              {{ row.available }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+          {{ column.label }}
+        </ListHeaderCell>
+        <ListHeaderCell
+          :class="[
+            HEADER_CELL_CLASS,
+            'justify-end whitespace-nowrap pl-1.5 pr-2.5',
+          ]"
+        >
+          Available
+        </ListHeaderCell>
+      </ListHeader>
+      <ListRow
+        v-for="(row, index) in rows"
+        :key="row.leaveType"
+        :class="index > 0 && 'border-t border-outline-gray-1'"
+      >
+        <ListCell
+          class="whitespace-nowrap py-1.5 pl-2.5 pr-1.5 text-ink-gray-8"
+        >
+          {{ row.leaveType }}
+        </ListCell>
+        <ListCell
+          v-for="column in NUMBER_COLUMNS"
+          :key="column.key"
+          :class="[NUMBER_CELL_CLASS, 'px-1.5 text-ink-gray-6']"
+        >
+          {{ row[column.key] }}
+        </ListCell>
+        <ListCell
+          :class="[
+            NUMBER_CELL_CLASS,
+            'pl-1.5 pr-2.5 font-semibold text-ink-gray-9',
+          ]"
+        >
+          {{ row.available }}
+        </ListCell>
+      </ListRow>
+    </List>
   </div>
 </template>

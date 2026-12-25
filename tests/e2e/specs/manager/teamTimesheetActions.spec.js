@@ -236,7 +236,7 @@ test.describe("Manager: Team timesheet actions", () => {
       await team.reload();
       await team.expandMember("This week", member.TmTimeOff);
       const days = await team.rowDays(
-        team.detailRow("This week", member.TmTimeOff, "Time-off"),
+        team.detailRow("This week", member.TmTimeOff, "Time off"),
       );
       expect(days[todayIndex]).toBe("08:00");
     } finally {

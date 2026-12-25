@@ -6,7 +6,10 @@ import type { AddTimePrefill } from "@/components/AddTime";
 export interface SubmitApprovalWeek {
   startDate: string;
   endDate: string;
+  /** Hours logged plus time off, as the grid's week total counts them. */
   totalHours: number;
+  /** Hours expected in the week. */
+  expectedHours: number;
 }
 
 function createTimesheetDialogs() {
@@ -15,7 +18,12 @@ function createTimesheetDialogs() {
     addLeave: { open: false },
     submitApproval: {
       open: false,
-      week: { startDate: "", endDate: "", totalHours: 0 } as SubmitApprovalWeek,
+      week: {
+        startDate: "",
+        endDate: "",
+        totalHours: 0,
+        expectedHours: 0,
+      } as SubmitApprovalWeek,
     },
   });
 

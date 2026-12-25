@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { Badge } from "frappe-ui";
+import { ListCell, ListRow } from "frappe-ui/list";
 import { ApprovalStatus } from "@/components/ApprovalStatus";
 import RowToggle from "./RowToggle.vue";
 import StatusActionButton from "./StatusActionButton.vue";
 import {
   ACTION_CELL_CLASS,
   APPROVAL_STATUS_BADGE,
-  CELL_CLASS,
   DAY_CELL_CLASS,
+  INDENT_CLASS,
   ROW_CLASS,
   SOLID_ACTION_ICON,
   SUBMIT_ACTION_LABEL,
@@ -18,6 +19,7 @@ import {
 import type { WeekRowProps } from "./types";
 
 const props = withDefaults(defineProps<WeekRowProps>(), {
+  level: 0,
   label: "This Week",
   thisWeek: false,
   today: "",
@@ -43,72 +45,58 @@ const actionIconClass = computed(() =>
     ? "text-ink-gray-5"
     : undefined,
 );
-
-function splitDate(date: string) {
-  const [month, day] = date.split(" ");
-  return { month, day };
-}
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- a pointer shortcut; the chevron button is the keyboard control -->
-  <div :class="[ROW_CLASS, 'cursor-pointer']" @click="collapsed = !collapsed">
-    <div class="flex min-w-0 flex-1 items-center gap-2">
-      <RowToggle :label="`Toggle ${label}`" :collapsed="collapsed" />
-      <div class="flex min-w-0 max-w-75 items-center gap-2 sm:max-w-112">
-        <span class="truncate text-base-medium text-ink-gray-8">
-          {{ label }}
-        </span>
-        <Badge
-          v-if="shownStatus"
-          class="shrink-0"
-          :theme="APPROVAL_STATUS_BADGE[shownStatus].theme"
-          :label="APPROVAL_STATUS_BADGE[shownStatus].label"
-        />
-        <span
-          v-if="badgeLabel"
-          class="shrink-0 whitespace-nowrap text-base text-ink-gray-5"
-        >
-          {{ badgeLabel }}
-        </span>
-      </div>
-    </div>
+  <ListRow :class="[ROW_CLASS, 'bg-surface-gray-1']">
+    <ListCell :class="['min-w-0 gap-2', INDENT_CLASS[level]]">
+      <RowToggle v-model:collapsed="collapsed" :label="`Toggle ${label}`" />
+      <span class="truncate text-base-medium text-ink-gray-8">
+        {{ label }}
+      </span>
+      <Badge
+        v-if="shownStatus"
+        class="shrink-0"
+        :theme="APPROVAL_STATUS_BADGE[shownStatus].theme"
+        :label="APPROVAL_STATUS_BADGE[shownStatus].label"
+      />
+      <span
+        v-if="badgeLabel"
+        class="shrink-0 whitespace-nowrap text-base text-ink-gray-5"
+      >
+        {{ badgeLabel }}
+      </span>
+    </ListCell>
 
     <template v-if="!collapsed">
-      <div
-        v-for="date in dates"
-        :key="date"
-        :class="[DAY_CELL_CLASS, 'text-sm text-ink-gray-5']"
-        :aria-current="thisWeek && date === today ? 'date' : undefined"
-      >
-        <span>
-          {{ splitDate(date).month }}
-          <span
-            :class="
-              thisWeek &&
-              date === today &&
-              'rounded-1 bg-surface-red-7 px-1 py-px text-ink-base dark:text-ink-red-9'
-            "
-            >{{ splitDate(date).day }}</span
-          >
+      <ListCell v-for="date in dates" :key="date" :class="DAY_CELL_CLASS">
+        <span
+          v-if="thisWeek && date === today"
+          class="inline-flex h-7 items-center whitespace-nowrap rounded-4 bg-surface-gray-10 px-2 text-sm text-ink-base"
+          aria-current="date"
+        >
+          {{ date }}
         </span>
-      </div>
+        <span v-else class="whitespace-nowrap text-sm text-ink-gray-5">
+          {{ date }}
+        </span>
+      </ListCell>
+    </template>
+    <template v-else>
+      <ListCell v-for="date in dates" :key="date" />
     </template>
 
-    <div
-      v-if="shownStatus || !collapsed"
-      :class="[CELL_CLASS, 'text-sm text-ink-gray-5']"
-    >
+    <ListCell :class="DAY_CELL_CLASS">
+      <span v-if="!collapsed" class="text-sm text-ink-gray-5">Total</span>
       <span
-        v-if="collapsed"
+        v-else-if="shownStatus"
         :class="totalHoursClass({ theme: totalHoursTheme })"
       >
         {{ totalHours }}
       </span>
-      <span v-else>Total</span>
-    </div>
+    </ListCell>
 
-    <div :class="ACTION_CELL_CLASS">
+    <ListCell :class="ACTION_CELL_CLASS">
       <StatusActionButton
         v-if="shownStatus && submitLabel"
         :status="shownStatus"
@@ -118,6 +106,6 @@ function splitDate(date: string) {
         @press="emit('submit')"
       />
       <ApprovalStatus v-else-if="shownStatus" :status="shownStatus" />
-    </div>
-  </div>
+    </ListCell>
+  </ListRow>
 </template>

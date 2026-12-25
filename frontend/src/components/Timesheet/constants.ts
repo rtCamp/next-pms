@@ -12,19 +12,19 @@ import type {
   TotalHoursTheme,
 } from "./types";
 
-/** Shared layout so every row lines its columns up with the header. */
+/** The grid's tracks: label, seven days, total and action. */
+export const GRID_COLUMNS = [
+  "minmax(320px,1fr)",
+  ...Array<string>(8).fill("4rem"),
+  "3rem",
+];
+/** The label's indent at each `RowLevel`. */
+export const INDENT_CLASS = ["pl-3", "pl-7.5", "pl-13.5", "pl-19.5"] as const;
 export const ROW_CLASS =
-  "flex w-full items-center justify-between border-b border-outline-gray-1 px-1 py-2 transition-colors";
-export const CELL_CLASS =
-  "flex h-7 w-16 shrink-0 items-center justify-end whitespace-nowrap px-2 py-1.5";
-/** A day column's text cell, centred over the `TimeCell` buttons below it. */
-export const DAY_CELL_CLASS =
-  "flex h-7 w-16 shrink-0 items-center justify-center whitespace-nowrap px-2 py-1.5";
-/** A day column's cell holding a `TimeCell` button. */
-export const BUTTON_CELL_CLASS =
-  "flex h-7 w-16 shrink-0 items-center justify-center whitespace-nowrap";
-export const ACTION_CELL_CLASS =
-  "flex h-7 w-12 shrink-0 items-center justify-end whitespace-nowrap";
+  "border-b border-outline-gray-1 py-2 transition-colors";
+/** A day or total cell, centred in its column. */
+export const DAY_CELL_CLASS = "justify-center";
+export const ACTION_CELL_CLASS = "justify-end";
 
 export const APPROVAL_STATUS_BADGE: Record<
   ApprovalStatusValue,

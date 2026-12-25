@@ -23,7 +23,7 @@ export const TotalsAddTimeOff: Story = {
     const canvas = within(canvasElement);
     const total = canvas
       .getByText("Projects")
-      .closest("div.flex.w-full") as HTMLElement;
+      .closest('[data-slot="list-row"]') as HTMLElement;
     const cells = within(total).getAllByRole("button");
     // Mon 2h; Tue 3h + 1h; Wed 2h + half a day off; Thu 4h + New Year's Day.
     await expect(cells[1]).toHaveTextContent("02:00");
@@ -133,7 +133,7 @@ export const BackdateLimitLocksEarlierDays: Story = {
   play: async ({ canvasElement }) => {
     const total = within(canvasElement)
       .getByText("Projects")
-      .closest("div.flex.w-full") as HTMLElement;
+      .closest('[data-slot="list-row"]') as HTMLElement;
     const cells = within(total).getAllByRole("button");
     await expect(cells[1]).toBeDisabled();
     await expect(cells[2]).toBeDisabled();
@@ -149,13 +149,13 @@ export const RejectedDayStaysOpenPastBackdateLimit: Story = {
   play: async ({ canvasElement }) => {
     const total = within(canvasElement)
       .getByText("Projects")
-      .closest("div.flex.w-full") as HTMLElement;
+      .closest('[data-slot="list-row"]') as HTMLElement;
     const cells = within(total).getAllByRole("button");
     await expect(cells[1]).toBeDisabled();
     await expect(cells[2]).toBeEnabled();
     const task = within(canvasElement)
       .getByText("API Documentation")
-      .closest("div.flex.w-full") as HTMLElement;
+      .closest('[data-slot="list-row"]') as HTMLElement;
     await expect(
       within(task).getAllByRole("button", { name: "Add time" })[0],
     ).toHaveAttribute("aria-disabled", "true");
@@ -169,7 +169,7 @@ export const ApprovedEntriesLockProjectDay: Story = {
   play: async ({ canvasElement }) => {
     const project = within(canvasElement)
       .getByText("Blue Harbour CMS Migration")
-      .closest("div.flex.w-full") as HTMLElement;
+      .closest('[data-slot="list-row"]') as HTMLElement;
     const cells = within(project).getAllByRole("button");
     // The chevron, then Monday (approved) and Tuesday.
     await expect(cells[1]).toBeDisabled();
@@ -179,6 +179,7 @@ export const ApprovedEntriesLockProjectDay: Story = {
 
 export const TeamWeekShowsPendingCountWithoutTotals: Story = {
   ...visual,
+  decorators: [],
   args: {
     label: "Last week",
     status: undefined,

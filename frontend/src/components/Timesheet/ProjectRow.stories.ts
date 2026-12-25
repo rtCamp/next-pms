@@ -3,11 +3,13 @@ import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 import ProjectRow from "./ProjectRow.vue";
 import { PROJECT_WEEK } from "./ProjectRow.fixtures";
+import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/ProjectRow",
   component: ProjectRow,
   tags: ["autodocs"],
+  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     label: "Atlas UI Stabilization",

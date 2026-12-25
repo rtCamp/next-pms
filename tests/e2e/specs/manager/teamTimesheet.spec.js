@@ -280,7 +280,7 @@ test.describe("Manager: Team timesheet", () => {
     await team.goto({ search: member.TmLeave });
     await team.expandMember(LAST, member.TmLeave);
 
-    const timeOff = team.detailRow(LAST, member.TmLeave, "Time-off");
+    const timeOff = team.detailRow(LAST, member.TmLeave, "Time off");
     expect(await team.rowDays(timeOff)).toEqual([
       "-",
       "04:00",

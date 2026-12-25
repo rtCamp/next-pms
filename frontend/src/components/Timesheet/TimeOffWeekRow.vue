@@ -8,7 +8,7 @@ import { computeTimeOffCells } from "./utils";
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<TimeOffWeekRowProps>(), {
-  label: "Time-off",
+  label: "Time off",
 });
 
 const timeOff = computed(() =>

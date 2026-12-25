@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { Avatar, Badge } from "frappe-ui";
+import { ListCell, ListRow } from "frappe-ui/list";
 import RowToggle from "./RowToggle.vue";
 import StatusActionButton from "./StatusActionButton.vue";
 import TimeCell from "./TimeCell.vue";
 import {
   ACTION_CELL_CLASS,
   APPROVAL_STATUS_BADGE,
-  BUTTON_CELL_CLASS,
-  CELL_CLASS,
+  DAY_CELL_CLASS,
+  INDENT_CLASS,
   MEMBER_SOLID_ACTION_ICON,
   ROW_CLASS,
   toApprovalStatus,
@@ -17,6 +18,7 @@ import {
 import type { MemberRowProps } from "./types";
 
 const props = withDefaults(defineProps<MemberRowProps>(), {
+  level: 1,
   totalHours: "",
   hideAction: false,
 });
@@ -34,48 +36,45 @@ const shownStatus = computed(() => toApprovalStatus(props.status));
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- a pointer shortcut; the chevron button is the keyboard control -->
-  <div :class="[ROW_CLASS, 'cursor-pointer']" @click="collapsed = !collapsed">
-    <div class="flex min-w-0 flex-1 items-center gap-2">
-      <RowToggle :label="`Toggle ${label}`" :collapsed="collapsed" />
-      <div class="flex min-w-0 max-w-75 items-center gap-2 sm:max-w-112">
-        <Avatar :image="avatarUrl" :label="label" shape="circle" size="xs" />
-        <span class="truncate text-base-medium text-ink-gray-8" :title="label">
-          {{ label }}
-        </span>
-        <Badge
-          v-if="shownStatus"
-          class="shrink-0"
-          :theme="APPROVAL_STATUS_BADGE[shownStatus].theme"
-          :label="APPROVAL_STATUS_BADGE[shownStatus].label"
-        />
-      </div>
-    </div>
+  <ListRow :class="ROW_CLASS">
+    <ListCell :class="['min-w-0 gap-2', INDENT_CLASS[level]]">
+      <RowToggle v-model:collapsed="collapsed" :label="`Toggle ${label}`" />
+      <Avatar :image="avatarUrl" :label="label" shape="circle" size="xs" />
+      <span class="truncate text-base-medium text-ink-gray-8" :title="label">
+        {{ label }}
+      </span>
+      <Badge
+        v-if="shownStatus"
+        class="shrink-0"
+        :theme="APPROVAL_STATUS_BADGE[shownStatus].theme"
+        :label="APPROVAL_STATUS_BADGE[shownStatus].label"
+      />
+    </ListCell>
 
-    <div
+    <ListCell
       v-for="(entry, index) in timeEntries"
       :key="index"
-      :class="BUTTON_CELL_CLASS"
+      :class="DAY_CELL_CLASS"
     >
       <TimeCell
         :time="entry.time"
         :disabled="entry.disabled"
-        :class="
+        :time-class="
           shownStatus
             ? 'text-base-medium text-ink-gray-8'
             : 'text-base text-ink-gray-6'
         "
-        @click.stop="emit('cellClick', index, entry.date)"
+        @click="emit('cellClick', index, entry.date)"
       />
-    </div>
+    </ListCell>
 
-    <div :class="CELL_CLASS">
+    <ListCell :class="DAY_CELL_CLASS">
       <span :class="totalHoursClass({ theme: totalHoursTheme })">
         {{ totalHours }}
       </span>
-    </div>
+    </ListCell>
 
-    <div :class="ACTION_CELL_CLASS">
+    <ListCell :class="ACTION_CELL_CLASS">
       <StatusActionButton
         v-if="!hideAction && shownStatus"
         :status="shownStatus"
@@ -83,6 +82,6 @@ const shownStatus = computed(() => toApprovalStatus(props.status));
         :solid-icon="MEMBER_SOLID_ACTION_ICON[shownStatus]"
         @press="emit('action')"
       />
-    </div>
-  </div>
+    </ListCell>
+  </ListRow>
 </template>
