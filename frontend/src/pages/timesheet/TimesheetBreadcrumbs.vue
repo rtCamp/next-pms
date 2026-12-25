@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { Button, Dropdown } from "frappe-ui";
+import { Dropdown } from "frappe-ui";
 import { useSession } from "@/session";
 import { TIMESHEET_VIEWS } from "./constants";
 
@@ -37,21 +37,17 @@ const viewOptions = computed(() =>
     <span class="px-0.5 py-1 text-lg-medium text-ink-gray-5">Timesheets</span>
     <span class="mx-0.5 text-base text-ink-gray-4" aria-hidden="true">/</span>
     <Dropdown v-if="canReview" :options="viewOptions" align="start">
-      <Button variant="ghost" class="h-auto min-w-0 rounded-4 px-0.5 py-1">
+      <button
+        type="button"
+        class="flex min-w-0 items-center gap-1 rounded-4 px-0.5 py-1 text-lg-medium text-ink-gray-9 hover:bg-surface-gray-2"
+      >
         <span
-          class="flex min-w-0 items-center gap-1 text-lg-medium text-ink-gray-9"
-        >
-          <span
-            :class="[activeView.icon, 'size-4 shrink-0']"
-            aria-hidden="true"
-          />
-          <span class="truncate">{{ activeView.label }}</span>
-          <span
-            class="lucide-chevron-down size-4 shrink-0"
-            aria-hidden="true"
-          />
-        </span>
-      </Button>
+          :class="[activeView.icon, 'size-4 shrink-0']"
+          aria-hidden="true"
+        />
+        <span class="truncate">{{ activeView.label }}</span>
+        <span class="lucide-chevron-down size-4 shrink-0" aria-hidden="true" />
+      </button>
     </Dropdown>
     <span
       v-else

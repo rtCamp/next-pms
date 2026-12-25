@@ -51,6 +51,21 @@ export const RowClickToggles: Story = {
       "aria-expanded",
       "true",
     );
+    // Controls inside the row act on their own and leave it as it is.
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "08:15" }),
+    );
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Approval pending" }),
+    );
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   },
 };
 
