@@ -2,7 +2,7 @@
 import { computed, onMounted, useTemplateRef, watch } from "vue";
 import {
   Alert,
-  PageHeaderBase,
+  PageHeader,
   PageHeaderTitle,
   Skeleton,
   useCall,
@@ -36,13 +36,11 @@ onMounted(() => title.value?.focus());
 </script>
 
 <template>
-  <PageHeaderBase class="z-10 border-b border-outline-gray-1 bg-surface-base">
-    <div class="flex h-14 items-center px-3 py-2">
-      <h1 ref="title" tabindex="-1" class="flex min-w-0 focus:outline-none">
-        <PageHeaderTitle>What's new</PageHeaderTitle>
-      </h1>
-    </div>
-  </PageHeaderBase>
+  <PageHeader>
+    <h1 ref="title" tabindex="-1" class="flex min-w-0 focus:outline-none">
+      <PageHeaderTitle>What's new</PageHeaderTitle>
+    </h1>
+  </PageHeader>
   <div
     class="mx-auto flex max-w-[940px] flex-col gap-4 px-5 pb-10 pt-5 max-md:px-3"
   >

@@ -22,14 +22,14 @@ const date = computed(() =>
     <h2 class="flex">
       <button
         type="button"
-        class="group flex flex-1 items-center gap-2 rounded-4 px-2 py-3 text-left focus-visible:ring-0 focus-visible:focus-ring"
+        class="group flex flex-1 items-center gap-2 rounded-4 px-4 py-3 text-left focus-visible:ring-0 focus-visible:focus-ring"
         :aria-expanded="open"
         :aria-controls="contentId"
         @click="open = !open"
       >
         <span
           :id="versionId"
-          class="min-w-0 flex-1 whitespace-nowrap text-2xl-semibold tracking-[-0.005em] text-ink-gray-8"
+          class="min-w-0 flex-1 whitespace-nowrap text-2xl-semibold text-ink-gray-8"
         >
           v{{ release.version }}
         </span>
@@ -50,7 +50,7 @@ const date = computed(() =>
         />
       </button>
     </h2>
-    <div v-if="open" :id="contentId" class="px-2 pb-3">
+    <div v-if="open" :id="contentId" class="px-4 pb-3">
       <!-- eslint-disable vue/no-v-html, better-tailwindcss/no-unknown-classes -- the server sanitizes the HTML (nh3); `.release-notes` styles it below -->
       <div
         class="release-notes border-t border-outline-gray-1 pt-4"

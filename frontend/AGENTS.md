@@ -55,7 +55,7 @@ src/
                    capability types, hasCapability, and per-role capability fixtures for stories and tests
   layout/          AppSidebar (frappe-ui Sidebar) with the search palette (GlobalSearch, Mod+K), the notification
                    tray, the Settings dialog (Mod+Shift+Comma) and the Help panel (each page's tips, by route, in
-                   help.ts); AppSidebarHeader, AppSidebarSection, the nav links and search pages
+                   help.ts); AppSidebarSection, the nav links and search pages
                    (sidebarSections.ts), usePreloadRoute (loads a page's code on hovering
                    its link), StatusMessage for the status pages and SessionError; settings/ holds the Settings
                    dialog's panels and the Timesheet Settings form helpers (systemSettings.ts, with unit tests)
@@ -167,9 +167,10 @@ These win over the vendored skills.
 - Add React or another UI kit alongside frappe-ui.
 - Call the server with `fetch` or axios; use the frappe-ui composables (P3).
 - Add Pinia or another store library; shared state goes in a composable over frappe-ui calls, like `useSession()`.
-- Restyle frappe-ui's `Sidebar` parts beyond the app's own layout. `AppSidebarHeader` replaces `SidebarHeader` (a
-  48px trigger and 32px logo), `AppSidebarSection` draws its own section heading in stock `SidebarSection`'s style, and the nav
-  labels go in `SidebarItem`'s slot at 14px; everything else composes frappe-ui's parts as they are.
+- Restyle frappe-ui's `Sidebar` parts beyond the app's own layout. The header is stock `SidebarHeader`, with the
+  logo and its unread dot in the `prefix` slot. `AppSidebarSection` draws stock `SidebarSection`'s heading itself:
+  the stock one leaves an empty heading when the sidebar is collapsed, and hides a closed section's icons. The nav
+  labels go in `SidebarItem`'s slot at 14px. Everything else composes frappe-ui's parts as they are.
 - Hard-code colours or reach for raw Tailwind palettes; use the semantic tokens (P4).
 - Add an icon library; use `lucide-*` icons, and ask before adding one to `src/icons/` (P4).
 - Make broad refactors, rename public APIs or change backend code unless asked.

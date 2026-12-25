@@ -61,25 +61,37 @@ const bodyId = useId();
         <hr class="w-full border-t border-outline-gray-2" />
       </div>
     </div>
-    <div
-      v-show="sidebarCollapsed || !closed"
-      :id="bodyId"
-      role="group"
-      :aria-labelledby="sidebarCollapsed ? undefined : headingId"
-      :aria-label="sidebarCollapsed ? label : undefined"
-      class="flex flex-col gap-0.5"
+    <!-- The same slide as stock SidebarSection. -->
+    <Transition
+      enter-active-class="duration-300 ease-in"
+      leave-active-class="duration-300 ease-[cubic-bezier(0,1,0.5,1)]"
+      enter-from-class="max-h-0 overflow-hidden"
+      enter-to-class="max-h-[200px] overflow-hidden"
+      leave-from-class="max-h-[200px] overflow-hidden"
+      leave-to-class="max-h-0 overflow-hidden"
     >
-      <SidebarItem
-        v-for="item in items"
-        :key="item.to"
-        :label="item.label"
-        :icon="item.icon"
-        :route="item.to"
-        @mouseenter="preload(item.to)"
-        @focusin="preload(item.to)"
+      <div
+        v-show="sidebarCollapsed || !closed"
+        :id="bodyId"
+        role="group"
+        :aria-labelledby="sidebarCollapsed ? undefined : headingId"
+        :aria-label="sidebarCollapsed ? label : undefined"
+        class="flex flex-col gap-0.5"
       >
-        <span class="truncate text-base leading-tighter">{{ item.label }}</span>
-      </SidebarItem>
-    </div>
+        <SidebarItem
+          v-for="item in items"
+          :key="item.to"
+          :label="item.label"
+          :icon="item.icon"
+          :route="item.to"
+          @mouseenter="preload(item.to)"
+          @focusin="preload(item.to)"
+        >
+          <span class="truncate text-base leading-tighter">{{
+            item.label
+          }}</span>
+        </SidebarItem>
+      </div>
+    </Transition>
   </div>
 </template>

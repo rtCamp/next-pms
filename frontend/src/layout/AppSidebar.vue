@@ -12,6 +12,7 @@ import { useRoute } from "vue-router";
 import {
   Sidebar,
   SidebarCollapseToggle,
+  SidebarHeader,
   SidebarItem,
   useColorScheme,
   useKeyboardShortcut,
@@ -24,7 +25,6 @@ import type { Capabilities, Role } from "@/session";
 import logo from "@/assets/logo.svg";
 import { rememberColorScheme } from "@/utils/theme";
 import { SIDEBAR_COLLAPSED_KEY, WHATS_NEW_PATH } from "./constants";
-import AppSidebarHeader from "./AppSidebarHeader.vue";
 import AppSidebarSection from "./AppSidebarSection.vue";
 import GlobalSearch from "./GlobalSearch.vue";
 import {
@@ -201,18 +201,21 @@ const menuItems = computed(() => [
 
 <template>
   <Sidebar v-model:collapsed="collapsed">
-    <AppSidebarHeader
+    <SidebarHeader
       title="Next PMS"
       :subtitle="employeeName"
-      :logo="logo"
       :menu-items="menuItems"
-      :collapsed="sidebarCollapsed"
     >
-      <template v-if="whatsNew.unseen" #logo-badge>
-        <UnreadDot placement="logo" />
-        <span class="sr-only">New release</span>
+      <template #prefix>
+        <span class="relative block size-full">
+          <img :src="logo" alt="" class="size-full object-cover" />
+          <template v-if="whatsNew.unseen">
+            <UnreadDot placement="logo" />
+            <span class="sr-only">New release</span>
+          </template>
+        </span>
       </template>
-    </AppSidebarHeader>
+    </SidebarHeader>
 
     <div class="flex-1 overflow-y-auto px-2">
       <template v-for="item in topItems" :key="itemKey(item)">
