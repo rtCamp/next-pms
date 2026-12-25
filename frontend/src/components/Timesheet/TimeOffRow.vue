@@ -43,7 +43,7 @@ defineSlots<{
         :text="entry.holidayDescription ?? ''"
         :disabled="!entry.holidayDescription"
       >
-        <span
+        <div
           class="text-base lining-nums tabular-nums"
           :class="
             entry.time === '' || entry.holiday
@@ -51,11 +51,11 @@ defineSlots<{
               : 'text-ink-gray-6'
           "
         >
-          {{ entry.time === "" ? "-" : entry.time }}
+          <span>{{ entry.time === "" ? "-" : entry.time }}</span>
           <span v-if="entry.holidayDescription" class="sr-only">
             {{ entry.holidayDescription }}
           </span>
-        </span>
+        </div>
       </Tooltip>
     </ListCell>
 

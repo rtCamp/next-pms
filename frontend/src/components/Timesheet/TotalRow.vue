@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Button, Tooltip } from "frappe-ui";
+import { Button } from "frappe-ui";
 import { ListCell, ListRow } from "frappe-ui/list";
 import { FilledStarIcon } from "@/icons";
 import LevelLabels from "./LevelLabels.vue";
@@ -42,27 +42,26 @@ const starLabel = computed(() =>
   <ListRow :class="ROW_CLASS">
     <ListCell :class="['min-w-0 gap-2', INDENT_CLASS[level]]">
       <slot name="prefix">
-        <Tooltip :text="starLabel">
-          <Button
-            variant="ghost"
-            size="sm"
-            :aria-label="starLabel"
-            @click="emit('star')"
-          >
-            <template #icon>
-              <FilledStarIcon
-                v-if="starred"
-                class="size-4 text-ink-amber-5"
-                aria-hidden="true"
-              />
-              <span
-                v-else
-                class="lucide-star size-4 text-ink-gray-7"
-                aria-hidden="true"
-              />
-            </template>
-          </Button>
-        </Tooltip>
+        <Button
+          variant="ghost"
+          size="sm"
+          :label="starLabel"
+          :tooltip="starLabel"
+          @click="emit('star')"
+        >
+          <template #icon>
+            <FilledStarIcon
+              v-if="starred"
+              class="size-4 text-ink-amber-5"
+              aria-hidden="true"
+            />
+            <span
+              v-else
+              class="lucide-star size-4 text-ink-gray-7"
+              aria-hidden="true"
+            />
+          </template>
+        </Button>
       </slot>
       <LevelLabels :levels="levels" variant="total" />
     </ListCell>

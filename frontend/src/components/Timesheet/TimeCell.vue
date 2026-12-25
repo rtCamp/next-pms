@@ -23,7 +23,7 @@ const canAdd = computed(() => !props.disabled && !props.locked);
   <Button
     variant="ghost"
     size="sm"
-    class="group relative lining-nums tabular-nums aria-disabled:cursor-not-allowed"
+    class="group relative w-14 lining-nums tabular-nums aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent"
     :disabled="disabled"
     :aria-disabled="locked || undefined"
     :aria-label="time === '' ? 'Add time' : undefined"
