@@ -28,16 +28,16 @@ Storybook 10 (Vue 3 + Vite) with the MCP, Docs, Vitest, A11y and Themes addons, 
 
 ## Commands (run in `frontend/`)
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Vite dev server on port 5173, proxying API calls to the Frappe site |
-| `npm run build` | Production build into `../next_pms/public/frontend` and `../next_pms/www/next-pms/index.html` |
-| `npm run type-check` | `vue-tsc --noEmit` |
+| Command                     | What it does                                                                                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`               | Vite dev server on port 5173, proxying API calls to the Frappe site                                                                             |
+| `npm run build`             | Production build into `../next_pms/public/frontend` and `../next_pms/www/next-pms/index.html`                                                   |
+| `npm run type-check`        | `vue-tsc --noEmit`                                                                                                                              |
 | `npm run lint` / `lint:fix` | ESLint over `.vue`, `.ts` and stories: Vue, TypeScript, Storybook, Tailwind class, accessibility and composable rules; formatting is Prettier's |
-| `npm run storybook` | Storybook on port 6006 (also serves the Storybook MCP at `/mcp`) |
-| `npm run test-storybook` | Runs every story as a test in headless Chromium (Vitest), including an accessibility check |
-| `npm run test-unit` | Runs the `*.test.ts` unit tests under `src/` (helpers, composables, page logic, `GanttGrid`'s geometry) in headless Chromium (Vitest) |
-| `npm run build-storybook` | Static Storybook in `storybook-static/` |
+| `npm run storybook`         | Storybook on port 6006 (also serves the Storybook MCP at `/mcp`)                                                                                |
+| `npm run test-storybook`    | Runs every story as a test in headless Chromium (Vitest), including an accessibility check                                                      |
+| `npm run test-unit`         | Runs the `*.test.ts` unit tests under `src/` (helpers, composables, page logic, `GanttGrid`'s geometry) in headless Chromium (Vitest)           |
+| `npm run build-storybook`   | Static Storybook in `storybook-static/`                                                                                                         |
 
 ## Layout
 
@@ -168,9 +168,9 @@ These win over the vendored skills.
 - Call the server with `fetch` or axios; use the frappe-ui composables (P3).
 - Add Pinia or another store library; shared state goes in a composable over frappe-ui calls, like `useSession()`.
 - Restyle frappe-ui's `Sidebar` parts beyond the app's own layout. The header is stock `SidebarHeader`, with the
-  logo and its unread dot in the `prefix` slot. `AppSidebarSection` draws stock `SidebarSection`'s heading itself:
-  the stock one leaves an empty heading when the sidebar is collapsed, and hides a closed section's icons. The nav
-  labels go in `SidebarItem`'s slot at 14px. Everything else composes frappe-ui's parts as they are.
+  logo and its unread dot in the `prefix` slot. `AppSidebarSection` is stock `SidebarSection`, open on the current
+  page's section. While the sidebar is collapsed it stays open, so its icons stay reachable, and drops its label,
+  which stock would leave as an empty heading. The nav labels go in `SidebarItem`'s slot at 14px. Everything else composes frappe-ui's parts as they are.
 - Hard-code colours or reach for raw Tailwind palettes; use the semantic tokens (P4).
 - Add an icon library; use `lucide-*` icons, and ask before adding one to `src/icons/` (P4).
 - Make broad refactors, rename public APIs or change backend code unless asked.
