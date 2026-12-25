@@ -2,6 +2,7 @@ import os
 
 from frappe import _, get_app_path, get_doc, read_file
 
+from next_pms.after_migrate import migrate_indexes
 from next_pms.permissions.docperms import apply_permissions
 from next_pms.setup import install as install_customizations
 from next_pms.setup import install_custom_fields
@@ -11,6 +12,7 @@ def after_install():
     install_customizations()
     setup_email_template()
     setup_project_threshold_reminder_template()
+    setup_notification_templates()
     create_default_project_phases()
     create_default_risk_masters()
     create_default_timeline_item_categories()
@@ -20,6 +22,7 @@ def after_install():
     create_default_time_report_frequencies()
     setup_crm_deal_tech_stack_layout()
     apply_permissions()
+    migrate_indexes()
 
 
 def after_app_install(app_name):
@@ -129,6 +132,50 @@ def setup_project_threshold_reminder_template():
             }
         ]
     )
+
+
+def setup_notification_templates():
+    """Create the timesheet approval, rejection and missing allocation emails and select them in
+    Timesheet Settings, where a blank template means the email is never sent."""
+    import frappe
+
+    if templates := create_notification_templates():
+        frappe.db.set_single_value("Timesheet Settings", templates)
+
+
+def create_notification_templates() -> dict[str, str]:
+    """Create the shipped template for every Timesheet Settings field that has none selected, and
+    return those fields with their template's name."""
+    import frappe
+
+    shipped = (
+        ("timesheet_approval_template", _("Timesheet Approval"), None, "timesheet/timesheet_approval.html"),
+        ("timesheet_rejection_template", _("Timesheet Rejection"), None, "timesheet/timesheet_rejection.html"),
+        (
+            "allocation_email_template",
+            _("Resource Reminder Template"),
+            _("Missing Allocations for the Upcoming Week"),
+            "resource_management/no_resource_allocation.html",
+        ),
+    )
+    templates = {}
+    for field, name, subject, path in shipped:
+        if frappe.db.get_single_value("Timesheet Settings", field):
+            continue
+        create_docs(
+            [
+                {
+                    "doctype": "Email Template",
+                    "name": name,
+                    "subject": subject or name,
+                    "response_html": read_file(get_app_path("next_pms", "templates", path)),
+                    "use_html": 1,
+                    "owner": "Administrator",
+                }
+            ]
+        )
+        templates[field] = name
+    return templates
 
 
 def create_docs(records: list):
