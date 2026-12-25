@@ -11,6 +11,7 @@ const meta = {
     label: "Duration",
     size: "sm",
     variant: "subtle",
+    snap: "step",
     maxDuration: 8,
     hoursLeft: 8,
     modelValue: 0.5,
@@ -21,6 +22,7 @@ const meta = {
   },
   argTypes: {
     modelValue: { control: "number" },
+    snap: { control: "select", options: ["step", "smooth"] },
     size: { control: "select", options: ["sm", "md"] },
     variant: { control: "select", options: ["subtle", "outline"] },
     error: { control: "text" },

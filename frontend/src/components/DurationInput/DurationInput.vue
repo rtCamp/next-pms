@@ -4,9 +4,11 @@ import { ErrorMessage, FormLabel, Slider, Spinner, TextInput } from "frappe-ui";
 import { floatToTime } from "@/utils/format";
 import type { DurationInputProps } from "./types";
 import {
-  SLIDER_STEP_HOURS,
+  SLIDER_STEP_MINUTES,
   clampHours,
   formatHoursBalance,
+  getPreviewMinutes,
+  getSliderHours,
   normalizeCommittedHours,
   sanitizeHoursInput,
   timeToFloat,
@@ -16,6 +18,7 @@ const props = withDefaults(defineProps<DurationInputProps>(), {
   modelValue: 0,
   maxDuration: 8,
   hoursLeft: 8,
+  snap: "step",
   size: "sm",
   variant: "subtle",
 });
@@ -28,32 +31,88 @@ const errorId = computed(() => `${inputId.value}-error`);
 
 // Text being typed; null when the field shows the committed value.
 const draftValue = ref<string | null>(null);
+// Unsnapped slider minutes during a smooth drag; null otherwise.
+const dragValue = ref<number | null>(null);
+const isDragging = ref(false);
 
 const maxHours = computed(() => Math.max(props.maxDuration, 0));
-const sliderValue = computed(() => [
-  clampHours(props.modelValue, maxHours.value),
-]);
-const inputValue = computed(
-  () => draftValue.value ?? floatToTime(props.modelValue),
+const maxMinutes = computed(() => maxHours.value * 60);
+const isSmooth = computed(() => props.snap === "smooth");
+
+const committedHours = computed(() =>
+  normalizeCommittedHours(
+    props.modelValue,
+    maxHours.value,
+    props.allowOverflow,
+  ),
 );
-const balance = computed(() => props.hoursLeft - props.modelValue);
+const sliderMinutes = computed(
+  () =>
+    dragValue.value ?? clampHours(committedHours.value, maxHours.value) * 60,
+);
+const previewHours = computed(() =>
+  dragValue.value !== null
+    ? getPreviewMinutes(sliderMinutes.value, props.snap) / 60
+    : committedHours.value,
+);
+const inputValue = computed(
+  () =>
+    draftValue.value ??
+    floatToTime(
+      dragValue.value !== null ? previewHours.value : props.modelValue,
+    ),
+);
+const balance = computed(() => props.hoursLeft - previewHours.value);
 const isOver = computed(() => balance.value < 0);
 const balanceText = computed(() =>
   isOver.value
     ? `${formatHoursBalance(Math.abs(balance.value))} over`
     : `${formatHoursBalance(balance.value)} left`,
 );
+const sliderStep = computed(() =>
+  isSmooth.value && isDragging.value ? 1 : SLIDER_STEP_MINUTES,
+);
+// The text field's padding, so the sizer matches it; the spinner widens its right side.
+const sizerPadding = computed(() => {
+  const md = props.size === "md";
+  return [
+    md ? "pl-2.5" : "pl-2",
+    props.loading ? (md ? "pr-9" : "pr-8") : md ? "pr-2.5" : "pr-2",
+  ];
+});
 
 function setModel(hours: number) {
   if (hours !== props.modelValue) emit("update:modelValue", hours);
 }
 
 function onSliderChange(values: number[] | undefined) {
-  setModel(values?.[0] ?? 0);
+  const minutes = values?.[0] ?? 0;
+  if (isSmooth.value && isDragging.value) {
+    dragValue.value = minutes;
+    return;
+  }
+  emit("update:modelValue", minutes / 60);
+}
+
+function startDrag() {
+  if (!props.disabled) isDragging.value = true;
+}
+
+// reka-ui's `valueCommit` only fires when the value changed, so a press without
+// movement would leave `isDragging` stuck; end the drag on the pointer itself.
+function endDrag() {
+  if (!isDragging.value) return;
+  if (isSmooth.value && dragValue.value !== null) {
+    const hours = getSliderHours(dragValue.value, props.snap, maxHours.value);
+    dragValue.value = null;
+    setModel(hours);
+  }
+  isDragging.value = false;
 }
 
 function onFocus(event: FocusEvent) {
   draftValue.value = floatToTime(props.modelValue);
+  dragValue.value = null;
   (event.target as HTMLInputElement).select();
 }
 
@@ -73,6 +132,7 @@ function commitInput() {
     props.allowOverflow,
   );
   draftValue.value = null;
+  dragValue.value = null;
   setModel(hours);
 }
 
@@ -82,6 +142,7 @@ function onKeydown(event: KeyboardEvent) {
   } else if (event.key === "Escape") {
     event.preventDefault();
     draftValue.value = null;
+    dragValue.value = null;
   }
 }
 </script>
@@ -100,28 +161,31 @@ function onKeydown(event: KeyboardEvent) {
     <div class="flex items-center gap-3">
       <Slider
         class="min-w-0 flex-1"
-        :model-value="sliderValue"
+        :model-value="[sliderMinutes]"
         :min="0"
-        :max="maxHours"
-        :step="SLIDER_STEP_HOURS"
+        :max="maxMinutes"
+        :step="sliderStep"
         :disabled="disabled"
         :aria-label="label || 'Duration'"
+        :aria-valuetext="formatHoursBalance(previewHours)"
+        :aria-invalid="error ? true : undefined"
         @update:model-value="onSliderChange"
+        @value-commit="endDrag"
+        @pointerdown.capture="startDrag"
+        @pointerup="endDrag"
+        @pointercancel="endDrag"
       />
-      <div
-        class="grid shrink-0 tabular-nums"
-        :class="size === 'md' ? 'text-base' : 'text-sm'"
-      >
+      <div class="grid shrink-0">
         <span
           aria-hidden="true"
-          class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap border border-transparent"
-          :class="size === 'md' ? 'px-2.5' : 'px-2'"
+          class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap border border-transparent text-base tabular-nums"
+          :class="sizerPadding"
         >
           00:00
         </span>
         <TextInput
           :id="inputId"
-          class="col-start-1 row-start-1 w-0 min-w-full"
+          class="col-start-1 row-start-1 w-0 min-w-full tabular-nums"
           :model-value="inputValue"
           :size="size"
           :variant="variant"

@@ -1,3 +1,4 @@
+export type DurationInputSnapMode = "step" | "smooth";
 export type DurationInputSize = "sm" | "md";
 export type DurationInputVariant = "subtle" | "outline";
 
@@ -12,6 +13,8 @@ export interface DurationInputProps {
   required?: boolean;
   /** Slider maximum, in hours. */
   maxDuration?: number;
+  /** `step` moves the slider in 30-minute steps; `smooth` drags freely and snaps on release. */
+  snap?: DurationInputSnapMode;
   /** Hours remaining; the header shows `hoursLeft - value` as "left" or "over". */
   hoursLeft?: number;
   /** Size of the text field. */

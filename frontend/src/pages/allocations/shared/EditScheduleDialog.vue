@@ -103,6 +103,7 @@ const applyMode = computed({
           <DurationInput
             id="edit-hours-per-day"
             v-model="hoursPerDay"
+            snap="smooth"
             variant="outline"
             :disabled="!state.draft.hasSelection"
             :error="
