@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 export const ShowsHoursAndTotal: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Time-off")).toBeVisible();
+    await expect(canvas.getByText("Time off")).toBeVisible();
     await expect(canvas.getAllByText("08:00")).toHaveLength(2);
     await expect(canvas.getByText("16:00")).toBeVisible();
   },
@@ -43,7 +43,7 @@ export const HelpCardBesideLabel: Story = {
   args: WithHelp.args,
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByRole("button", { name: "About Time-off" }),
+      within(canvasElement).getByRole("button", { name: "About Time off" }),
     ).toBeVisible();
   },
 };

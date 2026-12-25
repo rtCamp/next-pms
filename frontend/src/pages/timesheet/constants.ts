@@ -25,7 +25,7 @@ export const APPROVAL_FILTER_STATUSES: ApprovalStatusValue[] = [
 
 export type TimesheetView = "personal" | "team" | "project";
 
-/** The three timesheet views in the breadcrumb's view menu. */
+/** The three timesheet views, listed in the header's view menu. */
 export const TIMESHEET_VIEWS: {
   key: TimesheetView;
   label: string;

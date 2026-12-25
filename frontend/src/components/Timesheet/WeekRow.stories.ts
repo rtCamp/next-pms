@@ -5,11 +5,13 @@ import { APPROVAL_STATUSES } from "@/components/ApprovalStatus";
 import { NO_APPROVAL_STATUS } from "./constants";
 import WeekRow from "./WeekRow.vue";
 import { DATES, PAST_DATES, TODAY } from "./WeekRow.fixtures";
+import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/WeekRow",
   component: WeekRow,
   tags: ["autodocs"],
+  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     label: "This Week",

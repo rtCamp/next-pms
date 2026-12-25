@@ -17,18 +17,51 @@ type Story = StoryObj<typeof meta>;
 const toggle = (canvasElement: HTMLElement) =>
   within(canvasElement).getByRole("button", { name: "Toggle Julian Andrews" });
 
-export const RowClickToggles: Story = {
+export const ToggleCollapses: Story = {
   play: async ({ canvasElement }) => {
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "true",
     );
-    await userEvent.click(within(canvasElement).getByText("Julian Andrews"));
+    await userEvent.click(toggle(canvasElement));
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "false",
     );
-    await userEvent.click(within(canvasElement).getByText("Julian Andrews"));
+    await userEvent.click(toggle(canvasElement));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  },
+};
+
+export const RowClickToggles: Story = {
+  play: async ({ canvasElement }) => {
+    const label = toggle(canvasElement)
+      .getAttribute("aria-label")!
+      .replace("Toggle ", "");
+    await userEvent.click(within(canvasElement).getByText(label));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await userEvent.click(within(canvasElement).getByText(label));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    // Controls inside the row act on their own and leave it as it is.
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "08:15" }),
+    );
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Approval pending" }),
+    );
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "true",

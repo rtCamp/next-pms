@@ -55,7 +55,7 @@ export class TimesheetPage {
       "//header//button[@aria-haspopup='dialog']",
     );
     this.leaveButton = page.getByRole("button", {
-      name: "Add time-off",
+      name: "Add time off",
       exact: true,
     });
     // Scoped to the page header: "Add time" also names all ~100 day cells.
@@ -99,16 +99,16 @@ export class TimesheetPage {
 
     // Latest Timesheet Elements
     // The first week group of the grid.
-    this.latestTimesheetDiv = page.locator("div.scroll-mt-7").first();
-    // The timesheet grid has no table semantics. Every line is a row div whose
-    // indentation class encodes its level: week header (pl-3), weekly totals /
-    // project / time-off (pl-7.5) and task (pl-13.5).
+    this.latestTimesheetDiv = page.locator("div.scroll-mt-8").first();
+    // Every line is a row div whose first cell's indentation class encodes its
+    // level: week header (pl-3), weekly totals / project / time off (pl-7.5) and
+    // task (pl-13.5).
     this.latestTimesheetRows = this.latestTimesheetDiv.locator(
       "div.border-b.transition-colors",
     );
     this.latestTimesheetHeaderRow = this.latestTimesheetRows.first();
     this.latestTimesheetTaskRows = this.latestTimesheetDiv.locator(
-      'div.border-b.transition-colors[class*="pl-13.5"]',
+      'div.border-b.transition-colors:has(> [class~="pl-13.5"]:first-child)',
     );
     this.timesheetStatusBadge = this.latestTimesheetHeaderRow
       .locator("div.rounded-full")
@@ -389,7 +389,7 @@ export class TimesheetPage {
         // the weekly totals line, rendered directly under the week header
         return this.latestTimesheetRows.nth(1);
       case "time off":
-        return this.latestTimesheetRows.filter({ hasText: "Time-off" }).last();
+        return this.latestTimesheetRows.filter({ hasText: "Time off" }).last();
       case "new entry":
         return this.latestTimesheetTaskRows.last();
       default:

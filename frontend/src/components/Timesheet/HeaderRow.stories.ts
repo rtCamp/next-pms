@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import HeaderRow from "./HeaderRow.vue";
+import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/HeaderRow",
   component: HeaderRow,
   tags: ["autodocs"],
+  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     levels: ["Week", "Project", "Task"],

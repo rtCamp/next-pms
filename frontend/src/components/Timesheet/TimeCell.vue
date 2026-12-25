@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { Button } from "frappe-ui";
 
 const props = defineProps<{
   /** Hours, e.g. `"02:30"`. An empty string shows a dash. */
@@ -10,6 +11,8 @@ const props = defineProps<{
   locked?: boolean;
   /** Marks the time as non-billable with a dot under it. */
   nonBillable?: boolean;
+  /** Weight and colour of the hours. */
+  timeClass?: string;
 }>();
 
 const canAdd = computed(() => !props.disabled && !props.locked);
@@ -17,13 +20,10 @@ const canAdd = computed(() => !props.disabled && !props.locked);
 
 <template>
   <!-- eslint-disable vue/no-restricted-v-bind -- a locked cell with time stays focusable so its entries can be opened -->
-  <button
-    type="button"
-    class="group relative flex h-7 w-14 items-center justify-center rounded-4 lining-nums tabular-nums disabled:cursor-not-allowed aria-disabled:cursor-not-allowed"
-    :class="
-      canAdd &&
-      'hover:bg-surface-gray-2 focus-visible:bg-surface-gray-2 active:bg-surface-gray-3'
-    "
+  <Button
+    variant="ghost"
+    size="sm"
+    class="group relative w-14 lining-nums tabular-nums aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent"
     :disabled="disabled"
     :aria-disabled="locked || undefined"
     :aria-label="time === '' ? 'Add time' : undefined"
@@ -43,12 +43,12 @@ const canAdd = computed(() => !props.disabled && !props.locked);
         aria-hidden="true"
       />
     </template>
-    <span v-else>{{ time }}</span>
+    <span v-else :class="timeClass">{{ time }}</span>
     <span
       v-if="nonBillable"
-      class="absolute -bottom-0.5 left-1/2 block size-1 -translate-x-1/2 rounded-full bg-surface-amber-7"
+      class="absolute bottom-0 left-1/2 block size-1 -translate-x-1/2 rounded-full bg-surface-amber-7"
       role="img"
       aria-label="Non-billable"
     />
-  </button>
+  </Button>
 </template>

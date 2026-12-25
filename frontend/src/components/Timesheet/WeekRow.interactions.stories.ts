@@ -3,7 +3,7 @@ import { expect, userEvent, within } from "storybook/test";
 import WeekRow from "./WeekRow.vue";
 import visual from "./WeekRow.stories";
 import { NO_APPROVAL_STATUS } from "./constants";
-import { PAST_DATES } from "./WeekRow.fixtures";
+import { PAST_DATES, TODAY } from "./WeekRow.fixtures";
 
 const meta = {
   ...visual,
@@ -17,20 +17,47 @@ type Story = StoryObj<typeof meta>;
 const toggle = (canvasElement: HTMLElement) =>
   within(canvasElement).getByRole("button", { name: "Toggle This Week" });
 
-export const RowClickToggles: Story = {
+export const ToggleCollapses: Story = {
   play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "true",
     );
-    await userEvent.click(canvas.getByText("This Week"));
+    await userEvent.click(toggle(canvasElement));
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "false",
     );
     await expect(args["onUpdate:collapsed"]).toHaveBeenLastCalledWith(true);
-    await userEvent.click(canvas.getByText("This Week"));
+    await userEvent.click(toggle(canvasElement));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  },
+};
+
+export const RowClickToggles: Story = {
+  play: async ({ canvasElement }) => {
+    const label = toggle(canvasElement)
+      .getAttribute("aria-label")!
+      .replace("Toggle ", "");
+    await userEvent.click(within(canvasElement).getByText(label));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await userEvent.click(within(canvasElement).getByText(label));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    // Controls inside the row act on their own and leave it as it is.
+    await userEvent.click(
+      within(canvasElement).getByRole("button", {
+        name: "Submit for approval",
+      }),
+    );
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "true",
@@ -147,10 +174,10 @@ export const NoStatusHidesBadgeAndAction: Story = {
 
 export const MarksTodayInThisWeek: Story = {
   play: async ({ canvasElement }) => {
-    const today = within(canvasElement)
-      .getByText("4")
-      .closest("[aria-current]");
-    await expect(today).toHaveAttribute("aria-current", "date");
+    await expect(within(canvasElement).getByText(TODAY)).toHaveAttribute(
+      "aria-current",
+      "date",
+    );
   },
 };
 

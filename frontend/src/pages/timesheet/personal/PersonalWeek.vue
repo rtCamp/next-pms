@@ -51,18 +51,19 @@ function toggleImport() {
   else importLikedTasks(timesheet.likedTasks);
 }
 
-function submitForApproval() {
+function submitForApproval(hours: { total: number; expected: number }) {
   dialogs.openSubmitApproval({
     startDate: props.week.start_date,
     endDate: props.week.end_date,
-    totalHours: props.week.total_hours,
+    totalHours: hours.total,
+    expectedHours: hours.expected,
   });
 }
 </script>
 
 <template>
   <WeekGroup
-    class="pl-3"
+    :level="0"
     :label="week.label ?? week.key"
     :dates="week.dates"
     :status="week.status"
@@ -87,7 +88,7 @@ function submitForApproval() {
     >
       <TotalRow
         v-if="!hideTotalRow"
-        class="pl-7.5"
+        :level="1"
         :levels="['Projects', 'Tasks']"
         :total-time-entries="totalCells"
         :total-hours="totalHours"
@@ -100,7 +101,7 @@ function submitForApproval() {
       <ProjectGroup
         v-for="project in projects"
         :key="project.project"
-        class="pl-7.5"
+        :level="1"
         :label="project.projectName || project.project"
         :dates="week.dates"
         :tasks="project.tasks"
@@ -120,7 +121,7 @@ function submitForApproval() {
         <PersonalTaskRow
           v-for="(task, taskKey) in project.tasks"
           :key="taskKey"
-          class="pl-13.5"
+          :level="2"
           :dates="week.dates"
           :task-key="String(taskKey)"
           :task="task"
@@ -133,7 +134,8 @@ function submitForApproval() {
         />
       </ProjectGroup>
       <TimeOffWeekRow
-        class="mt-3 pl-7.5"
+        class="mt-3"
+        :level="1"
         :dates="week.dates"
         :leaves="leaves"
         :holidays="holidays"

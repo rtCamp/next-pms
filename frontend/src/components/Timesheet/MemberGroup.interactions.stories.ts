@@ -26,7 +26,7 @@ export const StartsCollapsedAndExpands: Story = {
     await expect(canvas.queryByText("Bug triage")).toBeNull();
     await userEvent.click(toggle(canvasElement));
     await expect(canvas.getByText("Bug triage")).toBeVisible();
-    await expect(canvas.getByText("Time-off")).toBeVisible();
+    await expect(canvas.getByText("Time off")).toBeVisible();
   },
 };
 

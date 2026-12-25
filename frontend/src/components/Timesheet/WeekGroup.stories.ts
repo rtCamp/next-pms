@@ -20,11 +20,13 @@ import {
   TRIAGE_TASK,
   WEEK_DATES,
 } from "./WeekGroup.fixtures";
+import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/WeekGroup",
   component: WeekGroup,
   tags: ["autodocs"],
+  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     label: "Dec 29 - Jan 4, 2026",

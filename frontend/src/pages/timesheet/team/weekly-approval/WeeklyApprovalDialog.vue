@@ -243,7 +243,7 @@ const fade = {
           class="fixed inset-2.5 z-50 ml-auto flex max-w-120 flex-col rounded-7 bg-surface-elevation-1 shadow-xl outline-none"
         >
           <div
-            class="flex items-center justify-between gap-3 border-b border-outline-gray-1 px-3.5 py-4"
+            class="flex items-center justify-between gap-3 border-b border-outline-gray-1 px-4 py-4"
           >
             <div class="min-w-0">
               <div class="flex items-center gap-3">
@@ -280,9 +280,11 @@ const fade = {
           </div>
 
           <div class="min-h-0 flex-1 overflow-y-auto">
-            <div v-if="weeklyRejectionReason" class="space-y-1 p-4 text-base">
-              <p class="font-medium text-ink-red-8">Weekly Rejection Reason:</p>
-              <p class="whitespace-pre-line text-ink-red-5">
+            <div v-if="weeklyRejectionReason" class="space-y-1 p-4">
+              <p class="text-base-medium text-ink-red-8">
+                Weekly rejection reason
+              </p>
+              <p class="whitespace-pre-line text-p-base text-ink-red-5">
                 {{ weeklyRejectionReason }}
               </p>
             </div>
@@ -292,7 +294,7 @@ const fade = {
               class="border-b border-outline-gray-1 last:border-b-0"
             >
               <div
-                class="flex items-center justify-between gap-2 bg-surface-gray-2 px-3.5 py-3"
+                class="flex items-center justify-between gap-2 bg-surface-gray-2 px-4 py-3"
               >
                 <button
                   type="button"
@@ -351,7 +353,7 @@ const fade = {
           </div>
 
           <div
-            class="flex items-center justify-between gap-2 border-t border-outline-gray-1 p-3.5"
+            class="flex items-center justify-between gap-2 border-t border-outline-gray-1 p-4"
           >
             <Button
               theme="red"
