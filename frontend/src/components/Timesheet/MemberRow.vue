@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { Avatar, Badge } from "frappe-ui";
 import { ListCell, ListRow } from "frappe-ui/list";
 import RowToggle from "./RowToggle.vue";
+import { useRowClickToggle } from "./useRowClickToggle";
 import StatusActionButton from "./StatusActionButton.vue";
 import TimeCell from "./TimeCell.vue";
 import {
@@ -24,6 +25,7 @@ const props = withDefaults(defineProps<MemberRowProps>(), {
 });
 
 const collapsed = defineModel<boolean>("collapsed", { default: false });
+useRowClickToggle("row", () => (collapsed.value = !collapsed.value));
 
 const emit = defineEmits<{
   /** The member's status button was pressed. */
@@ -36,7 +38,7 @@ const shownStatus = computed(() => toApprovalStatus(props.status));
 </script>
 
 <template>
-  <ListRow :class="ROW_CLASS">
+  <ListRow ref="row" :class="[ROW_CLASS, 'cursor-pointer']">
     <ListCell :class="['min-w-0 gap-2', INDENT_CLASS[level]]">
       <RowToggle v-model:collapsed="collapsed" :label="`Toggle ${label}`" />
       <Avatar :image="avatarUrl" :label="label" shape="circle" size="xs" />

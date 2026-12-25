@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ListCell, ListRow } from "frappe-ui/list";
 import RowToggle from "./RowToggle.vue";
+import { useRowClickToggle } from "./useRowClickToggle";
 import TimeCell from "./TimeCell.vue";
 import {
   ACTION_CELL_CLASS,
@@ -18,6 +19,7 @@ withDefaults(defineProps<ProjectRowProps>(), {
 });
 
 const collapsed = defineModel<boolean>("collapsed", { default: false });
+useRowClickToggle("row", () => (collapsed.value = !collapsed.value));
 
 const emit = defineEmits<{
   /** A day's add-time button was pressed; `date` is the cell's `date`. */
@@ -31,7 +33,7 @@ defineSlots<{
 </script>
 
 <template>
-  <ListRow :class="ROW_CLASS">
+  <ListRow ref="row" :class="[ROW_CLASS, 'cursor-pointer']">
     <ListCell :class="['min-w-0 gap-2 text-ink-gray-8', INDENT_CLASS[level]]">
       <RowToggle v-model:collapsed="collapsed" :label="`Toggle ${label}`" />
       <span class="flex shrink-0 items-center">

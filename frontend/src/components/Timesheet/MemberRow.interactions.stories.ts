@@ -36,6 +36,24 @@ export const ToggleCollapses: Story = {
   },
 };
 
+export const RowClickToggles: Story = {
+  play: async ({ canvasElement }) => {
+    const label = toggle(canvasElement)
+      .getAttribute("aria-label")!
+      .replace("Toggle ", "");
+    await userEvent.click(within(canvasElement).getByText(label));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await userEvent.click(within(canvasElement).getByText(label));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  },
+};
+
 export const KeyboardToggles: Story = {
   play: async ({ canvasElement }) => {
     toggle(canvasElement).focus();

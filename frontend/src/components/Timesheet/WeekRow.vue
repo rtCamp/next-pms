@@ -4,6 +4,7 @@ import { Badge } from "frappe-ui";
 import { ListCell, ListRow } from "frappe-ui/list";
 import { ApprovalStatus } from "@/components/ApprovalStatus";
 import RowToggle from "./RowToggle.vue";
+import { useRowClickToggle } from "./useRowClickToggle";
 import StatusActionButton from "./StatusActionButton.vue";
 import {
   ACTION_CELL_CLASS,
@@ -27,6 +28,7 @@ const props = withDefaults(defineProps<WeekRowProps>(), {
 });
 
 const collapsed = defineModel<boolean>("collapsed", { default: false });
+useRowClickToggle("row", () => (collapsed.value = !collapsed.value));
 
 const emit = defineEmits<{
   /** The week's submit or resubmit button was pressed. */
@@ -48,7 +50,7 @@ const actionIconClass = computed(() =>
 </script>
 
 <template>
-  <ListRow :class="[ROW_CLASS, 'bg-surface-gray-1']">
+  <ListRow ref="row" :class="[ROW_CLASS, 'cursor-pointer bg-surface-gray-1']">
     <ListCell :class="['min-w-0 gap-2', INDENT_CLASS[level]]">
       <RowToggle v-model:collapsed="collapsed" :label="`Toggle ${label}`" />
       <span class="truncate text-base-medium text-ink-gray-8">
