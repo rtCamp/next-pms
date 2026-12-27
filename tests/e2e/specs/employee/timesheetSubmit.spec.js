@@ -182,6 +182,8 @@ test.describe("Employee: Submit a week for approval", () => {
 
     try {
       await weeks.goto();
+      // The page loads four weeks at a time; the filter brings this one up.
+      await weeks.filterByDate(dateInWeek(5, "Mon"), dateInWeek(5, "Sun"));
       await weeks.expandWeek(label);
       await weeks.submitButton(label).click();
       await weeks.submitDialog.waitFor();
