@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
-import { expect, userEvent } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 import ReleaseCard from "./ReleaseCard.vue";
 import meta, { Latest, Older } from "./ReleaseCard.stories";
 
@@ -25,7 +25,7 @@ export const LatestIsOpen: Story = {
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(canvas.queryByText("New features")).toBeNull();
+    await waitFor(() => expect(canvas.queryByText("New features")).toBeNull());
   },
 };
 
@@ -40,12 +40,14 @@ export const OlderToggles: Story = {
 
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(
-      canvas.getByRole("heading", { level: 3, name: "Improvements" }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("heading", { level: 3, name: "Improvements" }),
+      ).toBeVisible(),
+    );
 
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(canvas.queryByText("Improvements")).toBeNull();
+    await waitFor(() => expect(canvas.queryByText("Improvements")).toBeNull());
   },
 };

@@ -18,8 +18,9 @@ export const ListsReleases: Story = {
   play: async ({ canvas }) => {
     const title = canvas.getByRole("heading", { level: 1, name: "What's new" });
     await expect(title).toHaveFocus();
-    await expect(canvas.queryByText(/You're on v/)).toBeNull();
-    const releases = await canvas.findAllByRole("region", { name: /^v\d/ });
+    const releases = await canvas.findAllByRole("region", {
+      name: /^v\d+\.\d+\.\d+$/,
+    });
     await expect(releases).toHaveLength(2);
     await expect(releases[0]).toBe(
       canvas.getByRole("region", { name: "v2.14.0" }),

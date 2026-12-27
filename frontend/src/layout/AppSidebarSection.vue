@@ -61,7 +61,6 @@ const bodyId = useId();
         <hr class="w-full border-t border-outline-gray-2" />
       </div>
     </div>
-    <!-- The same slide as stock SidebarSection. -->
     <Transition
       enter-active-class="duration-300 ease-in"
       leave-active-class="duration-300 ease-[cubic-bezier(0,1,0.5,1)]"

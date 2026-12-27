@@ -48,7 +48,7 @@ onMounted(() => title.value?.focus());
       <div
         v-for="index in 2"
         :key="index"
-        class="flex flex-col gap-3 rounded-6 border border-outline-gray-1 px-5 py-4"
+        class="flex flex-col gap-3 rounded-6 border border-outline-gray-1 px-4 py-3"
       >
         <Skeleton class="h-5 w-40" />
         <Skeleton class="h-4 w-full" />
