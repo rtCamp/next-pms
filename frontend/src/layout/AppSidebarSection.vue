@@ -44,7 +44,7 @@ watch(
     <div
       v-if="sidebarCollapsed"
       aria-hidden="true"
-      class="flex h-7 items-center px-2"
+      class="flex h-7 items-center"
     >
       <hr class="w-full border-t border-outline-gray-2" />
     </div>
