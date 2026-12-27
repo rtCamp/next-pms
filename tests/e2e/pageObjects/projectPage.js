@@ -29,7 +29,8 @@ export class ProjectPage {
     this.page = page;
 
     //Search bar on project page
-    this.searchBar = page.getByRole("textbox", { name: "Search project" });
+    // type="search", so its role is searchbox.
+    this.searchBar = page.getByRole("searchbox", { name: "Search projects" });
     //List of projects displayed in the project table
     // Scoped to project links only - the Project manager / Lead engineer cells
     // also render links (to /desk/user/<email>) inside the same table.
@@ -38,7 +39,8 @@ export class ProjectPage {
       .locator('a[href^="/next-pms/projects/"]');
 
     //Filter panel - a query-builder: "Where <Field> <Operator> <Value>"
-    this.filterButton = page.getByRole("button", { name: "Filter" }).first();
+    // Anchored, so it doesn't match the toolbar's "Clear filters".
+    this.filterButton = page.getByRole("button", { name: /^Filter/ }).first();
     this.clearAllFiltersButton = page.getByRole("button", {
       name: "Clear all filters",
     });
@@ -48,7 +50,9 @@ export class ProjectPage {
     this.filterValueInput = page.getByPlaceholder("Value");
 
     //Currency has its own combobox, outside the query-builder
-    this.currencySearchBar = page.getByPlaceholder("Currency");
+    // By role: the filter's invisible sizing copies share the placeholder, but are
+    // aria-hidden.
+    this.currencySearchBar = page.getByRole("combobox", { name: "Currency" });
     this.currencyClearButton = page.getByRole("button", {
       name: "Clear currency",
     });
@@ -79,7 +83,9 @@ export class ProjectPage {
 
     // Locator for the empty state. The list has no cell roles any more and the
     // wording is "No projects found.", or "No projects match these filters" when filtered.
-    this.noResultsCell = page.getByText(/no projects (found|match these filters)/i);
+    this.noResultsCell = page.getByText(
+      /no projects (found|match these filters)/i,
+    );
 
     //More Actions
     this.moreActionsButton = page.getByRole("button", { name: "More Actions" });
@@ -681,7 +687,7 @@ export class ProjectPage {
     });
   }
 
-  /** Header clicks sort descending first, then flip the direction. */
+  /** Header clicks sort ascending, then descending, then clear the sort. */
   async clickHeader(label) {
     await this.columnHeader(label)
       .getByRole("button", { name: label, exact: true })
