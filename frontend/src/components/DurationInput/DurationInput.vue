@@ -170,7 +170,6 @@ function onKeydown(event: KeyboardEvent) {
         :aria-valuetext="formatHoursBalance(previewHours)"
         :aria-invalid="error ? true : undefined"
         @update:model-value="onSliderChange"
-        @value-commit="endDrag"
         @pointerdown.capture="startDrag"
         @pointerup="endDrag"
         @pointercancel="endDrag"
@@ -185,7 +184,7 @@ function onKeydown(event: KeyboardEvent) {
         </span>
         <TextInput
           :id="inputId"
-          class="col-start-1 row-start-1 w-0 min-w-full tabular-nums"
+          class="col-start-1 row-start-1 w-0 min-w-full [&_[data-slot=control]]:tabular-nums"
           :model-value="inputValue"
           :size="size"
           :variant="variant"

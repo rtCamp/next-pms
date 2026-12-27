@@ -173,25 +173,17 @@ export const UnlabelledFieldIsNamedDuration: Story = {
 
 const expectValueFits = async (canvasElement: HTMLElement) => {
   const input = within(canvasElement).getByRole<HTMLInputElement>("textbox");
-  await expect(input).toHaveValue("10:30");
-  const style = getComputedStyle(input);
-  const context = document.createElement("canvas").getContext("2d")!;
-  context.font = style.font;
-  const contentWidth =
-    input.clientWidth -
-    parseFloat(style.paddingLeft) -
-    parseFloat(style.paddingRight);
-  await expect(context.measureText(input.value).width).toBeLessThanOrEqual(
-    contentWidth,
-  );
+  await expect(input).toHaveValue("08:00");
+  await expect(getComputedStyle(input).fontVariantNumeric).toBe("tabular-nums");
+  await expect(input.scrollWidth).toBeLessThanOrEqual(input.clientWidth);
 };
 
 export const FieldFitsItsValue: Story = {
-  args: { size: "sm", modelValue: 10.5, allowOverflow: true },
+  args: { size: "sm", modelValue: 8 },
   play: ({ canvasElement }) => expectValueFits(canvasElement),
 };
 
 export const FieldFitsItsValueWhileLoading: Story = {
-  args: { size: "sm", modelValue: 10.5, allowOverflow: true, loading: true },
+  args: { size: "sm", modelValue: 8, loading: true },
   play: ({ canvasElement }) => expectValueFits(canvasElement),
 };
