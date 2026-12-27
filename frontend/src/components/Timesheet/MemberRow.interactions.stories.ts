@@ -155,3 +155,25 @@ export const NoneStatusHidesBadgeAndAction: Story = {
     ).toBeNull();
   },
 };
+
+export const FilledCellsShowWholeHours: Story = {
+  args: {
+    timeEntries: PARTIAL_WEEK.map((day, index) =>
+      index === 0 ? { ...day, time: "08:00" } : day,
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    // Measure in the app's font: it swaps in after the first render.
+    await document.fonts.load("500 14px InterVar");
+    const hours = within(canvasElement).getByText("08:00");
+    // scrollWidth rounds to whole pixels, which hides a fraction of a digit clipped.
+    await expect(hours.getBoundingClientRect().width).toBeLessThanOrEqual(
+      hours.parentElement!.getBoundingClientRect().width,
+    );
+    // The day tracks are a fixed width, so a cell that fits its track keeps the columns lined up.
+    const cell = within(canvasElement).getByRole("button", { name: "08:00" });
+    await expect(cell.getBoundingClientRect().width).toBeLessThanOrEqual(
+      cell.parentElement!.getBoundingClientRect().width,
+    );
+  },
+};
