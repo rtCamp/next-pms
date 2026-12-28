@@ -2,11 +2,13 @@ import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import { fn } from "storybook/test";
 import TotalRow from "./TotalRow.vue";
 import { LEVELS, TOTAL_WEEK } from "./TotalRow.fixtures";
+import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/TotalRow",
   component: TotalRow,
   tags: ["autodocs"],
+  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     levels: LEVELS,

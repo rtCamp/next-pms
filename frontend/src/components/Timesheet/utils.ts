@@ -217,6 +217,8 @@ export interface WeekTotals {
   hoursPerDay: number[];
   /** Hours expected a day. */
   dailyHours: number;
+  /** Hours expected in the week. */
+  expected: number;
   /** Colour of the week's total against the hours expected. */
   theme: TotalHoursTheme;
 }
@@ -238,6 +240,7 @@ export function computeWeekTotals({
     );
   });
   const total = hoursPerDay.reduce((sum, hours) => sum + hours, 0);
+  const expected = weeklyExpectedHours(workingHour, workingFrequency);
   return {
     total,
     cells: dates.map((date, index) => ({
@@ -247,10 +250,8 @@ export function computeWeekTotals({
     })),
     hoursPerDay,
     dailyHours,
-    theme:
-      TOTAL_HOURS_THEME[
-        compareHours(total, weeklyExpectedHours(workingHour, workingFrequency))
-      ],
+    expected,
+    theme: TOTAL_HOURS_THEME[compareHours(total, expected)],
   };
 }
 

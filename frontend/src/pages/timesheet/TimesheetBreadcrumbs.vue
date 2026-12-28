@@ -39,19 +39,21 @@ const viewOptions = computed(() =>
     <Dropdown v-if="canReview" :options="viewOptions" align="start">
       <button
         type="button"
-        class="flex items-center gap-1 rounded-4 px-0.5 py-1 text-lg-medium text-ink-gray-9 hover:bg-surface-gray-2"
+        class="flex min-w-0 items-center gap-1 rounded-4 px-0.5 py-1 text-lg-medium text-ink-gray-9 hover:bg-surface-gray-2"
       >
-        <span :class="[activeView.icon, 'size-4']" aria-hidden="true" />
-        {{ activeView.label }}
-        <span class="lucide-chevron-down size-4" aria-hidden="true" />
+        <span
+          :class="[activeView.icon, 'size-4 shrink-0']"
+          aria-hidden="true"
+        />
+        <span class="truncate">{{ activeView.label }}</span>
+        <span class="lucide-chevron-down size-4 shrink-0" aria-hidden="true" />
       </button>
     </Dropdown>
     <span
       v-else
-      class="flex items-center gap-1 px-0.5 py-1 text-lg-medium text-ink-gray-9"
       aria-current="page"
+      class="truncate px-0.5 py-1 text-lg-medium text-ink-gray-9"
     >
-      <span :class="[activeView.icon, 'size-4']" aria-hidden="true" />
       {{ activeView.label }}
     </span>
   </nav>

@@ -93,4 +93,14 @@ module.exports = {
       SubmitReviewer: { managed: false, user: { roles: ["Projects User"] } },
     },
   },
+  // One hour in a week the case books and clears itself: too short to send.
+  TC425: {
+    ...project("TC425", "Project", "", process.env.EMP_EMAIL),
+    payloadCreateTask: {
+      subject: "TC425 task",
+      project: "filled-automatically-from-createProjects",
+      description: "Task for TC425 created through automation",
+    },
+    payloadDeleteTask: { taskID: "filled-automatically-from-createTasks" },
+  },
 };
