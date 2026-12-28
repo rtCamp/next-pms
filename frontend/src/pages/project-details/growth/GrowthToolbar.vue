@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { Button, Select } from "frappe-ui";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
+import FitToOptions from "@/pages/project-details/shared/FitToOptions.vue";
 import { SortSelector } from "@/components/SortSelector";
 import { GROWTH_SORT_FIELDS } from "./constants";
 import { nameFilterOptions } from "./growth";
@@ -44,20 +45,32 @@ const categoryOptions = computed(() =>
         />
         <InfoHoverCard :help="GROWTH_HELP.owners" />
       </div>
-      <Select
-        v-model="filters.status"
-        class="w-32 text-ink-gray-7"
-        :options="statusOptions"
-        placeholder="Status"
-        aria-label="Status"
-      />
-      <Select
-        v-model="filters.category"
-        class="w-36 text-ink-gray-7"
-        :options="categoryOptions"
-        placeholder="Category"
-        aria-label="Category"
-      />
+      <FitToOptions
+        v-slot="{ sizer, value }"
+        :values="[undefined, ...statusOptions.map((option) => option.value)]"
+      >
+        <Select
+          :model-value="sizer ? value : filters.status"
+          :class="['text-ink-gray-7', !sizer && 'w-full']"
+          :options="statusOptions"
+          placeholder="Status"
+          aria-label="Status"
+          @update:model-value="filters.status = String($event ?? '')"
+        />
+      </FitToOptions>
+      <FitToOptions
+        v-slot="{ sizer, value }"
+        :values="[undefined, ...categoryOptions.map((option) => option.value)]"
+      >
+        <Select
+          :model-value="sizer ? value : filters.category"
+          :class="['text-ink-gray-7', !sizer && 'w-full']"
+          :options="categoryOptions"
+          placeholder="Category"
+          aria-label="Category"
+          @update:model-value="filters.category = String($event ?? '')"
+        />
+      </FitToOptions>
       <Button
         v-if="hasActiveFilters"
         variant="ghost"

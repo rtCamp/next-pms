@@ -17,7 +17,7 @@ export const RISK_STATUSES = [
 ] as const;
 export const RISK_LEVELS = ["Low", "Medium", "High"] as const;
 
-/** The status that moves a risk to the "Mitigated Risk" group. */
+/** The status that moves a risk to the "Mitigated risk" group. */
 export const MITIGATED_STATUS = "Mitigated";
 
 /** Each status's dot colour. */
@@ -39,18 +39,17 @@ export type RiskColumnKey =
   | "mitigated_on";
 
 export const OPEN_RISK_COLUMNS: GroupColumn<RiskColumnKey>[] = [
-  { key: "risk_category", label: "Risk category", width: "128px", flex: 1 },
-  { key: "summary", label: "Risk Summary", width: "264px", flex: 4 },
-  { key: "risk_owner", label: "Risk owner", width: "140px", flex: 0 },
-  // Fits the label, which InterVar sets 2px wider than Inter.
-  { key: "risk_level", label: "Risk level", width: "80px", flex: 0 },
-  { key: "status", label: "Status", width: "120px", flex: 1 },
-  { key: "creation", label: "Created on", width: "110px", flex: 0 },
+  { key: "risk_category", label: "Risk category", track: "minmax(0,1.2fr)" },
+  { key: "summary", label: "Risk summary", track: "minmax(0,3fr)" },
+  { key: "risk_owner", label: "Risk owner", track: "minmax(0,1.4fr)" },
+  { key: "risk_level", label: "Risk level", track: "minmax(0,1fr)" },
+  { key: "status", label: "Status", track: "minmax(0,1.2fr)" },
+  { key: "creation", label: "Created on", track: "minmax(0,1fr)" },
 ];
 
 export const MITIGATED_RISK_COLUMNS: GroupColumn<RiskColumnKey>[] = [
   ...OPEN_RISK_COLUMNS,
-  { key: "mitigated_on", label: "Mitigated on", width: "110px", flex: 0 },
+  { key: "mitigated_on", label: "Mitigated on", track: "minmax(0,1fr)" },
 ];
 
 export const RISK_SORT_FIELDS: SortField[] = [

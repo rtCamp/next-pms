@@ -37,13 +37,12 @@ export interface UpdateLogRow {
   note?: string | null;
 }
 
-/** A column of a group list: a fixed minimum width that grows by `flex`. */
+/** A column of a group list. */
 export interface GroupColumn<Key extends string = string> {
   key: Key;
   label: string;
-  /** CSS length, e.g. `"128px"`. */
-  width: string;
-  flex: number;
+  /** Grid track, e.g. `"minmax(0,1fr)"`. */
+  track: string;
   /** A hover card beside the column's label. */
   help?: FieldHelp;
 }

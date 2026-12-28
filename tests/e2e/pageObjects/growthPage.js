@@ -18,10 +18,10 @@ export class GrowthPage {
       exact: true,
     });
     this.openHeading = page.getByRole("heading", {
-      name: /^Open Growth Initiatives/,
+      name: /^Open growth initiatives/,
     });
     this.closedHeading = page.getByRole("heading", {
-      name: /^Closed Growth Initiatives/,
+      name: /^Closed growth initiatives/,
     });
 
     // Create, edit and update all open in the last dialog on the page.
@@ -71,12 +71,10 @@ export class GrowthPage {
   }
 
   row(activity) {
-    return this.item(activity).locator(
-      "xpath=ancestor::div[contains(@class,'border-b')][1]",
-    );
+    return this.item(activity).locator("xpath=ancestor::*[@role='row'][1]");
   }
 
-  /** The number in the "Open Growth Initiatives N" heading. */
+  /** The number in the "Open growth initiatives N" heading. */
   async openCount() {
     return this.count(this.openHeading);
   }
@@ -94,7 +92,7 @@ export class GrowthPage {
   /** The Closed list can start collapsed; expand it only when it is. */
   async expandClosed() {
     const toggle = this.page.getByRole("button", {
-      name: /^Closed Growth Initiatives/,
+      name: /^Closed growth initiatives/,
     });
     if ((await toggle.first().getAttribute("aria-expanded")) === "false") {
       await toggle.first().click();
@@ -193,7 +191,7 @@ export class GrowthPage {
     await this.addUpdateButton.click();
     if (status) await this.choose("Status", status);
     if (closedStatus) await this.choose("Closed status", closedStatus);
-    if (priority) await this.choose("Priority for Client", priority);
+    if (priority) await this.choose("Priority for client", priority);
     if (note) {
       await this.field("Note").locator("[contenteditable]").first().fill(note);
     }

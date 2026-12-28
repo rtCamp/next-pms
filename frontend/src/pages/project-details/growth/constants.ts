@@ -30,26 +30,22 @@ export type GrowthColumnKey =
 const ACTIVITY: GroupColumn<GrowthColumnKey> = {
   key: "activity",
   label: "Activity",
-  width: "220px",
-  flex: 3,
+  track: "minmax(0,2.5fr)",
 };
 const CATEGORY: GroupColumn<GrowthColumnKey> = {
   key: "category",
   label: "Category",
-  width: "128px",
-  flex: 1,
+  track: "minmax(0,1.2fr)",
 };
 const OWNER: GroupColumn<GrowthColumnKey> = {
   key: "activity_owner",
   label: "Owner",
-  width: "140px",
-  flex: 0,
+  track: "minmax(0,1.4fr)",
 };
 const LAST_UPDATED: GroupColumn<GrowthColumnKey> = {
   key: "modified",
-  label: "Last Updated Date",
-  width: "150px",
-  flex: 0,
+  label: "Last updated date",
+  track: "minmax(0,1.5fr)",
 };
 
 export const OPEN_GROWTH_COLUMNS: GroupColumn<GrowthColumnKey>[] = [
@@ -57,11 +53,10 @@ export const OPEN_GROWTH_COLUMNS: GroupColumn<GrowthColumnKey>[] = [
   CATEGORY,
   {
     key: "client_priority",
-    label: "Priority for Client",
-    width: "128px",
-    flex: 0,
+    label: "Priority for client",
+    track: "minmax(0,1.2fr)",
   },
-  { key: "status", label: "Status", width: "120px", flex: 1 },
+  { key: "status", label: "Status", track: "minmax(0,1.2fr)" },
   OWNER,
   LAST_UPDATED,
 ];
@@ -73,9 +68,8 @@ export const CLOSED_GROWTH_COLUMNS: GroupColumn<GrowthColumnKey>[] = [
   LAST_UPDATED,
   {
     key: "closed_status",
-    label: "Closed Status",
-    width: "120px",
-    flex: 1,
+    label: "Closed status",
+    track: "minmax(0,1.2fr)",
     help: GROWTH_HELP.closedStatus,
   },
 ];
@@ -85,7 +79,7 @@ export const GROWTH_SORT_FIELDS: SortField[] = [
   { field: "activity", label: "Activity" },
   { field: "status", label: "Status" },
   { field: "category", label: "Category" },
-  { field: "client_priority", label: "Priority for Client" },
+  { field: "client_priority", label: "Priority for client" },
 ];
 
 export const DEFAULT_GROWTH_SORT: SortState = {

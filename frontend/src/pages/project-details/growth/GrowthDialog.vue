@@ -174,11 +174,7 @@ async function submit(another: boolean) {
     </div>
     <ErrorMessage v-else-if="readError" :message="errorMessage(readError)" />
     <!-- The dialog is capped at 70vh plus its footer; the title takes the 92px here. -->
-    <ScrollArea
-      v-else
-      class="-mx-1 -mt-2"
-      viewport-class="max-h-[calc(70vh-92px)] px-1"
-    >
+    <ScrollArea v-else viewport-class="max-h-[calc(70vh-92px)] px-1">
       <form class="space-y-4" novalidate @submit.prevent="submit(false)">
         <TextInput
           v-model="form.activity"
@@ -221,7 +217,7 @@ async function submit(another: boolean) {
           />
         </div>
         <template v-if="isEdit">
-          <DisabledField label="Priority for Client">
+          <DisabledField label="Priority for client">
             <GrowthPriorityPill
               v-if="editingDoc?.client_priority"
               :priority="editingDoc.client_priority"
@@ -245,7 +241,7 @@ async function submit(another: boolean) {
           <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- frappe-ui's Select renders a <label> from `label` -->
           <Select
             v-model="form.client_priority"
-            label="Priority for Client"
+            label="Priority for client"
             size="md"
             variant="outline"
             :options="PRIORITY_OPTIONS"
