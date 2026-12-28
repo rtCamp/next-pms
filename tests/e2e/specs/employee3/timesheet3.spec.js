@@ -3,7 +3,19 @@ import path from "path";
 import { TimesheetPage } from "../../pageObjects/timesheetPage";
 import * as allure from "allure-js-commons";
 import { readJSONFile } from "../../utils/fileUtils";
-import { durationToSeconds, secondsToDuration } from "../../utils/dateUtils";
+import { findProjectId } from "../../utils/testCase";
+import {
+  durationToSeconds,
+  getDateForWeekday,
+  getFormattedDate,
+  secondsToDuration,
+} from "../../utils/dateUtils";
+import { createTimesheet } from "../../utils/api/timesheetRequests";
+import {
+  cancelDocument,
+  deleteDocument,
+  getDocList,
+} from "../../utils/api/apiClient";
 
 //Add type hints to help VS Code recognize TimesheetPage
 /** @type {TimesheetPage} */
@@ -87,21 +99,64 @@ test.describe("Employee3 : Timesheet", () => {
     expect(cellText).toContain("-");
   });
 
-  test("TC7: Submit the weekly timesheet ", async ({ page }) => {
+  test("TC7: Submit the weekly timesheet ", async ({ page, jsonDir }) => {
     allure.story("Timesheet");
+    const TC7data = (await readJSONFile(path.join(jsonDir, "TC7.json"))).TC7;
+    const { task, employee } = TC7data.payloadCreateTimesheet;
 
-    // Submit timesheet
-    await timesheetPage.submitTimesheet();
+    const project = await findProjectId(TC7data.payloadCreateProject);
+    const days = ["Tue", "Wed", "Thu", "Fri"].map((day) =>
+      getFormattedDate(getDateForWeekday(day)),
+    );
+    const clear = async () => {
+      const filled = await getDocList(
+        "Timesheet",
+        [
+          ["employee", "=", employee],
+          ["parent_project", "=", project],
+          ["start_date", "in", days],
+        ],
+        { fields: ["name", "docstatus"] },
+      );
+      for (const { name, docstatus } of filled) {
+        if (docstatus === 1) await cancelDocument("Timesheet", name);
+        await deleteDocument("Timesheet", name);
+      }
+    };
+    await clear();
 
-    // Reload page to ensure changes are reflected
-    await page.reload({ waitUntil: "networkidle" });
+    try {
+      // A week short of its expected hours cannot be sent, so the rest of it is booked first.
+      // Most of these days are still ahead; the admin API user books them as the global seeding does.
+      for (const date of days) {
+        await createTimesheet(
+          {
+            task,
+            description: "<p>TC7 - fills the week to its expected hours.</p>",
+            hours: "8",
+            date,
+            employee,
+          },
+          "admin",
+        );
+      }
+      await page.reload();
 
-    // Get timesheet status
-    const status = await timesheetPage.getTimesheetStatus();
+      // Submit timesheet
+      await timesheetPage.submitTimesheet();
 
-    // Assertions
-    // The app renders "Approval pending" - matched case-insensitively so a
-    // capitalisation tweak in the UI does not fail a behavioural test.
-    expect(status).toMatch(/^approval pending$/i);
+      // Reload page to ensure changes are reflected
+      await page.reload({ waitUntil: "networkidle" });
+
+      // Get timesheet status
+      const status = await timesheetPage.getTimesheetStatus();
+
+      // Assertions
+      // The app renders "Approval pending" - matched case-insensitively so a
+      // capitalisation tweak in the UI does not fail a behavioural test.
+      expect(status).toMatch(/^approval pending$/i);
+    } finally {
+      await clear();
+    }
   });
 });

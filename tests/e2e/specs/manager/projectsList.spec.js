@@ -47,11 +47,11 @@ test.describe("Manager: Projects list", () => {
     expect(starts).toContain("20");
   });
 
-  test("TC301: A search that matches no project shows 'No projects found.'", async () => {
+  test("TC301: A search that matches no project shows the no-match empty state", async () => {
     allure.story("Projects");
     await list.open({ search: `${SEARCH} no such project` });
     await expect(
-      list.page.getByText("No projects found.", { exact: true }),
+      list.page.getByText("No projects match these filters", { exact: true }),
     ).toBeVisible();
     await expect(list.projectListItems).toHaveCount(0);
   });
@@ -88,7 +88,7 @@ test.describe("Manager: Projects list", () => {
     await list.open({ search: GREEN });
     await list.choose(list.statusSelect, "Open");
     await expect(
-      list.page.getByText("No projects found.", { exact: true }),
+      list.page.getByText("No projects match these filters", { exact: true }),
     ).toBeVisible();
     await list.open({ search: RED, status: "Open" });
     await expect.poll(() => list.names()).toEqual([RED]);
@@ -195,7 +195,7 @@ test.describe("Manager: Projects list", () => {
     );
     const pinned = new URL(page.url()).searchParams.get("pinned");
 
-    await list.columnOptions("Client name").click();
+    await list.columnOptions("Client").click();
     const fourth = page.getByRole("menuitem", { name: "Pin column" });
     // Vue prints the limit under the disabled item instead of in a hover tooltip.
     await expect(fourth).toBeDisabled();
@@ -205,22 +205,27 @@ test.describe("Manager: Projects list", () => {
     expect(new URL(page.url()).searchParams.get("pinned")).toBe(pinned);
   });
 
-  test("TC310: A column header sorts the list, a second click reverses it, and Clear sort returns to Last Updated On", async ({
+  test("TC310: A column header sorts the list ascending, then descending, a third click clears it, and Clear sort returns to Last Updated On", async ({
     page,
   }) => {
     allure.story("Projects");
     await list.open({ search: SEARCH });
     await list.clickHeader("Project name");
+    await expect.poll(() => list.sortState("Project name")).toBe("ascending");
+    await expect(page).toHaveURL(/sortOrder=asc/);
+    const ascending = await list.projectOrder();
+    expect(ascending).toEqual([...ascending].sort());
+
+    await list.clickHeader("Project name");
     await expect.poll(() => list.sortState("Project name")).toBe("descending");
-    await expect(page).toHaveURL(/sortOrder=desc/);
     const descending = await list.projectOrder();
     expect(descending).toEqual([...descending].sort().reverse());
 
     await list.clickHeader("Project name");
-    await expect.poll(() => list.sortState("Project name")).toBe("ascending");
-    const ascending = await list.projectOrder();
-    expect(ascending).toEqual([...ascending].sort());
+    await expect.poll(() => list.sortState("Project name")).toBe("none");
+    await expect(page).not.toHaveURL(/sortField=/);
 
+    await list.clickHeader("Project name");
     await list.openSortMenu();
     await list.sortPanel.getByRole("button", { name: "Clear sort" }).click();
     await expect(page).not.toHaveURL(/sortField=/);

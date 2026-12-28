@@ -3,14 +3,17 @@ const LOCALES = { EUR: "de-DE", INR: "en-IN", USD: "en-US" };
 
 export const SYMBOLS = { EUR: "€", INR: "₹", USD: "$" };
 
-/** An amount as the app prints it, e.g. 200000 in INR is "₹2,00,000.00". */
-export const formatMoney = (amount, currency = "INR") =>
+/**
+ * An amount as the app prints it, e.g. 200000 in INR is "₹2,00,000.00".
+ * `wholeUnits` rounds to whole units, as the Projects list does: "₹2,00,000".
+ */
+export const formatMoney = (amount, currency = "INR", { wholeUnits } = {}) =>
   new Intl.NumberFormat(LOCALES[currency] ?? "en-IN", {
     style: "currency",
     currency,
     currencyDisplay: "symbol",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: wholeUnits ? 0 : 2,
+    maximumFractionDigits: wholeUnits ? 0 : 2,
   }).format(amount);
 
 /** The number inside a printed amount, e.g. "₹2,00,000.00" is 200000. */

@@ -25,6 +25,7 @@ import {
   useProjectColumns,
   type ColumnLayout,
 } from "../useProjectColumns";
+import { defaultCurrency } from "../useProjectFilters";
 import { BUILT_IN_VIEWS } from "./constants";
 import type { ProjectView } from "./types";
 
@@ -189,9 +190,16 @@ function createProjectViews() {
   const isDirty = computed(() => {
     const view = activeView.value;
     if (!view) return false;
-    const filtersDiffer = FILTER_PARAM_KEYS.some(
-      (key) => queryString(route.query[key]) !== savedFilterValue(view, key),
-    );
+    const filtersDiffer = FILTER_PARAM_KEYS.some((key) => {
+      const current = queryString(route.query[key]);
+      const saved = savedFilterValue(view, key);
+      // The page starts on the default currency, so a view saved without one isn't
+      // changed by it.
+      if (key === "currency" && !saved && current === defaultCurrency()) {
+        return false;
+      }
+      return current !== saved;
+    });
     const saved = savedLayout(view);
     const layoutDiffers =
       currentLayout.value.order.join(",") !== saved.order.join(",") ||

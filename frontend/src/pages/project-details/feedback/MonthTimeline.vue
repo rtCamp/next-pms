@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, useTemplateRef } from "vue";
-import { dayjs, Spinner } from "frappe-ui";
+import { dayjs } from "frappe-ui";
 import { TIMELINE_STEP_MONTHS } from "./constants";
 import { scoreClass } from "./feedback";
 import type { TimelineMonth } from "./types";
@@ -8,7 +8,6 @@ import type { TimelineMonth } from "./types";
 const props = defineProps<{
   months: TimelineMonth[];
   /** Shows a spinner in every pill, for the first load. */
-  loading: boolean;
   /** The selected month's key, `YYYY-MM`. */
   selected: string;
 }>();
@@ -118,18 +117,15 @@ onBeforeUnmount(() => observer?.disconnect());
             class="text-base-medium leading-tighter"
             :class="scoreClass(month.score, month.key === selected)"
           >
-            <Spinner v-if="loading" class="size-4" />
-            <template v-else>{{ month.score ?? "-" }}</template>
+            {{ month.score ?? "-" }}
           </span>
           <span
             v-if="month.month === 0"
             class="absolute -bottom-1.5 left-1/2 flex h-3 -translate-x-1/2 items-center justify-center rounded-4 bg-surface-base px-1"
           >
-            <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 9px year badge; the scale's smallest size is 11px -->
             <span
-              class="whitespace-nowrap text-[9px] leading-none text-ink-gray-5"
+              class="whitespace-nowrap text-2xs leading-none text-ink-gray-5"
             >
-              <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
               {{ month.year }}
             </span>
           </span>

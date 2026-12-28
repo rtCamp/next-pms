@@ -86,7 +86,7 @@ function confirmDelete() {
             :image="comment.authorImage || undefined"
           />
         </a>
-        <span class="truncate text-base font-medium text-ink-gray-7">
+        <span class="truncate text-base-medium text-ink-gray-7">
           {{ comment.authorName }}
         </span>
         <span class="shrink-0 text-base text-ink-gray-5">{{ status }}</span>
@@ -112,7 +112,7 @@ function confirmDelete() {
       @cancel="isEditing = false"
     />
     <div v-else class="rounded-6 bg-surface-gray-1 px-3 py-2">
-      <RichText :content="body" class="prose-sm text-ink-gray-7" />
+      <RichText :content="body" class="text-p-base text-ink-gray-7" />
     </div>
 
     <CommentActions

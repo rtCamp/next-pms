@@ -20,7 +20,7 @@ const rootAttrs = computed(() => {
 <template>
   <section v-bind="rootAttrs" :aria-label="title">
     <div class="flex items-center justify-between">
-      <h3 class="text-lg-medium leading-tighter text-ink-gray-8">
+      <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
         {{ title }}
       </h3>
       <slot name="actions" />

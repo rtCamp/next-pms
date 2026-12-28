@@ -136,13 +136,13 @@ export function growthGroups(
   return [
     {
       value: "open",
-      label: "Open Growth Initiatives",
+      label: "Open growth initiatives",
       columns: OPEN_GROWTH_COLUMNS,
       rows: items.filter((item) => !item.is_closed),
     },
     {
       value: "closed",
-      label: "Closed Growth Initiatives",
+      label: "Closed growth initiatives",
       columns: CLOSED_GROWTH_COLUMNS,
       rows: items.filter((item) => Boolean(item.is_closed)),
     },

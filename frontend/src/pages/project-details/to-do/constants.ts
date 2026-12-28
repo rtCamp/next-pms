@@ -31,13 +31,6 @@ export const STATUS_COLOR: Record<KnownTodoStatus, string> = {
   Cancelled: "text-ink-gray-4",
 };
 
-/** The row's done / reopen button darkens on hover, except for Closed and Cancelled. */
-export const STATUS_HOVER_COLOR: Partial<Record<KnownTodoStatus, string>> = {
-  Open: "hover:text-ink-gray-8",
-  Backlog: "hover:text-ink-gray-7",
-  "In Progress": "hover:text-ink-blue-6",
-};
-
 export const PRIORITY_DOT: Record<TodoPriority, string> = {
   Low: "bg-surface-green-7",
   Medium: "bg-surface-amber-7",

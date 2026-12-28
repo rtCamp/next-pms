@@ -53,17 +53,16 @@ const value = computed({
 <template>
   <MemberHoverCard :member="manager">
     <div
-      class="col-span-2 grid grid-cols-subgrid items-center gap-2"
+      class="flex w-full flex-col gap-1.5"
       :class="{ 'cursor-pointer': manager }"
     >
-      <span class="text-nowrap">{{ label }}</span>
-      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 12rem container query; no container-query plugin in the preset -->
+      <span class="text-xs text-ink-gray-5">{{ label }}</span>
       <Combobox
         v-model="value"
         v-model:query="query"
         v-model:open="open"
-        class="col-span-2 min-w-0 [@container(min-width:12rem)]:col-span-1"
-        variant="ghost"
+        class="w-full min-w-0"
+        variant="subtle"
         size="md"
         :options="options"
         :loading="lookup.loading || busy"
@@ -84,8 +83,7 @@ const value = computed({
           </p>
         </template>
       </Combobox>
-      <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
-      <p v-if="missingRole" class="col-span-2 text-sm text-ink-amber-7">
+      <p v-if="missingRole" class="text-sm text-ink-amber-7">
         Needs the {{ missingRole }} role to approve this project's timesheets.
       </p>
     </div>

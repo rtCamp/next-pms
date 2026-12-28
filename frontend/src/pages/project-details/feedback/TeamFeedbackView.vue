@@ -68,7 +68,7 @@ function openFeedback(row: TeamFeedbackRow) {
         :columns="TEAM_COLUMNS.map((column) => column.width)"
         :row-height="40"
         aria-label="Team feedback"
-        class="min-w-min list-row-px-2"
+        class="w-full min-w-min list-row-px-2"
       >
         <ListHeader>
           <ListHeaderCell v-for="column in TEAM_COLUMNS" :key="column.key">
@@ -77,10 +77,10 @@ function openFeedback(row: TeamFeedbackRow) {
         </ListHeader>
         <ListRows v-slot="{ item }" :items="rows" row-key="name">
           <ListRow @click="openFeedback(item)">
-            <ListCell class="text-base text-ink-gray-6">
+            <ListCell class="text-base tabular-nums text-ink-gray-6">
               {{ formatPeriodDate(item.period_from) }}
             </ListCell>
-            <ListCell class="text-base text-ink-gray-6">
+            <ListCell class="text-base tabular-nums text-ink-gray-6">
               {{ formatPeriodDate(item.period_to) }}
             </ListCell>
             <ListCell class="min-w-0">

@@ -40,10 +40,10 @@ test.describe("Manager: Project RAG stats and Feedback", () => {
     await open("RAG stats", "show_rag_trigger_page");
     await expect(page).toHaveURL(/tab=rag-stats/);
     for (const text of [
-      "RAG Status Details",
-      "Current Status:",
-      "Status Triggers:",
-      "Status History:",
+      "RAG status details",
+      "Current status",
+      "Status triggers",
+      "Status history",
       "Comments",
     ]) {
       await expect(
@@ -142,7 +142,7 @@ test.describe("Manager: Project RAG stats and Feedback", () => {
     await expect(
       page.getByRole("button", { name: "View: Client feedback", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Schedule Feedback").first()).toBeVisible();
+    await expect(page.getByText("Schedule feedback").first()).toBeVisible();
   });
 
   test("TC358: The Feedback tab switches to Team feedback with its columns", async ({
@@ -161,7 +161,7 @@ test.describe("Manager: Project RAG stats and Feedback", () => {
     await expect(
       page.getByRole("button", { name: "Team feedback" }),
     ).toBeVisible();
-    for (const column of ["From", "To", "Member", "Customer", "Avg. Rating"]) {
+    for (const column of ["From", "To", "Member", "Customer", "Avg. rating"]) {
       await expect(
         page.getByText(column, { exact: true }).first(),
         column,

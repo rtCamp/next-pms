@@ -45,6 +45,9 @@ export interface TimeOffEntry {
   holidayDescription?: string;
 }
 
+/** A row's depth in the grid: week, then each level below it. */
+export type RowLevel = 0 | 1 | 2 | 3;
+
 export interface HeaderRowProps {
   /** Names of the grid's levels, e.g. `["Week", "Project", "Task"]`. */
   levels: string[];
@@ -57,6 +60,8 @@ export interface HeaderRowProps {
 }
 
 export interface WeekRowProps {
+  /** Indents the label to this depth. */
+  level?: RowLevel;
   /** Label for the week, e.g. `"This Week"`. */
   label?: string;
   /** Approval status of the week. Unset or `"None"` hides the badge and the action. */
@@ -76,6 +81,8 @@ export interface WeekRowProps {
 }
 
 export interface MemberRowProps {
+  /** Indents the label to this depth. */
+  level?: RowLevel;
   /** Name of the member. */
   label?: string;
   /** URL of the member's avatar image. */
@@ -93,6 +100,8 @@ export interface MemberRowProps {
 }
 
 export interface ProjectRowProps {
+  /** Indents the label to this depth. */
+  level?: RowLevel;
   /** Name of the project. */
   label?: string;
   /** One cell per day. */
@@ -106,6 +115,8 @@ export interface ProjectRowProps {
 }
 
 export interface TaskRowProps {
+  /** Indents the label to this depth. */
+  level?: RowLevel;
   /** Name of the task. */
   label: string;
   /** Status of the task, shown as an icon. */
@@ -126,6 +137,8 @@ export interface TaskRowProps {
 }
 
 export interface TimeOffRowProps {
+  /** Indents the label to this depth. */
+  level?: RowLevel;
   /** Label for the row. */
   label?: string;
   /** Info card shown next to the label. */
@@ -137,6 +150,8 @@ export interface TimeOffRowProps {
 }
 
 export interface TotalRowProps {
+  /** Indents the label to this depth. */
+  level?: RowLevel;
   /** Names of what is totalled, e.g. `["Projects", "Tasks"]`. */
   levels: string[];
   /** Whether the week's liked tasks are imported, which fills the star. */

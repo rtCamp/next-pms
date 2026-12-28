@@ -133,10 +133,7 @@ function useTemplate() {
 </script>
 
 <template>
-  <Dialog v-model:open="open" title="Add Template" size="md" position="top">
-    <template #title>
-      <h3 class="text-3xl-medium text-ink-gray-8">Add Template</h3>
-    </template>
+  <Dialog v-model:open="open" title="Add template" size="md" position="top">
     <div class="flex flex-col gap-5">
       <TextInput
         v-model="query"
@@ -171,7 +168,7 @@ function useTemplate() {
           v-if="!templates.loading && !templates.options.length"
           class="flex h-80 items-center justify-center"
         >
-          <span class="text-base text-ink-gray-4">No templates found</span>
+          <span class="text-base text-ink-gray-5">No templates found</span>
         </div>
         <div
           v-else

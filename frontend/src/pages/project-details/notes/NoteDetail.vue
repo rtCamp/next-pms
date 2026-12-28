@@ -29,7 +29,7 @@ const lastUpdated = computed(() =>
   <div v-if="initialLoading && !note" class="flex justify-center py-10">
     <Spinner class="size-5" />
   </div>
-  <p v-else-if="!note" class="py-10 text-center text-sm text-ink-gray-4">
+  <p v-else-if="!note" class="py-10 text-center text-sm text-ink-gray-5">
     Note not found
   </p>
   <div v-else class="w-full">

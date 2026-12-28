@@ -15,12 +15,12 @@ import {
   weekRegion,
 } from "./timesheetGrid";
 
-// The grid is a flat list of rows with no table roles: a week's rows follow its header
-// inside one `scroll-mt-7` wrapper, and depth is the row's indent class (pl-7.5 member,
+// The grid is a flat list of frappe-ui List rows: a week's rows follow its header
+// inside one `scroll-mt-8` wrapper, and depth is the indent class of the row's first cell (pl-7.5 member,
 // pl-13.5 project or time-off, pl-19.5 task). Each collapsible row has a
 // "Toggle <label>" chevron that carries `aria-expanded`.
-const MEMBER_ROW = `${ROW}[class~="pl-7.5"]`;
-const DETAIL_ROW = `${ROW}[class~="pl-13.5"], ${ROW}[class~="pl-19.5"]`;
+const MEMBER_ROW = `${ROW}:has(> [class~="pl-7.5"]:first-child)`;
+const DETAIL_ROW = `${ROW}:has(> [class~="pl-13.5"]:first-child), ${ROW}:has(> [class~="pl-19.5"]:first-child)`;
 const EMPTY_WEEK = "No timesheet for this week";
 const MEMBERS_API = "next_pms.timesheet.api.team.get_team_timesheet_data";
 const WEEKS_API = "next_pms.timesheet.api.team.get_team_timesheet_weeks";

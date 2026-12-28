@@ -28,7 +28,7 @@ function who(userId: string) {
 <template>
   <section>
     <div class="mb-3 flex min-w-0 items-center gap-1.5">
-      <h3 class="text-lg-medium text-ink-gray-7">Activity</h3>
+      <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">Activity</h3>
       <InfoHoverCard :help="ACTIVITY_HELP" />
     </div>
     <Spinner v-if="loading" class="size-4" />
@@ -62,11 +62,11 @@ function who(userId: string) {
             <template v-for="(change, i) in item.changes" :key="change.label">
               <template v-if="i > 0">, </template>
               {{ change.label }} from
-              <span class="font-medium text-ink-gray-8">{{
+              <span class="text-base-medium text-ink-gray-8">{{
                 change.old || '""'
               }}</span>
               to
-              <span class="font-medium text-ink-gray-8">{{
+              <span class="text-base-medium text-ink-gray-8">{{
                 change.new || '""'
               }}</span>
             </template>
@@ -79,7 +79,7 @@ function who(userId: string) {
             </template>
             <template v-if="item.impersonated_by">
               ·
-              <span class="font-medium text-ink-gray-8">
+              <span class="text-base-medium text-ink-gray-8">
                 Impersonated by {{ who(item.impersonated_by) }}
               </span>
             </template>

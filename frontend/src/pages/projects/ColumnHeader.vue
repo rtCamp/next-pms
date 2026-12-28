@@ -53,6 +53,13 @@ const { isDragging } = useSortable({
   element: useTemplateRef("header"),
 });
 
+const isEnd = computed(() => props.column.align === "end");
+
+const arrowClass = computed(() => {
+  if (!props.direction) return "lucide-arrow-up-down";
+  return props.direction === "asc" ? "lucide-arrow-up" : "lucide-arrow-down";
+});
+
 function sort() {
   if (!props.sortDisabled) emit("sort");
 }
@@ -63,33 +70,50 @@ function sort() {
     ref="header"
     role="columnheader"
     :aria-sort="ariaSort"
-    class="group flex min-w-0 items-center gap-1 text-sm text-ink-gray-5"
+    class="group flex min-w-0 items-center gap-1 text-ink-gray-5"
     :class="isDragging && 'opacity-50'"
   >
     <Tooltip
       v-if="column.sortField"
-      :text="CURRENCY_SORT_TOOLTIP"
-      :disabled="!sortDisabled"
+      :text="
+        sortDisabled
+          ? CURRENCY_SORT_TOOLTIP
+          : `Order by ${column.label.toLowerCase()}`
+      "
     >
       <!-- eslint-disable vue/no-restricted-v-bind -- stays hoverable so the tooltip says why -->
+      <!-- frappe-ui's ListHeaderCellSort draws this, but is a columnheader of its own and
+           can't be disabled. A right-aligned heading leads with the arrow, so its label
+           lines up with the values below. -->
       <button
         type="button"
-        class="flex h-7 min-w-0 items-center gap-1 rounded-1 text-sm select-none"
-        :class="sortDisabled && 'cursor-not-allowed text-ink-gray-4'"
+        class="group/sort inline-flex h-7 min-w-0 items-center gap-1 rounded-4 text-sm-medium leading-tighter select-none"
+        :class="[
+          sortDisabled && 'cursor-not-allowed text-ink-gray-4',
+          isEnd && 'order-last',
+        ]"
         :aria-disabled="sortDisabled || undefined"
         @click="sort"
       >
-        <span class="truncate">{{ column.label }}</span>
+        <span v-if="!isEnd" class="truncate">{{ column.label }}</span>
         <span
-          v-if="direction"
-          class="size-3.5 shrink-0 text-ink-gray-7"
-          :class="direction === 'asc' ? 'lucide-arrow-up' : 'lucide-arrow-down'"
+          class="block size-3.5 shrink-0"
+          :class="[
+            arrowClass,
+            !direction && 'opacity-0 group-hover/sort:opacity-100',
+            sortDisabled && 'hidden',
+          ]"
           aria-hidden="true"
         />
+        <span v-if="isEnd" class="truncate">{{ column.label }}</span>
       </button>
       <!-- eslint-enable vue/no-restricted-v-bind -->
     </Tooltip>
-    <span v-else class="flex h-7 min-w-0 items-center text-sm">
+    <span
+      v-else
+      class="flex h-7 min-w-0 items-center text-sm-medium leading-tighter"
+      :class="isEnd && 'order-last'"
+    >
       <span class="truncate">{{ column.label }}</span>
     </span>
     <InfoHoverCard v-if="help" :help="help" />

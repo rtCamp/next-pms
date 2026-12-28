@@ -2,7 +2,13 @@
 import { computed, ref } from "vue";
 import { Spinner } from "frappe-ui";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
-import { dayLabels, HeaderRow, LoadMoreRow } from "@/components/Timesheet";
+import { List } from "frappe-ui/list";
+import {
+  dayLabels,
+  GRID_COLUMNS,
+  HeaderRow,
+  LoadMoreRow,
+} from "@/components/Timesheet";
 import { useExpandedWeeks } from "@/pages/timesheet/useExpandedWeeks";
 import TeamTaskLog from "./TeamTaskLog.vue";
 import TeamWeek from "./TeamWeek.vue";
@@ -53,10 +59,14 @@ const reviewOpen = computed({
       No data
     </p>
     <div v-else class="min-h-0 flex-1 overflow-auto">
-      <div class="min-w-[900px]">
+      <List
+        :columns="GRID_COLUMNS"
+        divider="none"
+        aria-label="Timesheet"
+        class="w-full"
+      >
         <div class="sticky top-0 z-20 bg-surface-base">
           <HeaderRow
-            class="pl-2"
             :levels="['Week', 'Member', 'Project', 'Task']"
             :days="days"
             :help="TEAM_TIMESHEET_HELP.dayCells"
@@ -78,7 +88,7 @@ const reviewOpen = computed({
           :has-more="!timesheet.isFilterRequest && timesheet.hasMoreWeeks"
           @load-more="timesheet.loadMore()"
         />
-      </div>
+      </List>
     </div>
   </LoadingOverlay>
   <WeeklyApprovalDialog
