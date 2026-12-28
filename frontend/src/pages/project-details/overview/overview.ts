@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import type { ProjectDoc } from "@/pages/project-details/types";
 import { hasProjectField } from "@/utils/boot";
 import { EMPTY } from "./constants";
@@ -149,4 +150,9 @@ export function changedFields(
     );
   }
   return changes as Partial<ProjectDoc>;
+}
+
+/** When a repository connection was added, e.g. `"Oct 21, 2026"`; empty for a row about to be added. */
+export function formatCreatedOn(creation: string | undefined): string {
+  return creation ? dayjs(creation).format("MMM D, YYYY") : "";
 }

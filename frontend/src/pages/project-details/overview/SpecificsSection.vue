@@ -75,8 +75,7 @@ const deliveryAccelerators = computed({
 
 <template>
   <OverviewSection v-if="values" title="Specifics">
-    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- 880px row; the preset's widths stop at 512px -->
-    <div class="flex w-[880px] max-w-full flex-wrap gap-4">
+    <div class="flex flex-wrap gap-x-8 gap-y-4">
       <OverviewField
         icon="lucide-signal-high"
         label="Priority"

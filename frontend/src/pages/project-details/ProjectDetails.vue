@@ -185,7 +185,7 @@ watch(
         v-for="tab in tabs"
         :key="tab.value"
         :value="tab.value"
-        class="min-h-0 flex-1 overflow-auto px-5 py-4"
+        class="min-h-0 flex-1 overflow-auto px-5 pb-10 pt-5"
       >
         <component :is="TAB_PANELS[tab.value]" />
       </TabPanel>
