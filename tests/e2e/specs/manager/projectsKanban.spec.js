@@ -69,6 +69,8 @@ test.describe("Manager: Projects Kanban and Add project", () => {
     });
     const labels = await list.page
       .getByText(new RegExp(`^(${PHASES.join("|")})$`))
+      // The Phase filter's invisible sizing copies carry the same labels.
+      .filter({ visible: true })
       .allInnerTexts();
     expect(labels).toEqual(PHASES);
     for (const [project, phase] of [
@@ -185,9 +187,7 @@ test.describe("Manager: Projects Kanban and Add project", () => {
       ).toBeVisible();
       await list.open({ search: name });
       await expect.poll(() => list.names()).toEqual([name]);
-      await expect(await list.cell(name, "Client name")).toContainText(
-        "QA-USD",
-      );
+      await expect(await list.cell(name, "Client")).toContainText("QA-USD");
     } finally {
       for (const { name: id } of await getDocList("Project", [
         ["project_name", "=", name],
