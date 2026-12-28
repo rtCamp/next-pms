@@ -451,7 +451,10 @@ test.describe("Manager: Project reports and risks", () => {
 
         // The last cell holds the row menu.
         const cells = (summary) =>
-          risks.listRow(summary).locator(":scope > div").allInnerTexts();
+          risks
+            .listRow(summary)
+            .locator('[data-slot="list-cell"]')
+            .allInnerTexts();
         expect((await cells(open)).slice(-2, -1)).toEqual([created]);
         expect((await cells(mitigated)).slice(-3, -1)).toEqual([
           projectDate(saved.creation),

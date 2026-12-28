@@ -131,7 +131,7 @@ test.describe("Manager: Currency & Billing", () => {
     await projectPage.clearCurrency();
     for (const [name, [amount, currency]] of Object.entries(budget)) {
       await expect(await projectPage.cell(name, "Total budget")).toHaveText(
-        formatMoney(amount, currency),
+        formatMoney(amount, currency, { wholeUnits: true }),
       );
     }
   });
@@ -185,7 +185,7 @@ test.describe("Manager: Currency & Billing", () => {
     await expectIn("USD");
     // The project already in USD keeps what it had.
     await expect(await projectPage.cell(usd, "Total budget")).toHaveText(
-      formatMoney(usdData.sales, "USD"),
+      formatMoney(usdData.sales, "USD", { wholeUnits: true }),
     );
   });
 
