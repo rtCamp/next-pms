@@ -278,32 +278,6 @@ def get_remaining_allocation_hours_by_project(
     return remaining_hours
 
 
-def get_allocation_worked_hours_for_given_projects(project: str, start_date: str, end_date: str):
-    """Get the total hours spend for given projects for given time range.
-
-    Args:
-        project (str): project name
-        start_date (str): start date
-        end_date (str): end date
-
-    Returns:
-        flot: total hours spend for given project
-    """
-    TimesheetDetail = frappe.qb.DocType("Timesheet Detail")
-
-    total_hours = (
-        frappe.qb.from_(TimesheetDetail)
-        .select(
-            Sum(TimesheetDetail.hours).as_("time"),
-        )
-        .where(TimesheetDetail.project == project)
-        .where((TimesheetDetail.docstatus == 1) | (TimesheetDetail.docstatus == 0))
-        .where((TimesheetDetail.from_time >= start_date) & (TimesheetDetail.to_time <= end_date))
-    ).run(as_dict=True)[0]
-
-    return total_hours.get("time") or 0.0
-
-
 def leave_includes_holidays(leave: dict) -> bool:
     """Return whether a leave's stored day count covers the holidays inside its range.
 
