@@ -64,7 +64,7 @@ function sidebar(overrides: Partial<ProjectSidebar> = {}): ProjectSidebar {
     ],
     manager_roles: {
       project_manager: ["Projects User", "System Manager"],
-      engineering_manager: ["Projects User", "System Manager"],
+      engineering_manager: [],
     },
     missing_manager_roles: { project_manager: null, engineering_manager: null },
     is_shared_with_everyone: false,
@@ -104,46 +104,24 @@ describe("removeBlockedReason", () => {
 });
 
 describe("planManagerChange", () => {
-  const project = {
-    custom_project_manager: "pm",
-    custom_engineering_manager: "em",
-  };
-
-  it("shares with a new manager and unshares the previous one", () => {
-    expect(
-      planManagerChange("project_manager", "new", project, ["pm", "em"]),
-    ).toEqual({
+  it("shares with a new manager and keeps the previous one", () => {
+    expect(planManagerChange("project_manager", "new", ["pm", "em"])).toEqual({
       field: "custom_project_manager",
       shareWith: "new",
-      unshareFrom: "pm",
     });
   });
 
   it("doesn't share with someone who's already a member", () => {
     expect(
-      planManagerChange("project_manager", "dev", project, ["dev"]).shareWith,
-    ).toBeUndefined();
-  });
-
-  it("keeps the previous manager when they're the other manager", () => {
-    expect(
-      planManagerChange(
-        "engineering_manager",
-        "dev",
-        { custom_project_manager: "x", custom_engineering_manager: "x" },
-        [],
-      ).unshareFrom,
+      planManagerChange("project_manager", "dev", ["dev"]).shareWith,
     ).toBeUndefined();
   });
 
   it("clears the field without sharing", () => {
-    expect(planManagerChange("engineering_manager", null, project, [])).toEqual(
-      {
-        field: "custom_engineering_manager",
-        shareWith: undefined,
-        unshareFrom: "em",
-      },
-    );
+    expect(planManagerChange("engineering_manager", null, ["em"])).toEqual({
+      field: "custom_engineering_manager",
+      shareWith: undefined,
+    });
   });
 });
 

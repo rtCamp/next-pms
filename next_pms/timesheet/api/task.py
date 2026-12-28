@@ -8,7 +8,6 @@ from pypika import Criterion, Order
 
 from next_pms.timesheet.utils.constant import TASK_FILTER_OPERATORS, TASK_META_FIELDS
 
-from . import get_count
 from .project import check_project_access, get_accessible_project_names
 from .timesheet import _apply_qb_condition
 
@@ -115,7 +114,6 @@ def get_task_list(
     import json
 
     frappe.has_permission(doctype="Project", throw=True)
-    search_filter = {}
     if isinstance(projects, str):
         projects = json.loads(projects)
     if status and isinstance(status, str):
@@ -154,52 +152,36 @@ def get_task_list(
     if filtered_projects:
         project_filters["name"] = ["in", list(filtered_projects)]
 
-    projects = frappe.get_list("Project", pluck="name", filters=project_filters)
+    # Kept as a subquery so the database applies the Project permissions itself, instead of
+    # loading every readable project name into Python and sending them back as an IN list.
+    readable_projects = frappe.get_list("Project", fields=["name"], filters=project_filters, order_by="", run=False)
 
-    filter = {"project": ["in", projects]}
-    if not projects:
-        # If no projects are available, we return an empty list.
-        return {"task": [], "total_count": 0, "has_more": False}
     doctype = DocType("Task")
     doctype_project = DocType("Project")
-    tasks = (
+    matches = (
         frappe.qb.from_(doctype)
         .join(doctype_project)
         .on(doctype.project == doctype_project.name)
-        .select(
-            *field_list,
-            doctype_project.name.as_("project"),
-            doctype_project.project_name,
-            doctype.custom_is_billable,
-            doctype.exp_end_date,
-        )
-        .where(doctype.project.isin(projects))
+        .where(doctype.project.isin(readable_projects))
     )
     if search:
-        meta = frappe.get_meta("Task")
-        condition = []
-        condition.append(doctype.name.like(f"%{search}%"))
-        condition.append(doctype.subject.like(f"%{search}%"))
-
-        #  Check if the Task DocType has custom_github_issue_link field
-        if meta.has_field("custom_github_issue_link"):
+        condition = [doctype.name.like(f"%{search}%"), doctype.subject.like(f"%{search}%")]
+        if frappe.get_meta("Task").has_field("custom_github_issue_link"):
             condition.append(doctype.custom_github_issue_link.like(f"%{search}%"))
-            search_filter.update({"custom_github_issue_link": ["like", f"%{search}%"]})
-
-        tasks = tasks.where(Criterion.any(condition))
-        search_filter.update(
-            {
-                "name": ["like", f"%{search}%"],
-                "subject": ["like", f"%{search}%"],
-            }
-        )
+        matches = matches.where(Criterion.any(condition))
     if status:
-        tasks = tasks.where(doctype.status.isin(status))
-        filter.update({"status": ["in", status]})
+        matches = matches.where(doctype.status.isin(status))
 
     for field, operator, value in parsed_filters:
-        tasks = _apply_qb_condition(tasks, doctype, field, operator, value)
+        matches = _apply_qb_condition(matches, doctype, field, operator, value)
 
+    tasks = matches.select(
+        *field_list,
+        doctype_project.name.as_("project"),
+        doctype_project.project_name,
+        doctype.custom_is_billable,
+        doctype.exp_end_date,
+    )
     if page_length:
         tasks = tasks.limit(int(page_length))
     tasks = tasks.offset(int(start or 0))
@@ -208,6 +190,8 @@ def get_task_list(
         # An explicit caller sort replaces the default recent/liked/open heuristic ordering.
         for field, order in parsed_order_by:
             tasks = tasks.orderby(getattr(doctype, field), order=order)
+        if "name" not in {field for field, _order in parsed_order_by}:
+            tasks = tasks.orderby(doctype.name, order=Order.asc)
     else:
         order_conditions = []
 
@@ -230,18 +214,10 @@ def get_task_list(
         # We can deprioritize the closed tasks.
         order_conditions.append(Case().when(doctype.status.isin(["Open", "Working"]), 1).else_(0))
 
-        tasks = tasks.orderby(*order_conditions, order=Order.desc)
+        tasks = tasks.orderby(*order_conditions, order=Order.desc).orderby(doctype.name, order=Order.asc)
 
     tasks = tasks.run(as_dict=True)
-
-    count_filters = [[field, condition[0], condition[1]] for field, condition in filter.items()]
-    count_filters.extend(parsed_filters)
-    count = get_count(
-        doctype="Task",
-        filters=count_filters,
-        or_filters=search_filter,
-        ignore_permissions=True,
-    )
+    count = matches.select(fn.Count("*").as_("total_count")).run(as_dict=True)[0]["total_count"]
 
     return {
         "task": tasks,

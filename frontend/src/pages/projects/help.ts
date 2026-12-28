@@ -38,7 +38,7 @@ export const PROJECT_LIST_HELP = {
     formula: "Value of billable time logged ÷ weeks since the Start date",
     details: [
       "A project less than a week old counts as one week.",
-      "Shows N/A when no billable time is logged or the project has no start date.",
+      "Shows — when no billable time is logged or the project has no start date.",
     ],
     wiki: "Projects#list-view",
   },
@@ -59,17 +59,11 @@ export const PROJECT_LIST_HELP = {
         props: { value: 0, secondaryValue: 40, size: "sm", class: "w-20" },
       },
       {
-        label: "Target cost",
-        component: BudgetBurnBar,
-        props: { value: 0, markerValue: 80, size: "sm", class: "w-20" },
-      },
-      {
         label: "Under 60% of target cost",
         component: BudgetBurnBar,
         props: {
           value: 20,
           secondaryValue: 15,
-          markerValue: 80,
           size: "sm",
           class: "w-20",
         },
@@ -80,7 +74,6 @@ export const PROJECT_LIST_HELP = {
         props: {
           value: 30,
           secondaryValue: 25,
-          markerValue: 80,
           size: "sm",
           class: "w-20",
         },
@@ -91,7 +84,6 @@ export const PROJECT_LIST_HELP = {
         props: {
           value: 40,
           secondaryValue: 30,
-          markerValue: 80,
           size: "sm",
           class: "w-20",
         },
@@ -126,7 +118,7 @@ export const PROJECT_LIST_HELP = {
     title: "Lifetime value to date",
     summary:
       "The lifetime value entered on the project's form in Desk. It isn't calculated from invoices or time logged.",
-    details: ["Shows N/A when nobody has entered a value."],
+    details: ["Shows — when nobody has entered a value."],
     wiki: "Projects#list-view",
   },
 } satisfies Record<string, FieldHelp>;

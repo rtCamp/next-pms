@@ -41,6 +41,14 @@
   },
   {
     "doctype": "Employee",
+    "fieldname": "employee_name",
+    "property": "search_index",
+    "value": "1",
+    "property_type": "Check",
+    "module": "Next PMS"
+  },
+  {
+    "doctype": "Employee",
     "fieldname": "family_background",
     "property": "permlevel",
     "value": "1",
@@ -157,6 +165,14 @@
     "property": "permlevel",
     "value": "1",
     "property_type": "Int",
+    "module": "Next PMS"
+  },
+  {
+    "doctype": "Employee",
+    "fieldname": "user_id",
+    "property": "search_index",
+    "value": "1",
+    "property_type": "Check",
     "module": "Next PMS"
   },
   {
@@ -523,6 +539,14 @@
   },
   {
     "doctype": "Timesheet",
+    "fieldname": "parent_project",
+    "property": "search_index",
+    "value": "1",
+    "property_type": "Check",
+    "module": "Timesheet"
+  },
+  {
+    "doctype": "Timesheet",
     "fieldname": "per_billed",
     "property": "permlevel",
     "value": "1",
@@ -616,6 +640,14 @@
     "value": "1",
     "property_type": "Check",
     "module": "Next PMS"
+  },
+  {
+    "doctype": "Timesheet Detail",
+    "fieldname": "from_time",
+    "property": "search_index",
+    "value": "1",
+    "property_type": "Check",
+    "module": "Timesheet"
   },
   {
     "doctype": "Timesheet Detail",

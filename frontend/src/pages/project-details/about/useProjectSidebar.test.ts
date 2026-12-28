@@ -9,7 +9,11 @@ import {
 } from "vitest";
 import { computed, createApp, defineComponent, reactive, ref } from "vue";
 import type { ProjectDoc } from "@/pages/project-details/types";
-import { SIDEBAR_METHOD } from "./constants";
+import {
+  SHARE_ADD_METHOD,
+  SHARE_SET_PERMISSION_METHOD,
+  SIDEBAR_METHOD,
+} from "./constants";
 import type { ProjectSidebar } from "./types";
 import {
   provideProjectSidebar,
@@ -146,6 +150,24 @@ describe("useProjectSidebar", () => {
     await settle();
     expect(setValue).toHaveBeenCalledOnce();
     expect(reloads).toHaveBeenCalledOnce();
+  });
+
+  it("shares with a new manager and keeps the previous one's access", async () => {
+    doc.value = { ...doc.value, custom_project_manager: "old@example.com" };
+    const { updateManager } = mountSidebar();
+    const shareAdd = vi.spyOn(fake.calls.get(SHARE_ADD_METHOD)!, "submit");
+    const unshare = vi.spyOn(
+      fake.calls.get(SHARE_SET_PERMISSION_METHOD)!,
+      "submit",
+    );
+    await updateManager("project_manager", "new@example.com");
+    expect(setValue).toHaveBeenCalledExactlyOnceWith({
+      custom_project_manager: "new@example.com",
+    });
+    expect(shareAdd).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ user: "new@example.com" }),
+    );
+    expect(unshare).not.toHaveBeenCalled();
   });
 
   it("refetches after the queue drains for a change that came in during the last refetch", async () => {
