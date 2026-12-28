@@ -11,11 +11,11 @@ defineProps<{
 <template>
   <section
     :aria-label="title"
-    class="flex min-w-0 flex-1 flex-col gap-4 rounded-7 border border-outline-gray-1 bg-surface-elevation-1 p-3"
+    class="flex min-w-0 flex-1 flex-col gap-4 rounded-6 border border-outline-gray-1 bg-surface-base p-4"
   >
     <div class="flex items-center justify-between gap-2">
       <div class="flex min-w-0 items-center gap-1.5">
-        <h3 class="text-base-medium leading-tighter text-ink-gray-8">
+        <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
           {{ title }}
         </h3>
         <InfoHoverCard v-if="help" :help="help" />
