@@ -16,7 +16,6 @@ const meta = {
     hoursLeft: 8,
     modelValue: 0.5,
     loading: false,
-    error: false,
     disabled: false,
     allowOverflow: false,
     "onUpdate:modelValue": fn(),
@@ -78,23 +77,8 @@ export const Loading: Story = {
   args: { loading: true, modelValue: 2 },
 };
 
-export const ErrorState: Story = {
-  name: "Error",
-  args: { error: true, modelValue: 2 },
-};
-
 export const ErrorMessage: Story = {
   args: { error: "Duration is required", modelValue: 0 },
-};
-
-export const InlineLabel: Story = {
-  args: {
-    label: "4h 30m left today",
-    inlineLabel: "Duration",
-    required: true,
-    snap: "smooth",
-    modelValue: 1,
-  },
 };
 
 export const MediumOutlineWithoutLabel: Story = {
