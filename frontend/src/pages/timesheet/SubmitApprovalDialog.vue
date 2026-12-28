@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import {
+  Alert,
   Avatar,
   Button,
   Combobox,
@@ -11,6 +12,11 @@ import {
   toast,
   useCall,
 } from "frappe-ui";
+import {
+  compareHours,
+  TOTAL_HOURS_THEME,
+  totalHoursClass,
+} from "@/components/Timesheet";
 import { useSession } from "@/session";
 import { errorMessage } from "@/utils/errors";
 import { floatToTime } from "@/utils/format";
@@ -80,6 +86,15 @@ const weekLabel = computed(() => {
     : `Week of ${startDate} - ${endDate}`;
 });
 
+const comparison = computed(() =>
+  compareHours(props.week.totalHours, props.week.expectedHours),
+);
+const isShort = computed(() => comparison.value === "short");
+const shortTitle = computed(
+  () =>
+    `This week is ${floatToTime(props.week.expectedHours - props.week.totalHours)} short of ${floatToTime(props.week.expectedHours)}`,
+);
+
 const submitCall = useCall<unknown, Record<string, unknown>>({
   url: "/api/v2/method/next_pms.timesheet.api.timesheet.submit_for_approval",
   method: "POST",
@@ -87,6 +102,7 @@ const submitCall = useCall<unknown, Record<string, unknown>>({
 });
 
 async function submit() {
+  if (isShort.value) return;
   submitError.value = "";
   if (!approver.value?.trim()) {
     approverError.value = "Please select an approver.";
@@ -124,10 +140,18 @@ async function submit() {
         class="flex items-center justify-between rounded-6 bg-surface-gray-1 px-4 py-2.5 text-base"
       >
         <span class="text-ink-gray-7">{{ weekLabel }}</span>
-        <span class="font-medium text-ink-green-8">
+        <span
+          :class="totalHoursClass({ theme: TOTAL_HOURS_THEME[comparison] })"
+        >
           {{ floatToTime(week.totalHours) }}
         </span>
       </div>
+      <Alert
+        v-if="isShort"
+        theme="red"
+        :title="shortTitle"
+        description="Log the missing hours before you submit for approval."
+      />
       <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- frappe-ui's Textarea renders a <label> from `label` -->
       <Textarea
         v-model="note"
@@ -164,7 +188,7 @@ async function submit() {
         variant="solid"
         label="Submit"
         :loading="submitCall.loading"
-        :disabled="submitCall.loading"
+        :disabled="isShort || submitCall.loading"
         @click="submit"
       />
     </template>

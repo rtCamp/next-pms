@@ -19,7 +19,7 @@ export class TimesheetWeeksPage extends TimesheetTabPage {
       .getByRole("banner")
       .getByRole("button", { name: "Add time", exact: true });
     this.addTimeOffButton = page.getByRole("button", {
-      name: "Add time-off",
+      name: "Add time off",
       exact: true,
     });
 
@@ -102,7 +102,7 @@ export class TimesheetWeeksPage extends TimesheetTabPage {
   /** The rows of a week under its header (pl-3): its Total row first, then project and task rows. */
   rows(label) {
     return this.weekRegion(label).locator(
-      "div.border-b.transition-colors:not(.pl-3)",
+      'div.border-b.transition-colors:not(:has(> [class~="pl-3"]:first-child))',
     );
   }
 
@@ -118,9 +118,9 @@ export class TimesheetWeeksPage extends TimesheetTabPage {
     });
   }
 
-  /** The Time-off row's seven days, Monday first; they are plain text, not buttons. */
+  /** The Time off row's seven days, Monday first; they are plain text, not buttons. */
   async timeOffHours(label) {
-    const row = this.row(label, "Time-off");
+    const row = this.row(label, "Time off");
     // The row is only there once the week has a leave or a holiday.
     if ((await row.count()) === 0) return Array(7).fill("-");
     // Children: the label, the seven days, Total. A holiday's day also holds its

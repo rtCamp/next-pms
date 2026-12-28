@@ -1,21 +1,25 @@
 <script setup lang="ts">
+import { ListCell, ListRow } from "frappe-ui/list";
 import RowToggle from "./RowToggle.vue";
+import { useRowClickToggle } from "./useRowClickToggle";
 import TimeCell from "./TimeCell.vue";
 import {
   ACTION_CELL_CLASS,
-  BUTTON_CELL_CLASS,
-  CELL_CLASS,
+  DAY_CELL_CLASS,
+  INDENT_CLASS,
   ROW_CLASS,
   totalHoursClass,
 } from "./constants";
 import type { ProjectRowProps } from "./types";
 
 withDefaults(defineProps<ProjectRowProps>(), {
+  level: 1,
   totalHours: "",
   highlightTimeEntries: false,
 });
 
 const collapsed = defineModel<boolean>("collapsed", { default: false });
+useRowClickToggle("row", () => (collapsed.value = !collapsed.value));
 
 const emit = defineEmits<{
   /** A day's add-time button was pressed; `date` is the cell's `date`. */
@@ -29,47 +33,42 @@ defineSlots<{
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- a pointer shortcut; the chevron button is the keyboard control -->
-  <div :class="[ROW_CLASS, 'cursor-pointer']" @click="collapsed = !collapsed">
-    <div class="flex min-w-0 flex-1 items-center gap-2">
-      <RowToggle :label="`Toggle ${label}`" :collapsed="collapsed" />
-      <div
-        class="flex min-w-0 max-w-75 items-center gap-2 text-ink-gray-8 sm:max-w-112"
-      >
-        <span class="flex shrink-0 items-center">
-          <slot name="prefix">
-            <span class="lucide-folder size-4" aria-hidden="true" />
-          </slot>
-        </span>
-        <span class="min-w-0 truncate text-base-medium">{{ label }}</span>
-      </div>
-    </div>
+  <ListRow ref="row" :class="[ROW_CLASS, 'cursor-pointer']">
+    <ListCell :class="['min-w-0 gap-2 text-ink-gray-8', INDENT_CLASS[level]]">
+      <RowToggle v-model:collapsed="collapsed" :label="`Toggle ${label}`" />
+      <span class="flex shrink-0 items-center">
+        <slot name="prefix">
+          <span class="lucide-folder size-4" aria-hidden="true" />
+        </slot>
+      </span>
+      <span class="min-w-0 truncate text-base-medium">{{ label }}</span>
+    </ListCell>
 
-    <div
+    <ListCell
       v-for="(entry, index) in timeEntries"
       :key="index"
-      :class="BUTTON_CELL_CLASS"
+      :class="DAY_CELL_CLASS"
     >
       <TimeCell
         :time="entry.time"
         :disabled="entry.disabled"
-        :class="
+        :time-class="
           highlightTimeEntries && entry.time !== ''
             ? 'text-base-medium text-ink-gray-8'
             : 'text-base text-ink-gray-6'
         "
-        @click.stop="emit('cellClick', index, entry.date)"
+        @click="emit('cellClick', index, entry.date)"
       />
-    </div>
+    </ListCell>
 
-    <div :class="CELL_CLASS">
+    <ListCell :class="DAY_CELL_CLASS">
       <span
         :class="totalHoursClass({ theme: totalHoursTheme, weight: 'regular' })"
       >
         {{ totalHours }}
       </span>
-    </div>
+    </ListCell>
 
-    <div :class="ACTION_CELL_CLASS" />
-  </div>
+    <ListCell :class="ACTION_CELL_CLASS" />
+  </ListRow>
 </template>

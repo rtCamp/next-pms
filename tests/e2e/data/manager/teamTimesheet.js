@@ -117,7 +117,7 @@ module.exports = {
       // The manager's own week, which the manager must not be able to decide.
       alphaWeek("MANAGER", 2, { days: ["Mon"] }),
       // EMP's weeks for the cases that need the employee's own session.
-      alphaWeek("EMP", 1),
+      alphaWeek("EMP", 1, { hours: 8 }),
       alphaWeek("EMP", 4),
     ],
     payloadWeekLeave: [

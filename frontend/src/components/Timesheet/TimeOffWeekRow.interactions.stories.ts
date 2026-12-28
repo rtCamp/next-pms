@@ -48,6 +48,6 @@ export const LeaveOnHolidayCountsOnce: Story = {
 export const HiddenWithOnlyWeeklyOffs: Story = {
   args: { leaves: [], holidays: WEEKEND_ONLY },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).queryByText("Time-off")).toBeNull();
+    await expect(within(canvasElement).queryByText("Time off")).toBeNull();
   },
 };

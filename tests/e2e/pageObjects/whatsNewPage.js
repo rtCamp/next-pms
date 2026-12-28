@@ -11,15 +11,13 @@ export class WhatsNewPage {
   constructor(page) {
     this.page = page;
     this.heading = page.getByRole("heading", { level: 1, name: "What's new" });
-    // Each card is a <section> named by its version heading.
-    this.releases = page.getByRole("region", { name: /^v\d+\.\d+\.\d+/ });
+    // Each card is a <section> named by its version alone; an open card's panel is a region named by the whole header.
+    this.releases = page.getByRole("region", { name: /^v\d+\.\d+\.\d+$/ });
   }
 
   /** The versions the cards show, top to bottom, e.g. "v2.14.0". */
   async versions() {
-    return (await this.releases.allInnerTexts()).map(
-      (text) => text.trim().split(/\s/)[0],
-    );
+    return (await this.releases.allInnerTexts()).map((text) => text.trim().split(/\s/)[0]);
   }
 
   release(version) {

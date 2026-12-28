@@ -55,7 +55,7 @@ export const PERSONAL_TIMESHEET_HELP = {
     ],
   },
   timeOff: {
-    title: "Time-off",
+    title: "Time off",
     summary:
       "Leave and holidays on each day. They count as working hours in the day and week totals.",
     details: [

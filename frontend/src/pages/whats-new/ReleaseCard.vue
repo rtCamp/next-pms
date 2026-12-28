@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue";
+import { computed, useId } from "vue";
 import { Badge, dayjs } from "frappe-ui";
+import { Accordion } from "frappe-ui/experimental";
 import type { Release } from "./types";
 
 const props = defineProps<{ release: Release; isLatest: boolean }>();
 
-// Laid out like frappe-ui 1.2's Accordion, which the design uses; the app is on 1.0.
-const open = ref(props.isLatest);
 const versionId = useId();
-const contentId = useId();
+const items = computed(() => [
+  { value: props.release.version, title: `v${props.release.version}` },
+]);
 const date = computed(() =>
   dayjs(props.release.date, "YYYY-MM-DD").format("D MMM YYYY"),
 );
@@ -19,44 +20,39 @@ const date = computed(() =>
     :aria-labelledby="versionId"
     class="overflow-hidden rounded-6 border border-outline-gray-1 bg-surface-base"
   >
-    <h2 class="flex">
-      <button
-        type="button"
-        class="group flex flex-1 items-center gap-2 rounded-4 px-4 py-3 text-left focus-visible:ring-0 focus-visible:focus-ring"
-        :aria-expanded="open"
-        :aria-controls="contentId"
-        @click="open = !open"
+    <!-- The 1.0 Accordion pads its trigger and panel px-2 with no class hook; the design puts the text 16px in. -->
+    <div class="px-2">
+      <Accordion
+        :items="items"
+        heading-tag="h2"
+        :default-value="isLatest ? release.version : undefined"
       >
-        <span
-          :id="versionId"
-          class="min-w-0 flex-1 whitespace-nowrap text-2xl-semibold text-ink-gray-8"
-        >
-          v{{ release.version }}
-        </span>
-        <span class="flex shrink-0 items-center gap-2.5">
-          <Badge
-            v-if="isLatest"
-            theme="blue"
-            variant="subtle"
-            size="sm"
-            label="Latest"
+        <template #item-label="{ item }">
+          <span :id="versionId" class="text-2xl-semibold text-ink-gray-8">
+            {{ item.title }}
+          </span>
+        </template>
+        <template #item-suffix>
+          <span class="flex shrink-0 items-center gap-2.5">
+            <Badge
+              v-if="isLatest"
+              theme="blue"
+              variant="subtle"
+              size="sm"
+              label="Latest"
+            />
+            <span class="text-sm tabular-nums text-ink-gray-5">{{ date }}</span>
+          </span>
+        </template>
+        <template #item-content>
+          <!-- eslint-disable vue/no-v-html, better-tailwindcss/no-unknown-classes -- the server sanitizes the HTML (nh3); `.release-notes` styles it below -->
+          <div
+            class="release-notes border-t border-outline-gray-1 pt-4"
+            v-html="release.html"
           />
-          <span class="text-sm tabular-nums text-ink-gray-5">{{ date }}</span>
-        </span>
-        <span
-          aria-hidden="true"
-          class="lucide-chevron-down size-4 shrink-0 text-ink-gray-5 transition-transform duration-200 ease-in-out group-hover:text-ink-gray-8 motion-reduce:transition-none"
-          :class="{ 'rotate-180': open }"
-        />
-      </button>
-    </h2>
-    <div v-if="open" :id="contentId" class="px-4 pb-3">
-      <!-- eslint-disable vue/no-v-html, better-tailwindcss/no-unknown-classes -- the server sanitizes the HTML (nh3); `.release-notes` styles it below -->
-      <div
-        class="release-notes border-t border-outline-gray-1 pt-4"
-        v-html="release.html"
-      />
-      <!-- eslint-enable vue/no-v-html, better-tailwindcss/no-unknown-classes -->
+          <!-- eslint-enable vue/no-v-html, better-tailwindcss/no-unknown-classes -->
+        </template>
+      </Accordion>
     </div>
   </section>
 </template>
