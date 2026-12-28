@@ -17,7 +17,9 @@ export class WhatsNewPage {
 
   /** The versions the cards show, top to bottom, e.g. "v2.14.0". */
   async versions() {
-    return (await this.releases.allInnerTexts()).map((text) => text.trim().split(/\s/)[0]);
+    return (await this.releases.allInnerTexts()).map(
+      (text) => text.trim().split(/\s/)[0],
+    );
   }
 
   release(version) {

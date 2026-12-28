@@ -30,12 +30,12 @@ const LIST_COLUMNS = {
 // What the app converts a project's amounts with: today's rate from ERPNext.
 const rateOf = async (from, to) => (await getExchangeRate(from, to)).message;
 
-// A converted amount is a float the app rounds when printing, so compare the number.
+// The list prints amounts in whole units, so a converted amount is within half a unit.
 const expectAmount = async (cell, amount, currency) => {
   await expect(cell).toContainText(SYMBOLS[currency]);
   await expect
-    .poll(async () => moneyValue(await cell.innerText()))
-    .toBeCloseTo(amount, 1);
+    .poll(async () => Math.abs(moneyValue(await cell.innerText()) - amount))
+    .toBeLessThanOrEqual(0.5);
 };
 
 const trackingOf = async (projectId) =>
