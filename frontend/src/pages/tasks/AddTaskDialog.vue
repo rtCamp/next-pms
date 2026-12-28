@@ -129,6 +129,8 @@ function validate(): boolean {
   const hours = form.expected_time.trim();
   if (!hours || !Number.isFinite(Number(hours))) {
     errors.expected_time = "Please enter a valid time in hours.";
+  } else if (Number(hours) < 0) {
+    errors.expected_time = "Expected Time cannot be below 0.";
   }
   // Count the text, not the HTML, so an empty "<p></p>" doesn't pass.
   if (!isEdit.value && stripTags(form.description).length < 4) {
@@ -234,6 +236,7 @@ function close() {
           required
           :error="errors.expected_time"
           type="number"
+          min="0"
           size="md"
           variant="outline"
           placeholder="Hours"

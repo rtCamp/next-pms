@@ -1,4 +1,5 @@
 import frappe
+from frappe.utils import flt
 
 
 def after_insert(doc, method=None):
@@ -14,6 +15,7 @@ def after_insert(doc, method=None):
 
 def validate(doc, method=None):
     _check_project_access(doc)
+    _check_expected_time(doc)
     doc.update_time_and_costing()
 
 
@@ -24,3 +26,10 @@ def _check_project_access(doc):
         return
     if doc.is_new() or doc.has_value_changed("project"):
         frappe.has_permission("Project", doc=doc.project, throw=True)
+
+
+def _check_expected_time(doc):
+    # Only a changed value is checked: the costing job saves tasks again, and must not fail on one
+    # that already has a negative time.
+    if flt(doc.expected_time) < 0 and doc.has_value_changed("expected_time"):
+        frappe.throw(frappe._("Expected Time cannot be below 0."), frappe.NonNegativeError)
