@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Avatar, Badge } from "frappe-ui";
+import { Avatar, Badge, ItemListRow } from "frappe-ui";
 import { formatRelativeTimeShort, stripTags } from "@/utils/text";
 import { cn } from "@/utils/cn";
 import EmailBody from "./EmailBody.vue";
@@ -24,43 +24,47 @@ const preview = computed(() => stripTags(props.email.body));
 
 <template>
   <div v-if="!expanded" class="mt-px pb-5">
-    <button
+    <ItemListRow
+      as="button"
       type="button"
+      size="lg"
       aria-expanded="false"
-      class="flex w-full cursor-pointer items-center gap-3 rounded-5 bg-surface-elevation-1 px-3 py-2.5 text-left shadow"
+      class="h-auto cursor-pointer rounded-6 border border-outline-gray-1 bg-surface-base px-4 py-3 text-left"
       @click="expanded = true"
     >
-      <Avatar
-        class="shrink-0"
-        size="xl"
-        shape="circle"
-        :label="email.sender.name"
-        :image="email.sender.image"
-      />
-      <div class="min-w-0 flex-1">
-        <div class="mb-2 flex items-center justify-between gap-2">
-          <div class="flex min-w-0 items-center gap-2 truncate">
-            <span class="shrink-0 text-base-medium text-ink-gray-9">
-              {{ email.sender.name }}
-            </span>
-            <span class="hidden truncate text-sm text-ink-gray-5 sm:block">
-              &lt;{{ email.sender.email }}&gt;
-            </span>
+      <div class="flex w-full min-w-0 items-center gap-3">
+        <Avatar
+          class="shrink-0"
+          size="xl"
+          shape="circle"
+          :label="email.sender.name"
+          :image="email.sender.image"
+        />
+        <div class="min-w-0 flex-1">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-2 truncate">
+              <span class="shrink-0 text-base-medium text-ink-gray-9">
+                {{ email.sender.name }}
+              </span>
+              <span class="hidden truncate text-sm text-ink-gray-5 sm:block">
+                &lt;{{ email.sender.email }}&gt;
+              </span>
+            </div>
+            <div class="flex shrink-0 items-center gap-1.5">
+              <Badge
+                v-if="email.status === 'Sent'"
+                theme="green"
+                variant="subtle"
+                size="sm"
+                label="Sent"
+              />
+              <span class="text-sm text-ink-gray-5">{{ displayDate }}</span>
+            </div>
           </div>
-          <div class="flex shrink-0 items-center gap-1.5">
-            <Badge
-              v-if="email.status === 'Sent'"
-              theme="green"
-              variant="subtle"
-              size="sm"
-              label="Sent"
-            />
-            <span class="text-sm text-ink-gray-5">{{ displayDate }}</span>
-          </div>
+          <p class="mt-0.5 truncate text-sm text-ink-gray-5">{{ preview }}</p>
         </div>
-        <p class="mt-0.5 truncate text-sm text-ink-gray-5">{{ preview }}</p>
       </div>
-    </button>
+    </ItemListRow>
   </div>
 
   <div v-else class="flex gap-2 sm:gap-4">
@@ -86,7 +90,7 @@ const preview = computed(() => stripTags(props.email.body));
 
     <div class="mt-px min-w-0 flex-1 pb-5">
       <div
-        class="flex flex-col rounded-5 bg-surface-elevation-1 px-3 py-1.5 text-base shadow"
+        class="flex flex-col rounded-6 border border-outline-gray-1 bg-surface-base px-4 py-2 text-base"
       >
         <button
           type="button"

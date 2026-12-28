@@ -36,30 +36,30 @@ const details = useCall<RagDetails, { project: string }>({
   </p>
   <div v-else class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
-      <h2 class="text-2xl-semibold text-ink-gray-7">RAG Status Details</h2>
-      <p class="text-sm-medium text-ink-gray-6">
+      <h2 class="text-2xl-semibold text-ink-gray-7">RAG status details</h2>
+      <p class="text-p-sm text-ink-gray-6">
         Below are all trigger thresholds causing RAG status to be impacted
       </p>
     </div>
 
-    <div class="flex flex-col gap-4 space-y-10 rounded-7">
+    <div class="flex flex-col gap-4 space-y-10">
       <div class="flex items-center gap-1.5 text-base text-ink-gray-7">
-        <span>Current Status:</span>
+        <span>Current status</span>
         <span
           v-if="details.data?.current_status"
           :class="[
-            'font-medium',
+            'text-base-medium',
             RAG_COLOUR_CLASS[details.data.current_status],
           ]"
         >
           {{ details.data.current_status }}
         </span>
-        <span v-else class="font-medium text-ink-gray-5">N/A</span>
+        <span v-else class="text-base-medium text-ink-gray-5">N/A</span>
         <InfoHoverCard :help="RAG_STATS_HELP.currentStatus" />
       </div>
 
       <div class="flex flex-col gap-2">
-        <span class="text-base-medium text-ink-gray-8">Status Triggers:</span>
+        <h3 class="text-lg-semibold text-ink-gray-8">Status triggers</h3>
         <RagStatusTable
           label="Status triggers"
           :columns="TRIGGER_COLUMNS"
@@ -70,7 +70,7 @@ const details = useCall<RagDetails, { project: string }>({
       </div>
 
       <div class="flex flex-col gap-2">
-        <span class="text-base-medium text-ink-gray-8">Status History:</span>
+        <h3 class="text-lg-semibold text-ink-gray-8">Status history</h3>
         <RagStatusTable
           label="Status history"
           :columns="HISTORY_COLUMNS"

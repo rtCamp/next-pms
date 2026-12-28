@@ -207,8 +207,7 @@ const canSaveTemplate = computed(
     <Spinner class="size-5" />
   </div>
   <div v-else class="flex justify-center">
-    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- 800px column is past the max-width scale -->
-    <div class="w-full max-w-[800px] p-4">
+    <div class="w-full max-w-3xl px-5 pb-10 pt-5">
       <div class="flex items-center justify-between gap-8">
         <div class="flex min-w-0 items-center gap-2">
           <Avatar

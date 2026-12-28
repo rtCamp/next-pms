@@ -40,13 +40,13 @@ const { commentProps, error, reload } = useProjectComments({
     title="Comments"
     input-placeholder="Add a comment"
     input-submit-label="Post"
-    input-trigger-class="sticky bottom-0 -mb-6 bg-gradient-to-t from-surface-elevation-1 pb-6"
+    input-trigger-class="sticky bottom-0 bg-gradient-to-t from-surface-elevation-1 pt-2"
     :input-avatar-name="session.userName"
     :input-avatar-image="session.userImage || null"
     :allow-replies="hasCommentReplies()"
   >
     <template #title>
-      <h3 class="text-2xl-semibold text-ink-gray-7">Comments</h3>
+      <h3 class="text-lg-semibold text-ink-gray-7">Comments</h3>
     </template>
   </Comments>
 </template>
