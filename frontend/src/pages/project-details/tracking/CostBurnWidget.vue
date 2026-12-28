@@ -22,7 +22,7 @@ const total = computed(() => tracking.value?.expected_total_cost ?? 0);
     title="Cost burn (to date)"
     :help="TRACKING_HELP.costBurn"
     :link="{
-      label: 'All Timesheets',
+      label: 'All timesheets',
       href: `/desk/timesheet?parent_project=${projectId}`,
     }"
   >

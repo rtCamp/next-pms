@@ -63,7 +63,9 @@ const {
         <p v-else class="text-sm text-ink-gray-5">No summary provided.</p>
       </section>
       <section class="mb-4.5">
-        <h3 class="mb-2 text-lg-medium text-ink-gray-7">Mitigation plan</h3>
+        <h3 class="mb-2 text-lg-semibold leading-tighter text-ink-gray-8">
+          Mitigation plan
+        </h3>
         <RichText
           v-if="risk.mitigation_plan"
           :content="risk.mitigation_plan"
@@ -76,7 +78,9 @@ const {
       </section>
       <section class="mb-4.5">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-lg-medium text-ink-gray-7">Additional documents</h3>
+          <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
+            Additional documents
+          </h3>
           <DocumentUploadButton
             v-if="permissions.canEdit"
             :doctype="RISK_DOCTYPE"
@@ -92,7 +96,9 @@ const {
       <section>
         <div class="mb-3 flex items-center justify-between">
           <div class="flex min-w-0 items-center gap-1.5">
-            <h3 class="text-lg-medium text-ink-gray-7">Updates</h3>
+            <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
+              Updates
+            </h3>
             <InfoHoverCard :help="RISKS_HELP.updates" />
           </div>
           <Button

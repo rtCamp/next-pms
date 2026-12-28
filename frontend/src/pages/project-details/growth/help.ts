@@ -15,7 +15,7 @@ export const GROWTH_HELP = {
     ],
   },
   closedStatus: {
-    title: "Closed Status",
+    title: "Closed status",
     summary: "How the initiative ended, such as Won, Lost or Not Pursued.",
     details: [
       "An initiative moves to this group when its status is set to Closed. You then pick how it ended.",

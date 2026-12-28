@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { Button } from "frappe-ui";
+import { List, ListHeader, ListHeaderCell } from "frappe-ui/list";
 import AddRepositoryDialog from "./AddRepositoryDialog.vue";
+import { formatCreatedOn } from "./overview";
 import OverviewSection from "./OverviewSection.vue";
 import RepositoryRow from "./RepositoryRow.vue";
 import { useRepositoryConnections } from "./useRepositoryConnections";
@@ -9,6 +11,15 @@ import { useRepositoryConnections } from "./useRepositoryConnections";
 const { rows, connectedIds, isBusy, add, unlink } = useRepositoryConnections();
 
 const dialogOpen = ref(false);
+
+const COLUMNS = ["minmax(0,1fr)", "max-content", "2rem"];
+
+// Digits are tabular, so the longest date is the widest.
+const widestCreated = computed(() =>
+  rows.value
+    .map((row) => formatCreatedOn(row.creation))
+    .reduce((a, b) => (b.length > a.length ? b : a), ""),
+);
 </script>
 
 <template>
@@ -21,39 +32,46 @@ const dialogOpen = ref(false);
         @click="dialogOpen = true"
       />
     </template>
-    <div role="table" aria-label="Repository connections" class="rounded-5">
-      <div role="rowgroup">
-        <!-- eslint-disable better-tailwindcss/no-restricted-classes -- fixed column widths; no grid-cols scale step for them -->
-        <div
-          role="row"
-          class="grid grid-cols-[1fr_120px_40px] items-center gap-2 border-b border-outline-gray-1 px-2 py-1.5 text-sm text-ink-gray-5"
-        >
-          <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
-          <span role="columnheader" class="flex h-7 items-center truncate">
-            Repository name
+    <List
+      :columns="COLUMNS"
+      aria-label="Repository connections"
+      class="list-gap-4"
+    >
+      <!-- Each row is its own grid, so every Created on cell holds the label and the widest date, hidden: all rows then take the same width. -->
+      <ListHeader>
+        <ListHeaderCell>Repository name</ListHeaderCell>
+        <ListHeaderCell class="justify-end">
+          <span class="grid justify-items-end">
+            <span
+              aria-hidden="true"
+              class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-base tabular-nums"
+            >
+              {{ widestCreated }}
+            </span>
+            <span class="col-start-1 row-start-1 whitespace-nowrap">
+              Created on
+            </span>
           </span>
-          <span role="columnheader" class="flex h-7 items-center truncate">
-            Created on
-          </span>
-          <span role="columnheader" class="sr-only">Actions</span>
-        </div>
-      </div>
+        </ListHeaderCell>
+        <ListHeaderCell><span class="sr-only">Actions</span></ListHeaderCell>
+      </ListHeader>
       <p
         v-if="!rows.length"
-        class="py-10 text-center text-sm leading-tighter text-ink-gray-4"
+        class="py-10 text-center text-sm leading-tighter text-ink-gray-5"
       >
         No repositories connected
       </p>
-      <div v-else role="rowgroup">
+      <template v-else>
         <RepositoryRow
           v-for="(row, index) in rows"
           :key="row.name ?? index"
           :row="row"
+          :widest-created="widestCreated"
           :busy="Boolean(row.name) && isBusy(`unlink:${row.name}`)"
           @unlink="row.name && unlink(row.name)"
         />
-      </div>
-    </div>
+      </template>
+    </List>
     <AddRepositoryDialog
       v-model:open="dialogOpen"
       :connected-ids="connectedIds"

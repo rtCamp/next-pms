@@ -31,7 +31,7 @@ function formatDate(date: string | null | undefined) {
       :columns="columns.map((column) => column.width)"
       :row-height="40"
       :aria-label="label"
-      class="min-w-min list-gap-4 list-row-px-2"
+      class="w-full min-w-min list-gap-4 list-row-px-2"
     >
       <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 24px header; frappe-ui's ListHeader is 32px and takes no size prop -->
       <ListHeader class="data-[slot=list-header]:h-6">
@@ -54,7 +54,10 @@ function formatDate(date: string | null | undefined) {
               v-if="column.key === 'type'"
               :text="item.type_label"
             />
-            <template v-else-if="column.key === 'trigger_date'">
+            <span
+              v-else-if="column.key === 'trigger_date'"
+              class="tabular-nums"
+            >
               <Tooltip
                 v-if="
                   item.trigger_date && item.date_precision === 'Approximate'
@@ -64,10 +67,10 @@ function formatDate(date: string | null | undefined) {
                 <span>~{{ formatDate(item.trigger_date) }}</span>
               </Tooltip>
               <template v-else>{{ formatDate(item.trigger_date) }}</template>
-            </template>
-            <template v-else-if="column.key === 'clear_date'">
+            </span>
+            <span v-else-if="column.key === 'clear_date'" class="tabular-nums">
               {{ formatDate((item as RagHistory).clear_date) }}
-            </template>
+            </span>
             <span v-else class="truncate">{{ item.alert }}</span>
           </ListCell>
         </ListRow>

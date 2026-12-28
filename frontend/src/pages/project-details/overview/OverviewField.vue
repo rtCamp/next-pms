@@ -18,7 +18,7 @@ defineSlots<{
 </script>
 
 <template>
-  <div class="flex w-52 items-center gap-2">
+  <div class="flex min-w-0 items-center gap-2">
     <span
       class="flex size-8 shrink-0 items-center justify-center rounded-6 text-ink-gray-7"
       aria-hidden="true"

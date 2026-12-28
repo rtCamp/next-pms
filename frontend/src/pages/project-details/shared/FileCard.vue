@@ -24,7 +24,7 @@ const extension = computed(() => fileExtension(props.file.file_name));
     </div>
     <div class="min-w-0 flex-1">
       <p class="truncate text-base-medium text-ink-gray-7">{{ name }}</p>
-      <p class="truncate text-2xs text-ink-gray-5">
+      <p class="truncate text-xs text-ink-gray-5">
         {{ extension }} · {{ formatFileSize(file.file_size) }}
       </p>
     </div>

@@ -179,7 +179,7 @@ async function submit() {
     size="lg"
     :dismissible="!saving"
   >
-    <form class="-mt-2 space-y-4" novalidate @submit.prevent="submit">
+    <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <TextInput
         v-if="customFields"
         v-model="form.title"
@@ -227,7 +227,6 @@ async function submit() {
         <Combobox
           v-model="assignee"
           v-model:query="assigneeQuery"
-          class="w-56"
           size="md"
           variant="subtle"
           :options="lookup.options"
@@ -314,7 +313,7 @@ async function submit() {
         <Combobox
           v-if="linkableLoading || linkOptions.length"
           v-model="linkedTo"
-          class="w-88"
+          class="w-full"
           size="md"
           variant="subtle"
           :options="linkOptions"
@@ -325,15 +324,14 @@ async function submit() {
           aria-label="Linked to"
         >
           <template v-if="form.linkedTo && !linkLocked" #suffix="{ clear }">
-            <button
-              type="button"
-              class="inline-flex shrink-0 items-center justify-center rounded-1 text-ink-gray-6 outline-none hover:text-ink-gray-8 focus-visible:ring focus-visible:ring-outline-gray-3"
-              aria-label="Clear the linked record"
+            <Button
+              variant="ghost"
+              size="xs"
+              icon="lucide-x"
+              label="Clear the linked record"
               @pointerdown.stop
               @click.stop="clear()"
-            >
-              <span class="lucide-x size-4" aria-hidden="true" />
-            </button>
+            />
           </template>
         </Combobox>
       </div>

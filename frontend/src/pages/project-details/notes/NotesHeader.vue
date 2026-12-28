@@ -78,7 +78,7 @@ const createOptions = [
         :model-value="author || undefined"
         class="w-fit max-md:w-full"
         :options="authorOptions"
-        placeholder="Select Author"
+        placeholder="Select author"
         aria-label="Author"
         @update:model-value="author = String($event ?? '')"
       />

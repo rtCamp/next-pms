@@ -20,7 +20,7 @@ const { groups, openRisk } = useRisks();
     <template #cell="{ row: risk, column }">
       <span
         v-if="column.key === 'risk_category'"
-        class="truncate font-medium text-ink-gray-8"
+        class="truncate text-base-medium text-ink-gray-8"
       >
         {{ risk.risk_category ?? "—" }}
       </span>
@@ -46,12 +46,12 @@ const { groups, openRisk } = useRisks();
       <span v-else-if="column.key === 'risk_level'" class="truncate">
         {{ risk.risk_level ?? "—" }}
       </span>
-      <span v-else-if="column.key === 'creation'" class="truncate">
+      <span v-else-if="column.key === 'creation'" class="truncate tabular-nums">
         {{ formatProjectDate(risk.creation.slice(0, 10)) }}
       </span>
       <span
         v-else-if="column.key === 'mitigated_on' && risk.mitigated_on"
-        class="truncate"
+        class="truncate tabular-nums"
       >
         {{ formatProjectDate(risk.mitigated_on.slice(0, 10)) }}
       </span>

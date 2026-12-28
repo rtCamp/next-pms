@@ -212,7 +212,7 @@ async function submit() {
       <Spinner class="size-5" />
     </div>
     <ErrorMessage v-else-if="readError" :message="errorMessage(readError)" />
-    <form v-else class="-mt-2 space-y-4" novalidate @submit.prevent="submit">
+    <form v-else class="space-y-4" novalidate @submit.prevent="submit">
       <Combobox
         v-model="category"
         label="Risk category"

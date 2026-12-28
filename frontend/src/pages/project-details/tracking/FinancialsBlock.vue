@@ -79,10 +79,10 @@ const isRow = computed(() => props.layout === "row");
 
 <template>
   <div
-    class="relative flex min-w-0 flex-1 flex-col rounded-7 border border-outline-gray-1 bg-surface-elevation-1"
+    class="relative flex min-w-0 flex-1 flex-col rounded-6 border border-outline-gray-1 bg-surface-base"
   >
-    <div class="absolute right-3 top-3">
-      <Dropdown :options="modeOptions" align="center">
+    <div class="absolute right-4 top-4">
+      <Dropdown :options="modeOptions" align="end">
         <Button
           variant="ghost"
           icon="lucide-ellipsis"
@@ -102,7 +102,7 @@ const isRow = computed(() => props.layout === "row");
     <div
       :class="
         cn(
-          'flex flex-1 flex-col px-3',
+          'flex flex-1 flex-col px-4',
           isRow && 'lg:flex-row lg:items-center lg:py-3 lg:pl-0 lg:pr-10',
         )
       "

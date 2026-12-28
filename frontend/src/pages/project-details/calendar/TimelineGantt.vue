@@ -165,7 +165,7 @@ watch(rows, () => requestAnimationFrame(checkScroll), { flush: "post" });
           </div>
           <p
             v-else-if="!rows.length && !monthError"
-            class="relative z-10 py-10 text-center text-sm text-ink-gray-4"
+            class="relative z-10 py-10 text-center text-sm text-ink-gray-5"
           >
             No items for this period
           </p>
@@ -176,7 +176,7 @@ watch(rows, () => requestAnimationFrame(checkScroll), { flush: "post" });
       v-if="moreBelow"
       class="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface-base to-transparent pb-2 pt-6"
     >
-      <span class="flex items-center gap-1 text-base text-ink-gray-4">
+      <span class="flex items-center gap-1 text-base text-ink-gray-5">
         <span class="lucide-arrow-down size-4" aria-hidden="true" />
         More
       </span>

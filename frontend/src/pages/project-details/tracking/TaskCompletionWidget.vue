@@ -28,10 +28,10 @@ const isRow = computed(() => props.layout === "row");
 <template>
   <section
     aria-label="Task completion"
-    class="flex flex-1 flex-col gap-3 rounded-7 border border-outline-gray-1 bg-surface-elevation-1 p-3"
+    class="flex flex-1 flex-col gap-3 rounded-6 border border-outline-gray-1 bg-surface-base p-4"
   >
     <div class="flex min-w-0 items-center gap-1.5">
-      <h3 class="text-base-medium leading-tighter text-ink-gray-8">
+      <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
         Task completion
       </h3>
       <InfoHoverCard :help="TRACKING_HELP.taskCompletion" />
@@ -97,15 +97,15 @@ const isRow = computed(() => props.layout === "row");
       >
         <div class="flex items-center justify-between gap-2">
           <dt class="min-w-0 truncate">Total issues created</dt>
-          <dd class="font-medium">{{ total }}</dd>
+          <dd class="text-base-medium">{{ total }}</dd>
         </div>
         <div class="flex items-center justify-between gap-2">
           <dt class="min-w-0 truncate">Open issues</dt>
-          <dd class="font-medium">{{ open }}</dd>
+          <dd class="text-base-medium">{{ open }}</dd>
         </div>
         <div class="flex items-center justify-between gap-2">
           <dt class="min-w-0 truncate">Completed issues</dt>
-          <dd class="font-medium">{{ completed }}</dd>
+          <dd class="text-base-medium">{{ completed }}</dd>
         </div>
       </dl>
     </div>

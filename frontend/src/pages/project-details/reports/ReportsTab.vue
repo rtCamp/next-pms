@@ -18,7 +18,7 @@ useReportUpdates({ projectId, generating, reload });
 </script>
 
 <template>
-  <div class="flex flex-col gap-6 p-4">
+  <div class="flex flex-col gap-6">
     <ReportForm v-if="session.can('project_admin')" :generating="generating" />
     <ReportsTable :reports="reports" @resync="reload()" />
   </div>

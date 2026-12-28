@@ -4,9 +4,9 @@ import { RAG_COLOUR_CLASS } from "./constants";
 
 export const RAG_STATS_HELP = {
   currentStatus: {
-    title: "Current Status",
+    title: "Current status",
     summary:
-      "The project's overall health. It takes the colour of the worst trigger in Status Triggers, and is Green when there are none.",
+      "The project's overall health. It takes the colour of the worst trigger in Status triggers, and is Green when there are none.",
     legend: [
       {
         label: PROJECT_LIST_HELP.name.legend[0].label,
