@@ -59,6 +59,12 @@ const filterFields = projectFilterFields();
 
 const search = useDebouncedSearch(() => filters.value.search, setSearch);
 
+// Empties the box first, so a search still waiting to commit isn't committed after the clear.
+function clearAll() {
+  search.value = "";
+  clearFilters();
+}
+
 const ragStatus = computed({
   get: () => filters.value.ragStatus,
   set: (value: (string | number)[]) => setRagStatus(value as RagStatus[]),
@@ -262,7 +268,7 @@ const externalFilterCount = computed(
         v-if="isFiltered"
         variant="ghost"
         label="Clear filters"
-        @click="clearFilters"
+        @click="clearAll"
       />
     </div>
     <div class="flex flex-wrap items-center gap-2">

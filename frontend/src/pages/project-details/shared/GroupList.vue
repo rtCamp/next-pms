@@ -40,6 +40,14 @@ function columns(group: RecordGroup<Row>): string[] {
   return [...group.columns.map((column) => column.track), "2rem"];
 }
 
+/** The longest text a `fit` column shows in the group: digits are tabular, so it is the widest. */
+function widest(group: RecordGroup<Row>, column: GroupColumn): string {
+  if (!column.fit) return "";
+  return group.rows
+    .map((row) => column.fit!(row as unknown as Record<string, unknown>))
+    .reduce((a, b) => (b.length > a.length ? b : a), "");
+}
+
 function cellText(row: Row, column: GroupColumn): string {
   const value = (row as Record<string, unknown>)[column.key];
   return value === null || value === undefined || value === ""
@@ -81,8 +89,20 @@ function cellText(row: Row, column: GroupColumn): string {
         </template>
         <template v-if="!closed.has(group.value)">
           <ListHeader>
+            <!-- Each row is its own grid, so a fit column's header and cells all hold its label and widest value, hidden: every row then takes the same width. -->
             <ListHeaderCell v-for="column in group.columns" :key="column.key">
-              {{ column.label }}
+              <span v-if="column.fit" class="grid">
+                <span
+                  aria-hidden="true"
+                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-base tabular-nums"
+                >
+                  {{ widest(group, column) }}
+                </span>
+                <span class="col-start-1 row-start-1 whitespace-nowrap">
+                  {{ column.label }}
+                </span>
+              </span>
+              <template v-else>{{ column.label }}</template>
               <template v-if="column.help" #suffix>
                 <InfoHoverCard :help="column.help" />
               </template>
@@ -113,7 +133,26 @@ function cellText(row: Row, column: GroupColumn): string {
               :key="column.key"
               class="min-w-0"
             >
-              <slot name="cell" :row="row" :column="column">
+              <span v-if="column.fit" class="grid min-w-0">
+                <span
+                  aria-hidden="true"
+                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-sm"
+                >
+                  {{ column.label }}
+                </span>
+                <span
+                  aria-hidden="true"
+                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap tabular-nums"
+                >
+                  {{ widest(group, column) }}
+                </span>
+                <span class="col-start-1 row-start-1 flex min-w-0">
+                  <slot name="cell" :row="row" :column="column">
+                    <span class="truncate">{{ cellText(row, column) }}</span>
+                  </slot>
+                </span>
+              </span>
+              <slot v-else name="cell" :row="row" :column="column">
                 <span class="truncate">{{ cellText(row, column) }}</span>
               </slot>
             </ListCell>

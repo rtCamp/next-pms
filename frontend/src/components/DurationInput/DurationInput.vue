@@ -159,8 +159,9 @@ function onKeydown(event: KeyboardEvent) {
       </span>
     </div>
     <div class="flex items-center gap-3">
+      <!-- frappe-ui's thumb rings on hover only and has no data-slot; ring it on keyboard focus too. -->
       <Slider
-        class="min-w-0 flex-1"
+        class="min-w-0 flex-1 [&_[role=slider]:focus-visible]:ring-[6px]"
         :model-value="[sliderMinutes]"
         :min="0"
         :max="maxMinutes"

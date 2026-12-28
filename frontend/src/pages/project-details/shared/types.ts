@@ -45,6 +45,11 @@ export interface GroupColumn<Key extends string = string> {
   track: string;
   /** A hover card beside the column's label. */
   help?: FieldHelp;
+  /**
+   * The text a row shows in the column. Set it to make the column as wide as its label and
+   * widest value, with a `minmax(max-content,…)` track.
+   */
+  fit?: (row: Record<string, unknown>) => string;
 }
 
 /** A collapsible group of a group list. */

@@ -45,7 +45,7 @@ export const PROJECT_STATUS_OPTIONS: {
 
 /** Billing types in sentence case, keyed by their stored value. */
 export const BILLING_TYPE_LABELS: Record<string, string> = {
-  "Non-Billable": "Non-Billable",
+  "Non-Billable": "Non-billable",
   "Fixed Cost": "Fixed cost",
   Retainer: "Retainer",
   "Time and Material": "Time and material",
@@ -93,7 +93,7 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
     // it doesn't have.
     key: "burn_rate_per_week",
     label: "Burn rate/week",
-    width: "160px",
+    width: "176px",
     cellClass: "justify-end tabular-nums",
     align: "end",
     sortField: "burn_rate_per_week",
@@ -177,7 +177,7 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
   {
     key: "lifetime_value_to_date",
     label: "Lifetime value to date",
-    width: "170px",
+    width: "220px",
     cellClass: "justify-end tabular-nums",
     align: "end",
     defaultHidden: true,

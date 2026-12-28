@@ -123,7 +123,7 @@ const actions = computed(() => [
         <Checkbox
           :model-value="status === 'Closed'"
           :aria-label="statusLabel"
-          :disabled="todos.isStatusBusy(todo)"
+          :aria-busy="todos.isStatusBusy(todo) || undefined"
           @update:model-value="todos.toggleDone(todo)"
         />
       </span>
