@@ -680,10 +680,10 @@ export class TaskPage {
   async applyDueDateRange(fromDay, toDay) {
     await this.chooseFilterField("Due date");
     await this.page.getByRole("combobox", { name: "Value" }).last().click();
-    // Calendar cells are named by their ISO date.
+    // Calendar cells carry their ISO date in `data-value`.
     for (const day of [fromDay, toDay]) {
       await this.page
-        .getByRole("gridcell", { name: new RegExp(`^${dayOfThisMonth(day)}`) })
+        .locator(`[role=gridcell][data-value="${dayOfThisMonth(day)}"]`)
         .click();
     }
     await this.closeFilterPanel();

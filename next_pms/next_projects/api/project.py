@@ -1323,8 +1323,8 @@ def get_project_sidebar(project: str):
         customers     - contacts from custom_customer_contacts
         billing_team  - billing team members (name, employee_id, user_id);
                         empty unless billing type is Time and Material
-        manager_roles - per manager, the roles that qualify someone for it
-        missing_manager_roles - per manager, the role the current one lacks, or None
+        manager_roles - per manager, the roles that qualify someone for it; empty when anyone does
+        missing_manager_roles - per manager, the role the current one lacks to approve timesheets, or None
     """
     require_capability("projects_page")
 
@@ -1386,7 +1386,7 @@ def get_project_sidebar(project: str):
         ),
         "manager_roles": {
             "project_manager": list(MANAGER_FIELD_ROLES["custom_project_manager"]),
-            "engineering_manager": list(MANAGER_FIELD_ROLES["custom_engineering_manager"]),
+            "engineering_manager": [],
         },
         "missing_manager_roles": {
             "project_manager": _get_missing_manager_role(project_doc, "custom_project_manager"),

@@ -47,7 +47,6 @@ const icon = computed(
     :size="size"
     :title="status"
     class="max-w-40 font-semibold"
-  >
-    <span class="truncate">{{ status }}</span>
-  </Badge>
+    :label="status"
+  />
 </template>

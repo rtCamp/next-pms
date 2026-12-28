@@ -14,6 +14,7 @@ import {
   STATUS,
 } from "./timesheetGrid";
 import { TimesheetTabPage } from "./timesheetTabPage";
+import { pageHeader } from "./pageHeader";
 
 const MEMBER_LEVEL = "pl-7.5";
 
@@ -44,12 +45,12 @@ export class TeamTimesheetPage extends TimesheetTabPage {
   constructor(page) {
     super(page);
 
-    const banner = page.getByRole("banner");
-    this.addTimeButton = banner.getByRole("button", {
+    const header = pageHeader(page);
+    this.addTimeButton = header.getByRole("button", {
       name: "Add time",
       exact: true,
     });
-    this.addTimeOffButton = banner.getByRole("button", {
+    this.addTimeOffButton = header.getByRole("button", {
       name: "Add time off",
       exact: true,
     });
@@ -104,8 +105,7 @@ export class TeamTimesheetPage extends TimesheetTabPage {
   }
 
   get viewSwitcher() {
-    return this.page
-      .getByRole("banner")
+    return pageHeader(this.page)
       .getByRole("navigation", { name: "Breadcrumb" })
       .getByRole("button");
   }
