@@ -89,15 +89,14 @@ function cellText(row: Row, column: GroupColumn): string {
         </template>
         <template v-if="!closed.has(group.value)">
           <ListHeader>
-            <!-- Each row is its own grid, so a fit column's header and cells all hold its label and widest value, hidden: every row then takes the same width. -->
+            <!-- Each row is its own grid, so a fit column's header and cells all hold its label and widest value, hidden: every row then takes the same width. The copies are CSS content, so they add no text to find. -->
             <ListHeaderCell v-for="column in group.columns" :key="column.key">
               <span v-if="column.fit" class="grid">
                 <span
                   aria-hidden="true"
-                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-base tabular-nums"
-                >
-                  {{ widest(group, column) }}
-                </span>
+                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-base tabular-nums before:content-[attr(data-text)]"
+                  :data-text="widest(group, column)"
+                />
                 <span class="col-start-1 row-start-1 whitespace-nowrap">
                   {{ column.label }}
                 </span>
@@ -136,16 +135,14 @@ function cellText(row: Row, column: GroupColumn): string {
               <span v-if="column.fit" class="grid min-w-0">
                 <span
                   aria-hidden="true"
-                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-sm"
-                >
-                  {{ column.label }}
-                </span>
+                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-sm before:content-[attr(data-text)]"
+                  :data-text="column.label"
+                />
                 <span
                   aria-hidden="true"
-                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap tabular-nums"
-                >
-                  {{ widest(group, column) }}
-                </span>
+                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap tabular-nums before:content-[attr(data-text)]"
+                  :data-text="widest(group, column)"
+                />
                 <span class="col-start-1 row-start-1 flex min-w-0">
                   <slot name="cell" :row="row" :column="column">
                     <span class="truncate">{{ cellText(row, column) }}</span>
