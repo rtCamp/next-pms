@@ -12,7 +12,6 @@ import {
   linkKey,
   linkOptions,
   statusColor,
-  statusHoverColor,
   statusIcon,
   statusOptions,
   todoStatuses,
@@ -296,20 +295,17 @@ describe("linked records", () => {
   });
 });
 
-describe("statusIcon, statusColor and statusHoverColor", () => {
+describe("statusIcon and statusColor", () => {
   it("returns the status's own icon and colours", () => {
     expect(statusIcon("Closed")).toBe("lucide-circle-check");
     expect(statusColor("Closed")).toBe("text-ink-gray-8");
-    expect(statusHoverColor("Closed")).toBeUndefined();
     expect(statusIcon("In Progress")).toBe("lucide-circle-dot");
     expect(statusColor("Backlog")).toBe("text-ink-gray-4");
-    expect(statusHoverColor("Open")).toBe("hover:text-ink-gray-8");
   });
 
   it("falls back to Open's for a status the app doesn't know", () => {
     expect(statusIcon("Waiting")).toBe(statusIcon("Open"));
     expect(statusColor("toString")).toBe(statusColor("Open"));
-    expect(statusHoverColor("Waiting")).toBe(statusHoverColor("Open"));
   });
 });
 

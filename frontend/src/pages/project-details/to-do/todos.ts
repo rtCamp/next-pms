@@ -12,7 +12,6 @@ import {
   LINKED_RECORD_GROUPS,
   LINKED_RECORD_ICON,
   STATUS_COLOR,
-  STATUS_HOVER_COLOR,
   STATUS_ICON,
 } from "./constants";
 import type {
@@ -232,11 +231,6 @@ export function statusIcon(status: string): string {
 /** The status's colour; a status the app doesn't know gets Open's. */
 export function statusColor(status: string): string {
   return STATUS_COLOR[knownStatus(status)];
-}
-
-/** The status button's hover colour; none for Closed and Cancelled. */
-export function statusHoverColor(status: string): string | undefined {
-  return STATUS_HOVER_COLOR[knownStatus(status)];
 }
 
 /** The status options, plus `current` when it isn't one of them, so it still shows. */
