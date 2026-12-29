@@ -96,6 +96,7 @@ watch(description, () => (descriptionError.value = ""));
           v-model="hours"
           snap="smooth"
           variant="outline"
+          inline-label="Duration"
           :max-duration="maxDuration"
           allow-overflow
         />
