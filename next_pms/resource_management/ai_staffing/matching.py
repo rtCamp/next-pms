@@ -17,7 +17,8 @@ Confirmed business rules, ported unchanged from crm-automations PR #20:
    cascades to Senior (rule #2).
 4. Partial-window conflicts don't disqualify a candidate - they're allocated
    tentatively anyway, flagged in reasoning. Only a candidate with *zero* free
-   capacity for the whole window is excluded.
+   capacity for the whole window is excluded. Free hours are counted day by day,
+   and "h/day free" is their average over the window's working days.
 5. No buffer is required between back-to-back projects for the same person.
 6. Anyone who has resigned (on notice) is excluded, whatever the dates.
 7. Approved leave only excludes someone when it covers more than
@@ -40,9 +41,10 @@ Confirmed business rules, ported unchanged from crm-automations PR #20:
 import re
 from dataclasses import replace
 from datetime import date, timedelta
+from statistics import mean
 from typing import Any, NamedTuple
 
-from frappe.utils import getdate
+from frappe.utils import flt, getdate
 
 from next_pms.resource_management.ai_staffing.constants import (
     BILLABILITY_LOOKBACK_DAYS,
@@ -61,6 +63,7 @@ from next_pms.resource_management.ai_staffing.constants import (
     STANDARD_WORKDAY_HOURS,
 )
 from next_pms.resource_management.ai_staffing.types import MatchedAllocation, ProjectStaffingRequirement
+from next_pms.resource_management.api.utils.helpers import allocation_hours_for_date, override_hours_by_date
 
 # The "L<N> - ..." level prefix of a designation, e.g. "L5 - Senior Software
 # Engineer".
@@ -131,29 +134,33 @@ def _has_resigned(employee: dict[str, Any]) -> bool:
     return bool(employee.get("resignation_letter_date") or employee.get("relieving_date"))
 
 
-def _available_hours_per_day(
+def _free_hours_by_day(
     employee_name: str,
     requirement: ProjectStaffingRequirement,
     existing_allocations: list[dict[str, Any]],
-) -> float:
-    """Free hours/day for this requirement's window, after existing bookings.
+) -> list[float]:
+    """Free hours on each working day of the requirement's window, after existing bookings.
 
-    Standard workday minus hours already booked by any existing Resource
-    Allocation overlapping the window. Tentative or Confirmed both count as busy
-    - a Tentative hold is still a real soft commitment.
+    A day only counts the allocations that cover it, so back-to-back weekly ones
+    don't add up. Tentative or Confirmed both count as busy - a Tentative hold is
+    still a real soft commitment.
     """
-    busy_hours = sum(
-        float(a.get("hours_allocated_per_day") or 0)
-        for a in existing_allocations
-        if a.get("employee") == employee_name
-        and _dates_overlap(
+    busy_hours = dict.fromkeys(_working_days(requirement.start_date, requirement.end_date), 0.0)
+    for allocation in existing_allocations:
+        if allocation.get("employee") != employee_name or not _dates_overlap(
             requirement.start_date,
             requirement.end_date,
-            a.get("allocation_start_date"),
-            a.get("allocation_end_date"),
-        )
-    )
-    return max(STANDARD_WORKDAY_HOURS - busy_hours, 0.0)
+            allocation.get("allocation_start_date"),
+            allocation.get("allocation_end_date"),
+        ):
+            continue
+        override_hours = override_hours_by_date(allocation)
+        for day in _working_days(
+            max(getdate(allocation["allocation_start_date"]), requirement.start_date),
+            min(getdate(allocation["allocation_end_date"]), requirement.end_date),
+        ):
+            busy_hours[day] += allocation_hours_for_date(allocation, day, override_hours)
+    return [max(STANDARD_WORKDAY_HOURS - hours, 0.0) for hours in busy_hours.values()]
 
 
 def _working_days(start: date, end: date) -> set[date]:
@@ -255,6 +262,7 @@ def _billability_ratio(employee_name: str, billability: dict[str, dict[str, floa
 class _ScoredCandidate(NamedTuple):
     employee: dict[str, Any]
     l_number: int
+    free_hours_by_day: list[float]
     available_hours: float
     skill_match_count: int
     billability_ratio: float
@@ -299,7 +307,7 @@ def _selection_reasoning(
     Line 1 is always there: designation (and any tier cascade), free hours and
     matched skills. Line 2 only appears when something is worth a look -
     Senior-band pick, recent billability, leave in the window. A "⚠ Overbooked"
-    line follows when the person has fewer free hours than the role needs, since
+    line follows when any day has fewer free hours than the role needs, since
     skill outranks availability and overbooking is left to the reviewer. Only the
     picked employee's own data is mentioned, since employees can read allocations.
     """
@@ -311,7 +319,9 @@ def _selection_reasoning(
     employee_tier = _tier_for_l_number(candidate.l_number)
     if requirement.level_tier and employee_tier != requirement.level_tier:
         fit[0] += f" (cascaded from {requirement.level_tier} to {employee_tier})"
-    fit.append(f"{candidate.available_hours:.1f}h/day free")
+    free_hours = candidate.free_hours_by_day
+    varies = min(free_hours) != max(free_hours)
+    fit.append(f"{candidate.available_hours:.1f}h/day free" + (" on average" if varies else ""))
     matched = sorted(set(employee_skills.get(name, [])) & set(requirement.preferred_skills))
     if matched:
         fit.append(f"skills: {', '.join(matched)}")
@@ -337,10 +347,16 @@ def _selection_reasoning(
     reasoning = ["; ".join(fit)]
     if notes:
         reasoning.append("; ".join(notes))
-    if candidate.available_hours < needed:
+    short_days = sum(flt(needed - hours, 2) > 0 for hours in free_hours)
+    if short_days == len(free_hours):
         reasoning.append(
             f"⚠ Overbooked: only {candidate.available_hours:.1f}h/day free of "
             f"{needed:.1f}h needed - review before confirming"
+        )
+    elif short_days:
+        reasoning.append(
+            f"⚠ Overbooked on {short_days} of {len(free_hours)} working days: "
+            f"less than the {needed:.1f}h needed is free - review before confirming"
         )
     return reasoning
 
@@ -364,9 +380,10 @@ def _rank_and_select(
     """
     scored: list[_ScoredCandidate] = []
     for employee in candidates:
-        available = _available_hours_per_day(employee["name"], requirement, existing_allocations)
-        if available <= 0:
+        free_hours_by_day = _free_hours_by_day(employee["name"], requirement, existing_allocations)
+        if not any(free_hours_by_day):
             continue  # fully booked for the whole window - not a viable match at all
+        available = mean(free_hours_by_day)
         if available < min_hours_per_day:
             continue
         skill_match_count = len(set(employee_skills.get(employee["name"], [])) & set(requirement.preferred_skills))
@@ -376,6 +393,7 @@ def _rank_and_select(
             _ScoredCandidate(
                 employee=employee,
                 l_number=l_number,
+                free_hours_by_day=free_hours_by_day,
                 available_hours=available,
                 skill_match_count=skill_match_count,
                 billability_ratio=_billability_ratio(employee["name"], billability),
