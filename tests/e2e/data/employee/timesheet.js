@@ -49,7 +49,7 @@ module.exports = {
     },
   },
   TC3: {
-    notification: "Time Entry submitted successfully",
+    notification: "Time Entry saved successfully",
     cell: {
       rowName: "Task for TC03",
       col: "Fri",

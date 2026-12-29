@@ -118,9 +118,7 @@ test.describe("Manager: Team timesheet actions", () => {
         await team.addTimeDialog
           .getByRole("button", { name: "Save and close" })
           .click();
-        await expect(
-          team.toast("Time Entry submitted successfully"),
-        ).toBeVisible();
+        await expect(team.toast("Time Entry saved successfully")).toBeVisible();
         await expect(team.addTimeDialog).toBeHidden();
 
         await team.reload();
@@ -146,7 +144,7 @@ test.describe("Manager: Team timesheet actions", () => {
     });
     const dialog = team.addTimeDialog;
     await dialog.getByRole("button", { name: "Save and add another" }).click();
-    await expect(team.toast("Time Entry submitted successfully")).toBeVisible({
+    await expect(team.toast("Time Entry saved successfully")).toBeVisible({
       timeout: scaleTimeout(15000),
     });
     await expect(dialog).toBeVisible();

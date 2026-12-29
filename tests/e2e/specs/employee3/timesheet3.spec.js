@@ -20,7 +20,7 @@ import {
 //Add type hints to help VS Code recognize TimesheetPage
 /** @type {TimesheetPage} */
 let timesheetPage;
-const TIME_ENTRIES_UPDATED_MSG = "Time Entry submitted successfully";
+const TIME_ENTRIES_UPDATED_MSG = "Time Entry saved successfully";
 
 // Sequential within this file: these tests share one account and one week.
 // TC5 adds a row, TC6 deletes one and TC7 submits the week - once submitted
