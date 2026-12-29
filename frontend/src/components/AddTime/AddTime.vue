@@ -298,7 +298,7 @@ function shortcutDate(daysAgo: number) {
         </template>
       </Combobox>
       <div class="flex gap-4">
-        <div class="flex flex-1 flex-col gap-1.5">
+        <div class="flex min-w-0 flex-1 flex-col gap-1.5">
           <DatePicker
             v-model="date"
             label="Date"
@@ -330,12 +330,11 @@ function shortcutDate(daysAgo: number) {
             </template>
           </DatePicker>
         </div>
-        <div class="flex flex-1 flex-col sm:w-48 sm:flex-none">
+        <div class="flex min-w-0 flex-1 flex-col">
           <DurationInput
             v-model="duration"
             label="Duration"
             required
-            size="md"
             snap="smooth"
             :max-duration="maxDuration"
             :hours-left="hoursLeft"
