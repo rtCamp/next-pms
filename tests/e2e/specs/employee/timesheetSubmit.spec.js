@@ -184,9 +184,12 @@ test.describe("Employee: Submit a week for approval", () => {
       await weeks.submitDialog.waitFor();
 
       // The shortfall is a note under the week, not a blocking alert.
-      await expect(weeks.submitDialog.getByRole("status")).toContainText(
-        /\S+ short of \S+/,
-      );
+      // A spinner can also be a status while the approvers load, so match the note's text.
+      await expect(
+        weeks.submitDialog
+          .getByRole("status")
+          .filter({ hasText: /\d+:\d+ short of \d+:\d+/ }),
+      ).toBeVisible();
       await expect(weeks.submitDialog.getByRole("alert")).toHaveCount(0);
       const sendTo = weeks.submitDialog.getByRole("combobox", {
         name: "Send to (required)",
