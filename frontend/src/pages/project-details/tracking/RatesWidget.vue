@@ -105,10 +105,10 @@ function remove(row: RateRow) {
   <section
     v-if="items"
     aria-label="Project rates"
-    class="flex min-w-0 flex-1 flex-col gap-3 rounded-6 border border-outline-gray-1 bg-surface-base p-4"
+    class="flex min-w-0 flex-1 flex-col gap-3 rounded-7 border border-outline-gray-1 bg-surface-elevation-1 p-3"
   >
     <div class="flex items-center justify-between">
-      <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
+      <h3 class="text-base-semibold leading-tighter text-ink-gray-8">
         Project rates
       </h3>
       <Button
@@ -138,7 +138,7 @@ function remove(row: RateRow) {
         </ListHeader>
         <p
           v-if="!items.length"
-          class="py-10 text-center text-sm leading-tighter text-ink-gray-5"
+          class="py-10 text-center text-sm leading-tighter text-ink-gray-4"
         >
           No project rates yet
         </p>
@@ -192,7 +192,7 @@ function remove(row: RateRow) {
             </ListCell>
             <ListCell class="justify-end">
               <RowActions
-                :label="`Rate actions for ${item.employeeName} from ${formatRateDate(item.date)}`"
+                :label="`Rate actions for ${item.employeeName}`"
                 @edit="editing = item"
                 @delete="remove(item)"
               />

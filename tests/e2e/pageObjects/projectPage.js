@@ -29,8 +29,7 @@ export class ProjectPage {
     this.page = page;
 
     //Search bar on project page
-    // type="search", so its role is searchbox.
-    this.searchBar = page.getByRole("searchbox", { name: "Search projects" });
+    this.searchBar = page.getByRole("textbox", { name: "Search project" });
     //List of projects displayed in the project table
     // Scoped to project links only - the Project manager / Lead engineer cells
     // also render links (to /desk/user/<email>) inside the same table.
@@ -39,8 +38,7 @@ export class ProjectPage {
       .locator('a[href^="/next-pms/projects/"]');
 
     //Filter panel - a query-builder: "Where <Field> <Operator> <Value>"
-    // Anchored, so it doesn't match the toolbar's "Clear filters".
-    this.filterButton = page.getByRole("button", { name: /^Filter/ }).first();
+    this.filterButton = page.getByRole("button", { name: "Filter" }).first();
     this.clearAllFiltersButton = page.getByRole("button", {
       name: "Clear all filters",
     });
@@ -50,9 +48,7 @@ export class ProjectPage {
     this.filterValueInput = page.getByPlaceholder("Value");
 
     //Currency has its own combobox, outside the query-builder
-    // By role: the filter's invisible sizing copies share the placeholder, but are
-    // aria-hidden.
-    this.currencySearchBar = page.getByRole("combobox", { name: "Currency" });
+    this.currencySearchBar = page.getByPlaceholder("Currency");
     this.currencyClearButton = page.getByRole("button", {
       name: "Clear currency",
     });
@@ -82,10 +78,8 @@ export class ProjectPage {
     this.columnsButton = page.getByRole("button", { name: "Columns" });
 
     // Locator for the empty state. The list has no cell roles any more and the
-    // wording is "No projects found.", or "No projects match these filters" when filtered.
-    this.noResultsCell = page.getByText(
-      /no projects (found|match these filters)/i,
-    );
+    // wording changed from "No results" to "No projects found."
+    this.noResultsCell = page.getByText(/no projects found/i);
 
     //More Actions
     this.moreActionsButton = page.getByRole("button", { name: "More Actions" });
@@ -687,7 +681,7 @@ export class ProjectPage {
     });
   }
 
-  /** Header clicks sort ascending, then descending, then clear the sort. */
+  /** Header clicks sort descending first, then flip the direction. */
   async clickHeader(label) {
     await this.columnHeader(label)
       .getByRole("button", { name: label, exact: true })

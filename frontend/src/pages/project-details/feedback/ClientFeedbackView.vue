@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
-import { dayjs, Spinner, useCall } from "frappe-ui";
+import { dayjs, useCall } from "frappe-ui";
 import { useProjectDetails } from "@/pages/project-details/useProjectDetails";
 import ClientBreakdown from "./ClientBreakdown.vue";
 import { FEEDBACK_API, TIMELINE_LIMIT } from "./constants";
@@ -29,8 +29,6 @@ const timeline = useCall<TimelineEntry[], Record<string, unknown>>({
   }),
   refetch: true,
 });
-
-const firstLoading = computed(() => timeline.loading && !timeline.data);
 
 const months = computed(() =>
   timelineMonths(timelineWindow.value, timeline.data ?? []),
@@ -72,29 +70,22 @@ const monthName = computed(() =>
       :error="timeline.error"
       @retry="timeline.reload()"
     />
-    <div
-      v-else-if="firstLoading"
-      class="flex h-64 items-center justify-center"
-      aria-busy="true"
-      aria-label="Loading feedback"
-    >
-      <Spinner class="size-6" />
-    </div>
     <MonthTimeline
       v-else
       :months="months"
+      :loading="timeline.loading && !timeline.data"
       :selected="monthKey(selectedMonth)"
       @select="select"
       @slide="slide"
     />
     <ClientBreakdown
-      v-if="selectedFeedbackId && !firstLoading"
+      v-if="selectedFeedbackId"
       :key="selectedFeedbackId"
       :feedback-id="selectedFeedbackId"
       :month-name="monthName"
     />
     <p
-      v-else-if="!timeline.error && !firstLoading"
+      v-else-if="!timeline.error"
       class="p-4 text-center text-base text-ink-gray-5"
     >
       No feedback submitted for this month.

@@ -23,6 +23,6 @@ defineProps<{
       </Tooltip>
       <span v-else class="truncate text-ink-gray-6">{{ label }}</span>
     </span>
-    <span :class="['shrink-0 text-base-medium', valueClass]">{{ value }}</span>
+    <span :class="['shrink-0 font-medium', valueClass]">{{ value }}</span>
   </div>
 </template>

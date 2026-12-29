@@ -12,7 +12,7 @@ defineProps<{ member: AboutMember }>();
       class="flex cursor-pointer flex-wrap items-center gap-2 py-1.5 text-base leading-tighter"
     >
       <Avatar size="sm" :label="member.name" :image="member.image" />
-      <span class="text-base-medium text-ink-gray-7">{{ member.name }}</span>
+      <span class="font-medium text-ink-gray-7">{{ member.name }}</span>
       <span class="flex-1 truncate text-ink-gray-5">
         {{ member.designation }}
       </span>

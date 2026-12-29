@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, type Component } from "vue";
-import { Button, dialog, Spinner } from "frappe-ui";
+import { Button, dialog } from "frappe-ui";
 import { useProjectDetails } from "@/pages/project-details/useProjectDetails";
 import { useSession } from "@/session";
 import { cn } from "@/utils/cn";
@@ -18,6 +18,7 @@ import { applyHiddenWidgets, defaultLayout, hiddenWidgets } from "./layout";
 import LifetimeWidget from "./LifetimeWidget.vue";
 import RatesWidget from "./RatesWidget.vue";
 import TaskCompletionWidget from "./TaskCompletionWidget.vue";
+import TrackingSkeleton from "./TrackingSkeleton.vue";
 import type { WidgetKey } from "./types";
 import { provideTracking } from "./useTracking";
 import { useTrackingLayout } from "./useTrackingLayout";
@@ -114,20 +115,15 @@ async function saveHidden(next: WidgetKey[]) {
 </script>
 
 <template>
-  <div
+  <TrackingSkeleton
     v-if="tracking.loading.value || trackingLayout.loading.value"
-    class="flex h-64 items-center justify-center"
-    aria-busy="true"
-    aria-label="Loading tracking"
-  >
-    <Spinner class="size-6" />
-  </div>
+  />
   <div
     v-else-if="tracking.error.value && !tracking.tracking.value"
     role="alert"
     class="flex flex-col items-center justify-center gap-2 py-16 text-center"
   >
-    <p class="text-sm-medium text-ink-gray-7">Something went wrong</p>
+    <p class="text-sm font-medium text-ink-gray-7">Something went wrong</p>
     <p class="break-words text-sm text-ink-gray-5">
       {{ errorMessage(tracking.error.value) }}
     </p>

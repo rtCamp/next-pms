@@ -18,7 +18,8 @@ const territoryLookup = ({ query, selected }: LinkLookupInputs) =>
 
 <template>
   <OverviewSection v-if="values" title="Sourcing">
-    <div class="flex flex-wrap gap-x-8 gap-y-4">
+    <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- 880px row; the preset's widths stop at 512px -->
+    <div class="flex w-[880px] max-w-full flex-wrap gap-4">
       <OverviewField
         v-if="hasProjectField('custom_source')"
         icon="lucide-search"

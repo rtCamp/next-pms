@@ -159,7 +159,7 @@ export class ProjectTrackingPage {
 
   get contractRows() {
     return this.contractsCard.getByRole("row").filter({
-      has: this.page.getByRole("button", { name: /^Contract actions for / }),
+      has: this.page.getByRole("button", { name: "Contract actions" }),
     });
   }
 

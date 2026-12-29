@@ -99,7 +99,7 @@ export const PROJECT_DETAIL_TIPS: Partial<Record<ProjectTabKey, HelpTip[]>> = {
     {
       id: "reports-tab",
       title: "What the Reports tab shows",
-      body: "Google Doc reports that sum up the project over a period. Generate project report creates a new one.",
+      body: "Google Doc reports that sum up the project over a period. Generate Project Report creates a new one.",
     },
   ],
   risks: [
@@ -192,12 +192,12 @@ export const PROJECT_DETAIL_TIPS: Partial<Record<ProjectTabKey, HelpTip[]>> = {
     {
       id: "rag-stats-tab",
       title: "What the RAG stats tab shows",
-      body: "The project's health. Current status takes the colour of its worst open trigger, and Status history keeps the triggers that have cleared.",
+      body: "The project's health. Current Status takes the colour of its worst open trigger, and Status History keeps the triggers that have cleared.",
     },
     {
       id: "clear-rag-trigger",
       title: "Fix the cause to clear a trigger",
-      body: "The status can't be changed by hand. Fix what the Alert describes, and the next refresh moves the trigger to Status history with a Clear date.",
+      body: "The status can't be changed by hand. Fix what the Alert describes, and the next refresh moves the trigger to Status History with a Clear Date.",
       wiki: "RAG-Statistics#clear-a-trigger",
     },
   ],

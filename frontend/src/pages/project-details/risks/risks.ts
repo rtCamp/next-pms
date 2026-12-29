@@ -106,20 +106,20 @@ export function toRiskItems(
   }));
 }
 
-/** The "Open risk" and "Mitigated risk" groups; a risk without a status is open. */
+/** The "Open Risk" and "Mitigated Risk" groups; a risk without a status is open. */
 export function riskGroups(
   items: readonly RiskItem[],
 ): RecordGroup<RiskItem, RiskColumnKey>[] {
   return [
     {
       value: "open",
-      label: "Open risk",
+      label: "Open Risk",
       columns: OPEN_RISK_COLUMNS,
       rows: items.filter((item) => item.status !== MITIGATED_STATUS),
     },
     {
       value: "mitigated",
-      label: "Mitigated risk",
+      label: "Mitigated Risk",
       columns: MITIGATED_RISK_COLUMNS,
       rows: items.filter((item) => item.status === MITIGATED_STATUS),
     },
@@ -128,7 +128,7 @@ export function riskGroups(
 
 /** "{category} Risk", or the risk's ID when it has no category. */
 export function riskTitle(risk: Pick<RiskRow, "name" | "risk_category">) {
-  return risk.risk_category ? `${risk.risk_category} risk` : risk.name;
+  return risk.risk_category ? `${risk.risk_category} Risk` : risk.name;
 }
 
 /** A summary as one line of text for the list. */

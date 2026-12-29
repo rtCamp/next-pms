@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { Button, Spinner } from "frappe-ui";
+import { Button } from "frappe-ui";
 import { AccordionRoot } from "reka-ui";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
 import { PROJECT_ABOUT_HELP } from "@/pages/project-details/help";
@@ -8,12 +8,13 @@ import { useProjectDetails } from "@/pages/project-details/useProjectDetails";
 import { errorMessage } from "@/utils/errors";
 import AddCustomersDialog from "./AddCustomersDialog.vue";
 import BudgetSection from "./BudgetSection.vue";
-import { SECTIONS } from "./constants";
+import { SECTIONS, type SectionKey } from "./constants";
 import CustomersSection from "./CustomersSection.vue";
 import DetailsSection from "./DetailsSection.vue";
 import LinksSection from "./LinksSection.vue";
 import MembersSection from "./MembersSection.vue";
 import ProgressSection from "./ProgressSection.vue";
+import SectionSkeleton from "./SectionSkeleton.vue";
 import SidebarSection from "./SidebarSection.vue";
 import SummarySection from "./SummarySection.vue";
 import { provideProjectSidebar } from "./useProjectSidebar";
@@ -22,6 +23,16 @@ const { projectId } = useProjectDetails();
 const { sidebar, loading, error, reload } = provideProjectSidebar();
 
 const OPEN = SECTIONS.map((section) => section.value);
+
+const SKELETON_LINES: Record<SectionKey, number> = {
+  summary: 2,
+  details: 5,
+  links: 1,
+  budget: 2,
+  progress: 2,
+  members: 4,
+  customers: 2,
+};
 
 const addCustomersOpen = ref(false);
 </script>
@@ -33,7 +44,7 @@ const addCustomersOpen = ref(false);
   >
     <h2
       id="about-this-project"
-      class="h-10 shrink-0 truncate border-b border-outline-gray-1 px-5 py-3 text-lg-semibold leading-tighter text-ink-gray-8"
+      class="h-10 shrink-0 truncate border-b border-outline-gray-1 px-5 py-3 text-lg-medium leading-tighter text-ink-gray-8"
     >
       About this project
     </h2>
@@ -42,7 +53,7 @@ const addCustomersOpen = ref(false);
       role="alert"
       class="flex flex-col items-center gap-2 px-5 py-10 text-center"
     >
-      <p class="text-sm-medium text-ink-gray-7">
+      <p class="text-sm font-medium text-ink-gray-7">
         Couldn't load the project's details
       </p>
       <p class="break-words text-sm text-ink-gray-5">
@@ -54,14 +65,6 @@ const addCustomersOpen = ref(false);
         label="Try again"
         @click="reload()"
       />
-    </div>
-    <div
-      v-else-if="loading"
-      class="flex h-64 items-center justify-center"
-      aria-busy="true"
-      aria-label="Loading the project's details"
-    >
-      <Spinner class="size-6" />
     </div>
     <AccordionRoot
       v-else
@@ -96,7 +99,11 @@ const addCustomersOpen = ref(false);
             @click="addCustomersOpen = true"
           />
         </template>
-        <template v-if="sidebar">
+        <SectionSkeleton
+          v-if="loading"
+          :lines="SKELETON_LINES[section.value]"
+        />
+        <template v-else-if="sidebar">
           <SummarySection v-if="section.value === 'summary'" />
           <DetailsSection v-else-if="section.value === 'details'" />
           <LinksSection v-else-if="section.value === 'links'" />

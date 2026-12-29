@@ -22,9 +22,8 @@ const views = useProjectViews();
       @click="views.createView()"
     />
     <div
-      v-if="!views.isKanban"
       aria-hidden="true"
-      class="h-6 shrink-0 self-center border-l border-outline-gray-2"
+      class="h-7 shrink-0 self-center border-l border-outline-gray-2"
     />
   </template>
 </template>

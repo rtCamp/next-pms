@@ -361,7 +361,7 @@ test.describe("Access & Roles", () => {
         const risks = new ProjectRisksPage(page);
         await risks.goto(projectId, { tab: "reports" });
         await expect(
-          page.getByText("Project reports", { exact: true }),
+          page.getByText("Project Reports", { exact: true }),
         ).toBeVisible();
         await expect(page.getByText("Done", { exact: true })).toBeVisible();
         await expect(risks.generateReport).toHaveCount(0);

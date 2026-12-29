@@ -2,13 +2,7 @@
 import { computed, ref } from "vue";
 import { Spinner } from "frappe-ui";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
-import { List } from "frappe-ui/list";
-import {
-  dayLabels,
-  GRID_COLUMNS,
-  HeaderRow,
-  LoadMoreRow,
-} from "@/components/Timesheet";
+import { dayLabels, HeaderRow, LoadMoreRow } from "@/components/Timesheet";
 import type { WeeklyApprovalTarget } from "@/pages/timesheet/team/weekly-approval/types";
 import WeeklyApprovalDialog from "@/pages/timesheet/team/weekly-approval/WeeklyApprovalDialog.vue";
 import { useExpandedWeeks } from "@/pages/timesheet/useExpandedWeeks";
@@ -50,14 +44,10 @@ const reviewOpen = computed({
       No data found
     </p>
     <div v-else class="min-h-0 flex-1 overflow-auto">
-      <List
-        :columns="GRID_COLUMNS"
-        divider="none"
-        aria-label="Timesheet"
-        class="w-full"
-      >
+      <div class="min-w-[900px]">
         <div class="sticky top-0 z-20 bg-surface-base">
           <HeaderRow
+            class="pl-2"
             :levels="['Week', 'Project', 'Member', 'Task']"
             :days="days"
             :help="PROJECT_TIMESHEET_HELP.dayCells"
@@ -78,7 +68,7 @@ const reviewOpen = computed({
           :has-more="!timesheet.isFilterRequest && timesheet.hasMoreWeeks"
           @load-more="timesheet.loadMore()"
         />
-      </List>
+      </div>
     </div>
   </LoadingOverlay>
   <WeeklyApprovalDialog

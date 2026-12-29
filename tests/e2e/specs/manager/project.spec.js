@@ -133,26 +133,32 @@ test.describe("Project Tab", () => {
   test("TC32: Validate the project data sorting functionality.", async () => {
     allure.story("Project");
 
-    // The column header sorts ascending first, then descending.
-    await projectPage.clickHeader("Project name");
-    await expect(projectPage.columnHeader("Project name")).toHaveAttribute(
-      "aria-sort",
-      "ascending",
-    );
-    const firstPass = (await projectPage.getProjectList()).projectNames;
-    expect(firstPass).toEqual(
-      [...firstPass].sort((a, b) => a.localeCompare(b)),
-    );
+    // Sorting is applied from the "Sort" panel by field label, and re-picking
+    // the same field flips the direction. No ascending/descending control is
+    // rendered any more, so the direction is read from the resulting order
+    // rather than from an icon.
+    await projectPage.sortBy("Project name");
 
-    await projectPage.clickHeader("Project name");
-    await expect(projectPage.columnHeader("Project name")).toHaveAttribute(
-      "aria-sort",
-      "descending",
-    );
+    const firstPass = (await projectPage.getProjectList()).projectNames;
+    const ascending = [...firstPass].sort((a, b) => a.localeCompare(b));
+    const descending = [...firstPass].sort((a, b) => b.localeCompare(a));
+    const startedAscending =
+      JSON.stringify(firstPass) === JSON.stringify(ascending);
+
+    // Whichever way it landed, the list must be ordered by name.
+    expect(
+      startedAscending ||
+        JSON.stringify(firstPass) === JSON.stringify(descending),
+    ).toBeTruthy();
+
+    // Flipping the direction must reorder the list the opposite way.
+    await projectPage.sortBy("Project name");
+
     const secondPass = (await projectPage.getProjectList()).projectNames;
-    expect(secondPass).toEqual(
-      [...secondPass].sort((a, b) => b.localeCompare(a)),
+    const expectedSecondPass = [...secondPass].sort((a, b) =>
+      startedAscending ? b.localeCompare(a) : a.localeCompare(b),
     );
+    expect(secondPass).toEqual(expectedSecondPass);
   });
 
   test("TC35: Validate the project details page by clicking on the project title.", async ({

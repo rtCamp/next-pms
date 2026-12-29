@@ -4,11 +4,7 @@ import { cva } from "class-variance-authority";
 import { RAG_STATUSES } from "../constants";
 import type { RagStatus } from "../types";
 
-const props = defineProps<{
-  status?: string | null;
-  /** Shown on hover, where no Tooltip wraps the dot. */
-  title?: string;
-}>();
+const props = defineProps<{ status?: string | null }>();
 
 const dot = cva("size-2 shrink-0 rounded-full bg-current", {
   variants: {
@@ -28,13 +24,10 @@ const rag = computed(() => {
 </script>
 
 <template>
-  <!-- The slot stays without a status, so names line up. -->
-  <span class="flex size-4 shrink-0 items-center justify-center">
+  <span v-if="rag" class="flex size-4 shrink-0 items-center justify-center">
     <span
-      v-if="rag"
       role="img"
       :aria-label="`RAG status: ${rag}`"
-      :title="title"
       :class="dot({ status: rag })"
     />
   </span>

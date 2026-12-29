@@ -20,7 +20,7 @@ const { groups, openGrowth } = useGrowth();
     <template #cell="{ row: growth, column }">
       <span
         v-if="column.key === 'activity'"
-        class="truncate text-base-medium text-ink-gray-8"
+        class="truncate font-medium text-ink-gray-8"
       >
         {{ growth.activity }}
       </span>
@@ -44,7 +44,7 @@ const { groups, openGrowth } = useGrowth();
         />
         <span class="truncate">{{ growth.ownerPerson.label }}</span>
       </span>
-      <span v-else-if="column.key === 'modified'" class="truncate tabular-nums">
+      <span v-else-if="column.key === 'modified'" class="truncate">
         {{ lastUpdatedText(growth.modified) }}
       </span>
       <span v-else-if="column.key === 'category'" class="truncate">

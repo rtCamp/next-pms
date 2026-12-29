@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { cva } from "class-variance-authority";
-import { Avatar, Button, Checkbox, Dropdown, Tooltip } from "frappe-ui";
+import { Avatar, Button, Dropdown, Tooltip } from "frappe-ui";
 import TooltipMenuLabel from "@/pages/project-details/shared/TooltipMenuLabel.vue";
 import { PRIORITY_DOT } from "./constants";
 import { STATUS_TOOLTIP, UNLINK_TOOLTIP } from "./help";
 import LinkedChip from "./LinkedChip.vue";
-import { formatTodoDateTime, todoTitle } from "./todos";
+import {
+  formatTodoDateTime,
+  statusColor,
+  statusHoverColor,
+  statusIcon,
+  todoTitle,
+} from "./todos";
 import type { Todo } from "./types";
 import { useTodos } from "./useTodos";
 
@@ -33,9 +39,8 @@ const row = cva("flex items-center gap-4 border-b border-outline-gray-2", {
 const todos = useTodos();
 
 const status = computed(() => todos.statusOf(props.todo));
-const statusLabel = computed(
-  () =>
-    `${status.value === "Closed" ? "Reopen" : "Mark as done"}: ${todoTitle(props.todo)}`,
+const statusLabel = computed(() =>
+  status.value === "Closed" ? "Reopen" : "Mark as done",
 );
 const statusTooltip = computed(() =>
   status.value === "Closed"
@@ -90,13 +95,13 @@ const actions = computed(() => [
         </a>
         <template v-if="todos.customFields && !condensed">
           <span aria-hidden="true">·</span>
-          <span class="flex items-center gap-1.5 tabular-nums">
+          <span class="flex items-center gap-1.5">
             <span class="lucide-calendar size-3.5" aria-hidden="true" />
             <span class="sr-only">Start</span>
             {{ formatTodoDateTime(todo.custom_from_time) }}
           </span>
           <span aria-hidden="true">·</span>
-          <span class="flex items-center gap-1.5 tabular-nums">
+          <span class="flex items-center gap-1.5">
             <span class="lucide-calendar size-3.5" aria-hidden="true" />
             <span class="sr-only">End</span>
             {{ formatTodoDateTime(todo.custom_to_time) }}
@@ -119,14 +124,16 @@ const actions = computed(() => [
       </div>
     </div>
     <Tooltip :text="statusTooltip">
-      <span class="flex shrink-0">
-        <Checkbox
-          :model-value="status === 'Closed'"
-          :aria-label="statusLabel"
-          :aria-busy="todos.isStatusBusy(todo) || undefined"
-          @update:model-value="todos.toggleDone(todo)"
-        />
-      </span>
+      <button
+        type="button"
+        class="flex shrink-0 transition-colors"
+        :class="[statusColor(status), statusHoverColor(status)]"
+        :aria-label="statusLabel"
+        :aria-busy="todos.isStatusBusy(todo)"
+        @click="todos.toggleDone(todo)"
+      >
+        <span class="size-5" :class="statusIcon(status)" aria-hidden="true" />
+      </button>
     </Tooltip>
     <Dropdown
       v-model:open="menuOpen"

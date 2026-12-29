@@ -37,7 +37,7 @@ function hasColumn(key: TableColumn["key"]) {
 </script>
 
 <template>
-  <p v-if="!items.length" class="py-10 text-center text-sm text-ink-gray-5">
+  <p v-if="!items.length" class="py-10 text-center text-sm text-ink-gray-4">
     {{ emptyMessage }}
   </p>
   <!-- ScrollArea draws a scrollbar on hover in every browser; the native one
@@ -68,7 +68,7 @@ function hasColumn(key: TableColumn["key"]) {
           <ListCell class="min-w-0 text-ink-gray-8">
             <ItemHoverCard :item="item">
               <span class="flex min-w-0 items-center gap-2">
-                <span class="truncate text-base-medium">
+                <span class="max-w-56 truncate text-base-medium">
                   {{ item.title }}
                 </span>
                 <span
@@ -83,24 +83,18 @@ function hasColumn(key: TableColumn["key"]) {
           <ListCell class="min-w-0 text-base text-ink-gray-6">
             <span class="truncate">{{ item.categoryLabel }}</span>
           </ListCell>
-          <ListCell
-            v-if="hasColumn('startDate')"
-            class="text-base tabular-nums"
-          >
+          <ListCell v-if="hasColumn('startDate')" class="text-base">
             <span :class="item.startDate && 'text-ink-gray-6'">
               {{ item.startDate ? formatProjectDate(item.startDate) : "—" }}
             </span>
           </ListCell>
-          <ListCell class="text-base tabular-nums">
+          <ListCell class="text-base">
             <span
-              v-if="item.plannedEndDate && isOverdue(item)"
-              class="inline-flex items-center gap-1 text-ink-red-5"
+              :class="
+                item.plannedEndDate &&
+                (isOverdue(item) ? 'text-ink-red-5' : 'text-ink-gray-6')
+              "
             >
-              <span class="lucide-triangle-alert size-3.5" aria-hidden="true" />
-              {{ formatProjectDate(item.plannedEndDate) }}
-              <span class="sr-only">(overdue)</span>
-            </span>
-            <span v-else :class="item.plannedEndDate && 'text-ink-gray-6'">
               {{
                 item.plannedEndDate
                   ? formatProjectDate(item.plannedEndDate)
@@ -108,7 +102,7 @@ function hasColumn(key: TableColumn["key"]) {
               }}
             </span>
           </ListCell>
-          <ListCell class="text-base tabular-nums">
+          <ListCell class="text-base">
             <span :class="item.actualEndDate && 'text-ink-gray-6'">
               {{
                 item.actualEndDate ? formatProjectDate(item.actualEndDate) : "—"

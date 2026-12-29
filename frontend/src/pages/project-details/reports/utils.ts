@@ -16,9 +16,9 @@ export function durationPresets(now: Date = new Date()): DurationPreset[] {
     today.subtract(days, "day").format("YYYY-MM-DD");
   const end = today.format("YYYY-MM-DD");
   return [
-    { label: "Last week", range: [daysAgo(6), end] },
-    { label: "Last 15 days", range: [daysAgo(14), end] },
-    { label: "Last month", range: [daysAgo(29), end] },
+    { label: "Last Week", range: [daysAgo(6), end] },
+    { label: "Last 15 Days", range: [daysAgo(14), end] },
+    { label: "Last Month", range: [daysAgo(29), end] },
   ];
 }
 

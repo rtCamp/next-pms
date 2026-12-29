@@ -84,7 +84,7 @@ async function save() {
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <FormLabel id="slack-channel" label="Slack channel" />
+    <FormLabel id="slack-channel" label="Slack Channel" />
     <div class="flex items-center gap-2">
       <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Enter picks a channel; it must not also submit the report form around this field -->
       <div class="min-w-0 flex-1" @keydown.enter.prevent>

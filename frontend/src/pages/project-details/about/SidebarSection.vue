@@ -22,7 +22,7 @@ defineSlots<{
   >
     <AccordionHeader as="h3" class="flex">
       <AccordionTrigger
-        class="group flex min-w-0 flex-1 select-none items-center gap-3 rounded-1 px-5 py-3 text-left text-base-medium leading-tighter text-ink-gray-8 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-outline-gray-3"
+        class="group flex min-w-0 flex-1 select-none items-center gap-3 rounded-1 px-5 py-3 text-left text-base font-medium leading-tighter text-ink-gray-8 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-outline-gray-3"
       >
         <span
           class="lucide-chevron-down size-4 shrink-0 -rotate-90 text-ink-gray-7 transition-transform duration-200 group-aria-expanded:rotate-0 motion-reduce:transition-none"

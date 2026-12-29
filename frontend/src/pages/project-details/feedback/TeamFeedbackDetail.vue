@@ -33,18 +33,18 @@ const periodDate = (date: string) => dayjs(date).format("MMM DD");
   <!-- eslint-disable better-tailwindcss/no-restricted-classes -- 72vh body height; Tailwind 3 has no scrollbar-width utility -->
   <div
     v-else
-    class="relative flex max-h-[72vh] flex-col overflow-y-auto border-t border-outline-gray-1 [scrollbar-width:thin] md:flex-row md:overflow-visible"
+    class="relative -mx-4 -mb-6 flex max-h-[72vh] flex-col overflow-y-auto border-t border-outline-gray-1 [scrollbar-width:thin] sm:-mx-6 md:flex-row md:overflow-visible"
   >
     <div
       class="min-w-0 md:max-h-[72vh] md:min-w-96 md:flex-1 md:overflow-y-auto md:[scrollbar-width:thin]"
     >
-      <div class="flex flex-col gap-6 pt-6 md:pr-6">
+      <div class="flex flex-col gap-6 p-6">
         <div class="flex w-full gap-2 overflow-x-auto [scrollbar-width:thin]">
           <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
           <div
             v-for="rating in detail.data.ratings"
             :key="rating.fieldname"
-            class="flex shrink-0 basis-36 flex-col gap-3 rounded-6 border border-outline-gray-1 bg-surface-base p-4"
+            class="flex shrink-0 basis-36 flex-col gap-3 rounded-6 border border-outline-gray-1 bg-surface-elevation-1 p-3"
           >
             <span class="text-sm leading-tighter text-ink-gray-5">
               {{ rating.label }}
@@ -63,8 +63,10 @@ const periodDate = (date: string) => dayjs(date).format("MMM DD");
         </div>
 
         <section class="flex flex-col gap-2">
-          <h3 class="text-lg-semibold text-ink-gray-7">Areas of improvement</h3>
-          <p class="text-p-base text-ink-gray-7">
+          <h3 class="text-2xl-semibold text-ink-gray-7">
+            Areas of improvement
+          </h3>
+          <p class="text-base leading-normal text-ink-gray-7">
             {{
               detail.data.areas_for_improvement ||
               "No specific areas mentioned."
@@ -77,7 +79,7 @@ const periodDate = (date: string) => dayjs(date).format("MMM DD");
     </div>
 
     <aside
-      class="flex shrink-0 flex-col gap-3.5 border-t border-outline-gray-1 pt-5 md:w-78 md:border-t-0 md:border-l md:pl-5"
+      class="flex shrink-0 flex-col gap-3.5 border-t border-outline-gray-1 p-5 md:w-78 md:border-t-0 md:border-l"
       aria-label="Feedback details"
     >
       <MetaRow label="From">{{ periodDate(detail.data.period_from) }}</MetaRow>

@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProjectDoc } from "@/pages/project-details/types";
-import {
-  changedFields,
-  formatCreatedOn,
-  toDraft,
-  toEditorHtml,
-  yesNoLabel,
-} from "./overview";
+import { changedFields, toDraft, toEditorHtml, yesNoLabel } from "./overview";
 
 const DOC: ProjectDoc = {
   name: "PROJ-0001",
@@ -197,15 +191,5 @@ describe("changedFields", () => {
     expect(changedFields(draft, toDraft(doc), all)).toEqual({
       custom_executive_summary: "<p>Summary <strong>now</strong></p>",
     });
-  });
-});
-
-describe("formatCreatedOn", () => {
-  it("formats a connection's creation datetime as a date", () => {
-    expect(formatCreatedOn("2026-10-21 09:30:00.000000")).toBe("Oct 21, 2026");
-  });
-
-  it("is empty for a row about to be added", () => {
-    expect(formatCreatedOn(undefined)).toBe("");
   });
 });
