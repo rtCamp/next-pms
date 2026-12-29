@@ -349,6 +349,58 @@ class TestMatching(UnitTestCase):
         )
         assert result == [("Jr CMS Dev", "benched")]
 
+    def test_free_people_are_picked_before_less_billable_overbooked_ones(self) -> None:
+        employees = [
+            employee("overbooked", "L2 - Software Engineer"),
+            employee("free", "L2 - Software Engineer"),
+        ]
+        result = match(
+            [requirement("Jr CMS Dev", tier=LEVEL_TIER_JUNIOR)],
+            employees,
+            allocations=[booking("overbooked", 2)],
+            billability={"overbooked": billed(10), "free": billed(90)},
+        )
+        assert result == [("Jr CMS Dev", "free")]
+
+    def test_billability_decides_between_people_with_enough_hours(self) -> None:
+        employees = [
+            employee("half_free", "L2 - Software Engineer"),
+            employee("free", "L2 - Software Engineer"),
+        ]
+        result = match(
+            [requirement("Jr CMS Dev", tier=LEVEL_TIER_JUNIOR, hours=4)],
+            employees,
+            allocations=[booking("half_free", 4)],
+            billability={"half_free": billed(10), "free": billed(90)},
+        )
+        assert result == [("Jr CMS Dev", "half_free")]
+
+    def test_the_least_overbooked_is_picked_when_nobody_is_free(self) -> None:
+        employees = [
+            employee("whole_window", "L2 - Software Engineer"),
+            employee("one_week", "L2 - Software Engineer"),
+        ]
+        result = match(
+            [requirement("Jr CMS Dev", tier=LEVEL_TIER_JUNIOR)],
+            employees,
+            allocations=[booking("whole_window", 2), *weekly_bookings("one_week", 8, weeks=1)],
+            billability={"whole_window": billed(10), "one_week": billed(90)},
+        )
+        assert result == [("Jr CMS Dev", "one_week")]
+
+    def test_skill_match_ranks_above_free_hours(self) -> None:
+        employees = [
+            employee("skilled", "L4 - Senior Software Engineer"),
+            employee("free", "L4 - Senior Software Engineer"),
+        ]
+        result = match(
+            [requirement(skills=["WordPress"])],
+            employees,
+            skills={"skilled": ["WordPress"]},
+            allocations=[booking("skilled", 2)],
+        )
+        assert result == [("Sr CMS Dev", "skilled")]
+
     def test_growth_hours_count_as_billable(self) -> None:
         employees = [
             employee("growth", "L2 - Growth Engineer"),
@@ -389,6 +441,22 @@ class TestMatching(UnitTestCase):
         ]
         result = match([requirement(needed=3, hours=2)], employees)
         assert [e for _, e in result] == ["l6", "l3", "l5"]
+
+    def test_senior_band_skips_overbooked_people_while_equally_skilled_ones_are_free(self) -> None:
+        employees = [
+            employee(name, f"L{n} - Senior Software Engineer") for name, n in [("l4", 4), ("l5", 5), ("l6", 6)]
+        ]
+        overbooked = [booking("l6", 4)]
+        assert [e for _, e in match([requirement(needed=2)], employees, allocations=overbooked)] == ["l5", "l4"]
+
+        # Nobody free has the skill, so the band order decides as usual.
+        result = match(
+            [requirement(needed=2, skills=["WordPress"])],
+            employees,
+            skills={"l6": ["WordPress"]},
+            allocations=overbooked,
+        )
+        assert [e for _, e in result] == ["l6", "l4"]
 
     def test_a_plain_match_is_one_line(self) -> None:
         employees = [employee("l4", "L4 - Senior Software Engineer")]

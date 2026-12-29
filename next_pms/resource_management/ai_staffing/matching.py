@@ -3,7 +3,7 @@
 Takes employee data already loaded by `data` and the parsed SOW requirements,
 returns concrete employee assignments.
 
-Confirmed business rules, ported unchanged from crm-automations PR #20:
+Confirmed business rules. #1-#10 are ported from crm-automations PR #20:
 1. Only employees with an explicit "L<N> - ..." designation are matched. The
    L-number decides the level tier: L1-L2 Junior, L3-L6 Senior, L7+ Lead.
 2. Each SOW role column carries a tier ("Sr CMS Dev" -> Senior, "EM" -> Lead).
@@ -36,6 +36,9 @@ Confirmed business rules, ported unchanged from crm-automations PR #20:
    (DEPARTMENTS_BY_DESIGNATION_FAMILY) - e.g. a WordPress-skilled engineer in
    Systems isn't a CMS engineer. Anyone with no department stays eligible,
    flagged in reasoning, since department data is often incomplete.
+11. Nobody is overbooked while someone at the same level tier, with at least the
+   same skill match, has the hours free every day. This comes before billability
+   (rule #9) and the Senior-band order.
 """
 
 import re
@@ -264,8 +267,14 @@ class _ScoredCandidate(NamedTuple):
     l_number: int
     free_hours_by_day: list[float]
     available_hours: float
+    # Hours the role needs beyond what they have free, on each working day.
+    overbooked_hours_by_day: list[float]
     skill_match_count: int
     billability_ratio: float
+
+    @property
+    def overbooked_hours(self) -> float:
+        return sum(self.overbooked_hours_by_day)
 
 
 def _select_across_senior_band(
@@ -276,7 +285,7 @@ def _select_across_senior_band(
     The first pick prefers the top of the band (L6 -> L3), the second the bottom
     (L3 -> L6), and so on, so a multi-senior team mixes experience rather than
     stacking the highest L-numbers. Within one L-number, `scored`'s existing order
-    (skill match, then billability, then availability) decides.
+    decides. Overbooked people wait while someone as skilled is free (rule #11).
 
     Returns the picks and, per pick, a reasoning note.
     """
@@ -286,8 +295,13 @@ def _select_across_senior_band(
     for pick_index in range(min(needed, len(remaining))):
         from_top = pick_index % 2 == 0
         sign = -1 if from_top else 1
+        best_free_skill = max((c.skill_match_count for c in remaining if not c.overbooked_hours), default=-1)
         # Highest (or lowest) L-number; ties keep `scored`'s ranking order.
-        _, best = min((sign * candidate.l_number, position) for position, candidate in enumerate(remaining))
+        _, best = min(
+            (sign * candidate.l_number, position)
+            for position, candidate in enumerate(remaining)
+            if not candidate.overbooked_hours or candidate.skill_match_count > best_free_skill
+        )
         selected.append(remaining.pop(best))
         direction = "L6 -> L3" if from_top else "L3 -> L6"
         notes.append(f"Senior pick {pick_index + 1} of {needed} ({direction})")
@@ -347,7 +361,7 @@ def _selection_reasoning(
     reasoning = ["; ".join(fit)]
     if notes:
         reasoning.append("; ".join(notes))
-    short_days = sum(flt(needed - hours, 2) > 0 for hours in free_hours)
+    short_days = sum(hours > 0 for hours in candidate.overbooked_hours_by_day)
     if short_days == len(free_hours):
         reasoning.append(
             f"⚠ Overbooked: only {candidate.available_hours:.1f}h/day free of "
@@ -372,8 +386,8 @@ def _rank_and_select(
 ) -> list[MatchedAllocation]:
     """Scores and selects up to `team_members_needed` candidates, with reasoning.
 
-    Ranked by skill match, then least recently billable (rule #9), then most
-    available. Billability sits
+    Ranked by skill match, then least overbooked (rule #11), then least recently
+    billable (rule #9), then most available. Billability sits
     below skill match deliberately: it breaks ties between comparably-qualified
     candidates rather than overriding project fit. Anyone with zero free capacity
     for the whole window is filtered out entirely (rule #4).
@@ -395,14 +409,16 @@ def _rank_and_select(
                 l_number=l_number,
                 free_hours_by_day=free_hours_by_day,
                 available_hours=available,
+                overbooked_hours_by_day=[
+                    max(flt(requirement.hours_per_day_per_individual - hours, 2), 0.0) for hours in free_hours_by_day
+                ],
                 skill_match_count=skill_match_count,
                 billability_ratio=_billability_ratio(employee["name"], billability),
             )
         )
 
-    # Skill match, then least-billable, then most available. Billability ascends
-    # (least billable wins); the rest descend.
-    scored.sort(key=lambda c: (-c.skill_match_count, c.billability_ratio, -c.available_hours))
+    # Skill match, then least overbooked, then least-billable, then most available.
+    scored.sort(key=lambda c: (-c.skill_match_count, c.overbooked_hours, c.billability_ratio, -c.available_hours))
 
     if requirement.level_tier == LEVEL_TIER_SENIOR and requirement.team_members_needed > 1:
         selected, band_notes = _select_across_senior_band(scored, requirement.team_members_needed)
