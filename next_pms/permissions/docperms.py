@@ -148,9 +148,11 @@ PERMISSION_MAP: dict[str, tuple[PermRule, ...]] = {
         rule(PMS_LEADERSHIP, "select read write"),
     ),
     "ToDo": (rule(SYSTEM_MANAGER, "read write create delete report export share print email"),),
+    # Pay, bank, identity and health fields sit at permlevel 3: HRMS opens level 1 to Employee and
+    # HR User, and Employee can already read level 2.
     "Employee": (
-        rule("HR Manager", "read write", permlevel=1),
-        rule(PMS_LEADERSHIP, "read", permlevel=1),
+        rule("HR Manager", "read write", permlevel=3),
+        rule(PMS_LEADERSHIP, "read", permlevel=3),
     ),
 }
 
