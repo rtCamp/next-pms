@@ -49,7 +49,7 @@ provide(commentsContextKey, {
 <template>
   <section v-bind="rootAttrs()">
     <slot name="title">
-      <h2 class="text-lg-semibold text-ink-gray-8">{{ title }}</h2>
+      <h2 class="text-lg font-medium text-ink-gray-8">{{ title }}</h2>
     </slot>
 
     <div v-if="isLoading" class="flex items-center justify-center py-6">

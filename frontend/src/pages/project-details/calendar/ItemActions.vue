@@ -22,7 +22,7 @@ const options = computed(() => {
       onClick: () => timeline.toggleComplete(props.item),
     },
     {
-      label: following ? "Unfollow document" : "Follow document",
+      label: following ? "Unfollow Document" : "Follow Document",
       icon: following ? "lucide-bell-off" : "lucide-bell",
       onClick: () => timeline.toggleFollow(props.item),
     },

@@ -1,17 +1,16 @@
 <script setup lang="ts" generic="Row extends { name: string }">
-import { ref } from "vue";
 import {
-  List,
-  ListCell,
-  ListGroup,
-  ListHeader,
-  ListHeaderCell,
-  ListRow,
-} from "frappe-ui/list";
+  AccordionContent,
+  AccordionHeader,
+  AccordionItem,
+  AccordionRoot,
+  AccordionTrigger,
+} from "reka-ui";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
+import { groupRowMinWidth } from "./groups";
 import type { GroupColumn, RecordGroup } from "./types";
 
-defineProps<{
+const props = defineProps<{
   groups: RecordGroup<Row>[];
   /** Shown in a group without rows. */
   emptyText: string;
@@ -28,25 +27,7 @@ defineSlots<{
   actions?: (props: { row: Row }) => unknown;
 }>();
 
-const closed = ref(new Set<string>());
-
-function toggle(value: string) {
-  const next = new Set(closed.value);
-  if (!next.delete(value)) next.add(value);
-  closed.value = next;
-}
-
-function columns(group: RecordGroup<Row>): string[] {
-  return [...group.columns.map((column) => column.track), "2rem"];
-}
-
-/** The longest text a `fit` column shows in the group: digits are tabular, so it is the widest. */
-function widest(group: RecordGroup<Row>, column: GroupColumn): string {
-  if (!column.fit) return "";
-  return group.rows
-    .map((row) => column.fit!(row as unknown as Record<string, unknown>))
-    .reduce((a, b) => (b.length > a.length ? b : a), "");
-}
+const defaultOpen = props.groups.map((group) => group.value);
 
 function cellText(row: Row, column: GroupColumn): string {
   const value = (row as Record<string, unknown>)[column.key];
@@ -54,111 +35,91 @@ function cellText(row: Row, column: GroupColumn): string {
     ? "—"
     : String(value);
 }
+
+function columnStyle(column: GroupColumn) {
+  return { minWidth: column.width, flex: column.flex };
+}
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
-    <List
+  <AccordionRoot type="multiple" :default-value="defaultOpen">
+    <AccordionItem
       v-for="group in groups"
       :key="group.value"
-      :columns="columns(group)"
-      :aria-label="group.label"
-      class="list-row-px-2"
+      :value="group.value"
     >
-      <ListGroup>
-        <template #label>
-          <h3 class="flex w-full">
-            <button
-              type="button"
-              :aria-expanded="!closed.has(group.value)"
-              class="group flex items-center gap-2 rounded-4 text-lg-semibold leading-tighter text-ink-gray-8 outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
-              @click="toggle(group.value)"
+      <AccordionHeader as="h3" class="w-full">
+        <AccordionTrigger
+          class="group mb-2 flex w-full items-center gap-2 rounded-1 border-b border-outline-gray-1 px-2 py-3 text-base-semibold text-ink-gray-8 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-outline-gray-3"
+        >
+          <span
+            class="lucide-chevron-down size-4 shrink-0 -rotate-90 text-ink-gray-5 transition-transform group-aria-expanded:rotate-0 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
+          <span>{{ group.label }}</span>
+          <span
+            class="rounded-full bg-surface-gray-2 px-1.5 py-0.5 text-xs text-ink-gray-6"
+          >
+            {{ group.rows.length }}
+          </span>
+        </AccordionTrigger>
+      </AccordionHeader>
+      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- reka-ui exposes the panel state only as data-state -->
+      <AccordionContent
+        class="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down motion-reduce:animate-none"
+      >
+        <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
+        <div class="overflow-x-auto">
+          <div
+            class="mb-2 flex items-center gap-2 border-b border-outline-gray-1 px-1 py-0.5 text-sm text-ink-gray-5"
+            :style="{ minWidth: `${groupRowMinWidth(group.columns)}px` }"
+          >
+            <div
+              v-for="column in group.columns"
+              :key="column.key"
+              class="flex min-w-0 items-center gap-1.5 px-2 py-1.5"
+              :style="columnStyle(column)"
             >
-              <span
-                class="lucide-chevron-down size-4 shrink-0 -rotate-90 text-ink-gray-5 transition-transform group-aria-expanded:rotate-0 motion-reduce:transition-none"
-                aria-hidden="true"
-              />
-              <span>{{ group.label }}</span>
-              <span
-                class="rounded-full bg-surface-gray-2 px-1.5 py-0.5 text-xs text-ink-gray-6"
-              >
-                {{ group.rows.length }}
-              </span>
-            </button>
-          </h3>
-        </template>
-        <template v-if="!closed.has(group.value)">
-          <ListHeader>
-            <!-- Each row is its own grid, so a fit column's header and cells all hold its label and widest value, hidden: every row then takes the same width. The copies are CSS content, so they add no text to find. -->
-            <ListHeaderCell v-for="column in group.columns" :key="column.key">
-              <span v-if="column.fit" class="grid">
-                <span
-                  aria-hidden="true"
-                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-base tabular-nums before:content-[attr(data-text)]"
-                  :data-text="widest(group, column)"
-                />
-                <span class="col-start-1 row-start-1 whitespace-nowrap">
-                  {{ column.label }}
-                </span>
-              </span>
-              <template v-else>{{ column.label }}</template>
-              <template v-if="column.help" #suffix>
-                <InfoHoverCard :help="column.help" />
-              </template>
-            </ListHeaderCell>
-            <ListHeaderCell>
-              <span class="sr-only">Actions</span>
-            </ListHeaderCell>
-          </ListHeader>
+              <span class="truncate">{{ column.label }}</span>
+              <InfoHoverCard v-if="column.help" :help="column.help" />
+            </div>
+            <div class="w-8 shrink-0" />
+          </div>
           <p
             v-if="!group.rows.length"
-            class="py-6 text-center text-sm text-ink-gray-5"
+            class="sticky left-0 py-6 text-center text-sm text-ink-gray-5"
           >
             {{ emptyText }}
           </p>
-          <ListRow
+          <div
             v-for="row in group.rows"
             :key="row.name"
-            class="min-h-11 text-base text-ink-gray-6 hover:bg-surface-gray-1"
+            class="relative flex items-center gap-2 border-b border-outline-gray-1 px-1 py-1.5 text-base text-ink-gray-6 last:mb-5 hover:bg-surface-gray-1"
+            :style="{ minWidth: `${groupRowMinWidth(group.columns)}px` }"
           >
-            <button
-              type="button"
-              class="absolute inset-0 cursor-pointer rounded-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-outline-gray-3"
-              :aria-label="rowLabel(row)"
-              @click="emit('open', row)"
-            />
-            <ListCell
-              v-for="column in group.columns"
+            <div
+              v-for="(column, index) in group.columns"
               :key="column.key"
-              class="min-w-0"
+              class="flex min-w-0 px-2 py-1.5"
+              :style="columnStyle(column)"
             >
-              <span v-if="column.fit" class="grid min-w-0">
-                <span
-                  aria-hidden="true"
-                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-sm before:content-[attr(data-text)]"
-                  :data-text="column.label"
-                />
-                <span
-                  aria-hidden="true"
-                  class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap tabular-nums before:content-[attr(data-text)]"
-                  :data-text="widest(group, column)"
-                />
-                <span class="col-start-1 row-start-1 flex min-w-0">
-                  <slot name="cell" :row="row" :column="column">
-                    <span class="truncate">{{ cellText(row, column) }}</span>
-                  </slot>
-                </span>
-              </span>
-              <slot v-else name="cell" :row="row" :column="column">
+              <button
+                v-if="index === 0"
+                type="button"
+                class="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-outline-gray-3"
+                :aria-label="rowLabel(row)"
+                @click="emit('open', row)"
+              />
+              <slot name="cell" :row="row" :column="column">
                 <span class="truncate">{{ cellText(row, column) }}</span>
               </slot>
-            </ListCell>
-            <ListCell class="relative justify-end">
+            </div>
+            <div class="relative flex w-8 shrink-0 justify-end">
               <slot name="actions" :row="row" />
-            </ListCell>
-          </ListRow>
-        </template>
-      </ListGroup>
-    </List>
-  </div>
+            </div>
+          </div>
+        </div>
+      </AccordionContent>
+    </AccordionItem>
+  </AccordionRoot>
 </template>

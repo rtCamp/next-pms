@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { Button, HoverCard } from "frappe-ui";
-import { ListCell, ListRow } from "frappe-ui/list";
+import { HoverCard } from "frappe-ui";
 import { TaskStatus } from "@/components/TaskStatus";
 import { FilledStarIcon } from "@/icons";
 import TimeCell from "./TimeCell.vue";
 import {
   ACTION_CELL_CLASS,
-  DAY_CELL_CLASS,
-  INDENT_CLASS,
+  BUTTON_CELL_CLASS,
+  CELL_CLASS,
   ROW_CLASS,
   TIME_ENTRY_STATUS_CLASS,
 } from "./constants";
 import type { TaskRowProps, TaskRowTimeEntry } from "./types";
 
 const props = withDefaults(defineProps<TaskRowProps>(), {
-  level: 2,
   status: "Open",
   starred: false,
   hideStarButton: false,
@@ -96,51 +94,52 @@ watch(engaged, (isEngaged, _, onCleanup) => {
   onCleanup(() => document.removeEventListener("keydown", onKeydown));
 });
 
-function timeClass(entry: TaskRowTimeEntry) {
-  const color =
+function cellClass(entry: TaskRowTimeEntry) {
+  return [
+    "text-base",
     (entry.status && TIME_ENTRY_STATUS_CLASS[entry.status]) ??
-    (entry.disabled ? "text-ink-gray-5" : "text-ink-gray-8");
-  return `text-base ${color}`;
+      (entry.disabled ? "text-ink-gray-5" : "text-ink-gray-8"),
+  ];
 }
 </script>
 
 <template>
-  <ListRow :class="[ROW_CLASS, 'group']">
-    <ListCell :class="['min-w-0 gap-2', INDENT_CLASS[level]]">
-      <TaskStatus :status="status" />
-      <HoverCard v-if="$slots.card" side="bottom" align="start" :offset="8">
-        <template #trigger>
-          <button
-            type="button"
-            class="min-w-0 truncate text-left text-base-medium text-ink-gray-8"
-            @click="emit('labelClick')"
-          >
-            {{ label }}
-          </button>
-        </template>
-        <slot name="card" />
-      </HoverCard>
-      <button
-        v-else
-        type="button"
-        class="min-w-0 truncate text-left text-base-medium text-ink-gray-8"
-        @click="emit('labelClick')"
-      >
-        {{ label }}
-      </button>
-      <Button
-        v-if="!hideStarButton"
-        variant="ghost"
-        size="sm"
-        :class="
-          !starred &&
-          'opacity-0 transition-opacity duration-100 focus-visible:opacity-100 group-hover:opacity-100'
-        "
-        :aria-label="starred ? 'Unstar task' : 'Star task'"
-        :aria-pressed="starred"
-        @click="emit('star')"
-      >
-        <template #icon>
+  <div :class="ROW_CLASS">
+    <div class="group flex min-w-0 flex-1 items-center">
+      <div class="flex min-w-0 items-center gap-2">
+        <TaskStatus :status="status" />
+        <HoverCard v-if="$slots.card" side="bottom" align="start" :offset="8">
+          <template #trigger>
+            <button
+              type="button"
+              class="min-w-0 max-w-75 truncate text-left text-base-medium text-ink-gray-8 sm:max-w-112"
+              @click="emit('labelClick')"
+            >
+              {{ label }}
+            </button>
+          </template>
+          <slot name="card" />
+        </HoverCard>
+        <button
+          v-else
+          type="button"
+          class="min-w-0 max-w-75 truncate text-left text-base-medium text-ink-gray-8 sm:max-w-112"
+          @click="emit('labelClick')"
+        >
+          {{ label }}
+        </button>
+        <button
+          v-if="!hideStarButton"
+          type="button"
+          class="flex size-4 shrink-0 items-center justify-center rounded-4"
+          :class="
+            !starred &&
+            'opacity-0 transition-opacity duration-100 focus-within:opacity-100 group-hover:opacity-100'
+          "
+          :aria-label="starred ? 'Unstar task' : 'Star task'"
+          :aria-pressed="starred"
+          @click="emit('star')"
+        >
           <FilledStarIcon
             v-if="starred"
             class="size-4 text-ink-amber-5"
@@ -151,14 +150,14 @@ function timeClass(entry: TaskRowTimeEntry) {
             class="lucide-star size-4 text-ink-gray-4"
             aria-hidden="true"
           />
-        </template>
-      </Button>
-    </ListCell>
+        </button>
+      </div>
+    </div>
 
-    <ListCell
+    <div
       v-for="(entry, index) in timeEntries"
       :key="index"
-      :class="DAY_CELL_CLASS"
+      :class="BUTTON_CELL_CLASS"
     >
       <HoverCard
         v-if="$slots.entry"
@@ -175,7 +174,7 @@ function timeClass(entry: TaskRowTimeEntry) {
             :time="entry.time"
             :locked="entry.disabled"
             :non-billable="entry.nonBillable"
-            :time-class="timeClass(entry)"
+            :class="cellClass(entry)"
             @click="onCellClick(index)"
           />
         </template>
@@ -192,21 +191,21 @@ function timeClass(entry: TaskRowTimeEntry) {
         :time="entry.time"
         :locked="entry.disabled"
         :non-billable="entry.nonBillable"
-        :time-class="timeClass(entry)"
+        :class="cellClass(entry)"
         @click="onCellClick(index)"
       />
-    </ListCell>
+    </div>
 
-    <ListCell
+    <div
       :class="[
-        DAY_CELL_CLASS,
+        CELL_CLASS,
         'text-base text-ink-gray-6 lining-nums tabular-nums',
       ]"
     >
       {{ totalHours }}
-    </ListCell>
+    </div>
 
-    <ListCell :class="ACTION_CELL_CLASS" />
+    <div :class="ACTION_CELL_CLASS" />
 
     <Teleport to="body">
       <div
@@ -216,5 +215,5 @@ function timeClass(entry: TaskRowTimeEntry) {
         @click="requestClose"
       />
     </Teleport>
-  </ListRow>
+  </div>
 </template>

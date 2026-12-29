@@ -28,7 +28,7 @@ export class ProjectRisksPage extends GrowthPage {
     this.updateNote = this.updateDialog.locator("[contenteditable]").first();
     this.sortButton = page.getByRole("button", { name: /^Sort/ }).first();
     this.generateReport = page.getByRole("button", {
-      name: "Generate project report",
+      name: "Generate Project Report",
     });
   }
 
@@ -47,7 +47,7 @@ export class ProjectRisksPage extends GrowthPage {
       .waitFor({ timeout: scaleTimeout(30000) });
   }
 
-  /** A group's heading carries its count: "Open risk 3". */
+  /** A group's heading carries its count: "Open Risk 3". */
   async groupCount(label) {
     const heading = this.page.getByRole("heading", {
       name: new RegExp(`^${label} \\d+$`),
@@ -62,11 +62,14 @@ export class ProjectRisksPage extends GrowthPage {
     return this.page
       .getByText(summary, { exact: true })
       .first()
-      .locator("xpath=ancestor::*[@role='row'][1]");
+      .locator("xpath=ancestor::div[contains(@class,'border-b')][1]");
   }
 
   riskRow(summary) {
-    return this.listRow(summary);
+    return this.page
+      .getByText(summary, { exact: true })
+      .first()
+      .locator("xpath=ancestor::*[.//button][1]");
   }
 
   async riskAction(summary, action) {
@@ -86,9 +89,14 @@ export class ProjectRisksPage extends GrowthPage {
       .click();
   }
 
-  /** A toolbar filter, named by its label; matched whole, as "Owner" is also in "Risk owner". */
+  /**
+   * A toolbar filter is a combobox showing its label until something is chosen. The label
+   * is matched whole: "Owner" as a substring would also match "Risk owner", which sits first.
+   */
   filter(label) {
-    return this.page.getByRole("combobox", { name: label, exact: true });
+    return this.page
+      .getByRole("combobox")
+      .filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) });
   }
 
   /** Level options read "High risk"; the rest are the value itself. */

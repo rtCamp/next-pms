@@ -94,9 +94,9 @@ test.describe("Manager: Project reports and risks", () => {
     allure.story("Projects");
     await risks.goto(project, { tab: "reports" });
     await expect(
-      page.getByText("Project reports", { exact: true }),
+      page.getByText("Project Reports", { exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Date range", { exact: true })).toBeVisible();
+    await expect(page.getByText("Date Range", { exact: true })).toBeVisible();
     await expect(page.getByText("Done", { exact: true })).toBeVisible();
     await expect(page.getByText("No reports generated yet.")).toHaveCount(0);
   });
@@ -134,8 +134,8 @@ test.describe("Manager: Project reports and risks", () => {
       .waitForEvent("popup", { timeout: scaleTimeout(10000) })
       .catch(() => null);
     await page
-      .getByRole("button", { name: "View report" })
-      .or(page.getByRole("link", { name: "View report" }))
+      .getByRole("button", { name: "View Report" })
+      .or(page.getByRole("link", { name: "View Report" }))
       .first()
       .click();
     const opened = await popup;
@@ -167,7 +167,7 @@ test.describe("Manager: Project reports and risks", () => {
     expect(posted).toEqual([]);
   });
 
-  test("TC347: A new risk is added and listed under Open risk", async ({
+  test("TC347: A new risk is added and listed under Open Risk", async ({
     page,
   }) => {
     allure.story("Projects");
@@ -176,7 +176,7 @@ test.describe("Manager: Project reports and risks", () => {
       await risks.goto(project);
       // The group counts read 0 until the list has loaded.
       await expect(risks.listRow(OPEN_RISK)).toBeVisible();
-      const open = await risks.groupCount("Open risk");
+      const open = await risks.groupCount("Open Risk");
       await risks.createButton.click();
       await risks.fillRisk({
         category: "Design",
@@ -187,7 +187,7 @@ test.describe("Manager: Project reports and risks", () => {
       await risks.submitRisk();
       await expect(risks.riskDialog).toBeHidden();
       await expect(risks.riskRow(summary)).toContainText("Medium");
-      await expect.poll(() => risks.groupCount("Open risk")).toBe(open + 1);
+      await expect.poll(() => risks.groupCount("Open Risk")).toBe(open + 1);
       expect(await risksBy(summary)).toHaveLength(1);
     } finally {
       for (const { name } of await risksBy(summary))
@@ -195,7 +195,7 @@ test.describe("Manager: Project reports and risks", () => {
     }
   });
 
-  test("TC348: Risks are grouped into Open risk and Mitigated risk with counts, and a mitigated risk moves across", async () => {
+  test("TC348: Risks are grouped into Open Risk and Mitigated Risk with counts, and a mitigated risk moves across", async () => {
     allure.story("Projects");
     const summary = `E2E Prj moving risk ${Date.now()}`;
     await withRisk(summary, {}, async () => {
@@ -203,8 +203,8 @@ test.describe("Manager: Project reports and risks", () => {
       await expect(risks.listRow(OPEN_RISK)).toBeVisible();
       await expect(risks.listRow(MITIGATED_RISK)).toBeVisible();
       const [open, mitigated] = [
-        await risks.groupCount("Open risk"),
-        await risks.groupCount("Mitigated risk"),
+        await risks.groupCount("Open Risk"),
+        await risks.groupCount("Mitigated Risk"),
       ];
       expect(open).toBeGreaterThanOrEqual(2);
       expect(mitigated).toBeGreaterThanOrEqual(1);
@@ -219,9 +219,9 @@ test.describe("Manager: Project reports and risks", () => {
       await expect(risks.updateDialog).toBeHidden();
 
       await risks.goto(project);
-      await expect.poll(() => risks.groupCount("Open risk")).toBe(open - 1);
+      await expect.poll(() => risks.groupCount("Open Risk")).toBe(open - 1);
       await expect
-        .poll(() => risks.groupCount("Mitigated risk"))
+        .poll(() => risks.groupCount("Mitigated Risk"))
         .toBe(mitigated + 1);
     });
   });
@@ -286,7 +286,7 @@ test.describe("Manager: Project reports and risks", () => {
     await risks.riskRow(OPEN_RISK).click();
     await expect(page).toHaveURL(/tab=risks&risk=|risk=.*tab=risks/);
     for (const text of [
-      "Technical risk",
+      "Technical Risk",
       /^High( risk)?$/,
       "To-do",
       process.env.REP_MAN_NAME,
@@ -389,11 +389,11 @@ test.describe("Manager: Project reports and risks", () => {
     await updateDocument("User", user, { document_follow_notify: 1 });
     try {
       await risks.goto(project, { risk: docs.openRisk });
-      await risks.openRiskMenu("Technical risk");
+      await risks.openRiskMenu("Technical Risk");
       await page.getByRole("menuitem", { name: "Follow", exact: true }).click();
       await expect(page.getByText("Following document").first()).toBeVisible();
       await page.reload();
-      await risks.openRiskMenu("Technical risk");
+      await risks.openRiskMenu("Technical Risk");
       await page
         .getByRole("menuitem", { name: "Unfollow", exact: true })
         .click();
@@ -424,7 +424,7 @@ test.describe("Manager: Project reports and risks", () => {
     });
   });
 
-  test("TC408: The risk list shows each risk's Created on date, and the Mitigated risk group its Mitigated on date", async ({
+  test("TC408: The risk list shows each risk's Created on date, and the Mitigated Risk group its Mitigated on date", async ({
     page,
   }) => {
     allure.story("Projects");
@@ -441,7 +441,7 @@ test.describe("Manager: Project reports and risks", () => {
 
         await risks.goto(project);
         await expect(risks.listRow(open)).toBeVisible();
-        // Both groups have a Created on column; only Mitigated risk has Mitigated on.
+        // Both groups have a Created on column; only Mitigated Risk has Mitigated on.
         await expect(page.getByText("Created on", { exact: true })).toHaveCount(
           2,
         );
@@ -451,10 +451,7 @@ test.describe("Manager: Project reports and risks", () => {
 
         // The last cell holds the row menu.
         const cells = (summary) =>
-          risks
-            .listRow(summary)
-            .locator('[data-slot="list-cell"]')
-            .allInnerTexts();
+          risks.listRow(summary).locator(":scope > div").allInnerTexts();
         expect((await cells(open)).slice(-2, -1)).toEqual([created]);
         expect((await cells(mitigated)).slice(-3, -1)).toEqual([
           projectDate(saved.creation),

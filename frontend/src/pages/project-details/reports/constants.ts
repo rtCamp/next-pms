@@ -12,9 +12,9 @@ export interface ReportColumn {
 }
 
 export const REPORT_COLUMNS: ReportColumn[] = [
-  { key: "index", label: "#", width: "2rem" },
-  { key: "dateRange", label: "Date range", width: "minmax(0,1.3fr)" },
-  { key: "generatedOn", label: "Generated on", width: "minmax(0,1fr)" },
-  { key: "status", label: "Status", width: "minmax(0,2fr)" },
-  { key: "reportLink", label: "Report", width: "4rem", align: "right" },
+  { key: "index", label: "#", width: "48px" },
+  { key: "dateRange", label: "Date Range", width: "190px" },
+  { key: "generatedOn", label: "Generated On", width: "160px" },
+  { key: "status", label: "Status", width: "minmax(160px,1fr)" },
+  { key: "reportLink", label: "Report", width: "80px", align: "right" },
 ];

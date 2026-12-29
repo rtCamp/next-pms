@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="T">
 import { computed, ref } from "vue";
-import { Button } from "frappe-ui";
 import { VISIBLE_ROWS } from "./constants";
 
 const props = defineProps<{
@@ -35,15 +34,14 @@ const shown = computed(() =>
         <slot :item="item" />
       </div>
     </div>
-    <div v-if="remaining > 0" class="flex">
-      <Button
-        variant="ghost"
-        size="sm"
-        :label="expanded ? 'Show less' : `+${remaining} more ${itemLabel}`"
-        :icon-right="expanded ? 'lucide-chevron-up' : 'lucide-chevron-down'"
-        :aria-expanded="expanded"
-        @click="expanded = !expanded"
-      />
-    </div>
+    <button
+      v-if="remaining > 0"
+      type="button"
+      :aria-expanded="expanded"
+      class="rounded-1 py-1.5 text-left text-base leading-tighter text-ink-gray-5 hover:text-ink-gray-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
+      @click="expanded = !expanded"
+    >
+      {{ expanded ? "Show less" : `+${remaining} more ${itemLabel}` }}
+    </button>
   </div>
 </template>

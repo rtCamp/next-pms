@@ -30,12 +30,12 @@ const LIST_COLUMNS = {
 // What the app converts a project's amounts with: today's rate from ERPNext.
 const rateOf = async (from, to) => (await getExchangeRate(from, to)).message;
 
-// The list prints amounts in whole units, so a converted amount is within half a unit.
+// A converted amount is a float the app rounds when printing, so compare the number.
 const expectAmount = async (cell, amount, currency) => {
   await expect(cell).toContainText(SYMBOLS[currency]);
   await expect
-    .poll(async () => Math.abs(moneyValue(await cell.innerText()) - amount))
-    .toBeLessThanOrEqual(0.5);
+    .poll(async () => moneyValue(await cell.innerText()))
+    .toBeCloseTo(amount, 1);
 };
 
 const trackingOf = async (projectId) =>
@@ -131,7 +131,7 @@ test.describe("Manager: Currency & Billing", () => {
     await projectPage.clearCurrency();
     for (const [name, [amount, currency]] of Object.entries(budget)) {
       await expect(await projectPage.cell(name, "Total budget")).toHaveText(
-        formatMoney(amount, currency, { wholeUnits: true }),
+        formatMoney(amount, currency),
       );
     }
   });
@@ -185,7 +185,7 @@ test.describe("Manager: Currency & Billing", () => {
     await expectIn("USD");
     // The project already in USD keeps what it had.
     await expect(await projectPage.cell(usd, "Total budget")).toHaveText(
-      formatMoney(usdData.sales, "USD", { wholeUnits: true }),
+      formatMoney(usdData.sales, "USD"),
     );
   });
 
@@ -211,16 +211,16 @@ test.describe("Manager: Currency & Billing", () => {
       await projectPage.clickHeader(column);
       await expect(projectPage.columnHeader(column)).toHaveAttribute(
         "aria-sort",
-        "ascending",
+        "descending",
       );
-      await expect.poll(() => projectPage.projectOrder()).toEqual([inr, usd]);
+      await expect.poll(() => projectPage.projectOrder()).toEqual([usd, inr]);
 
       await projectPage.clickHeader(column);
       await expect(projectPage.columnHeader(column)).toHaveAttribute(
         "aria-sort",
-        "descending",
+        "ascending",
       );
-      await expect.poll(() => projectPage.projectOrder()).toEqual([usd, inr]);
+      await expect.poll(() => projectPage.projectOrder()).toEqual([inr, usd]);
     }
 
     // With no currency chosen the sort is dropped, and the two columns no longer sort.

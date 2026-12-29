@@ -331,9 +331,9 @@ test.describe("Manager: Project Growth", () => {
     // The edit dialog shows priority as read-only text, not a control.
     await growthPage.openRowMenu(data.activity);
     await page.getByRole("menuitem", { name: "Edit" }).click();
-    await expect(growthPage.field("Priority for client")).toBeVisible();
+    await expect(growthPage.field("Priority for Client")).toBeVisible();
     await expect(
-      growthPage.field("Priority for client").getByRole("combobox"),
+      growthPage.field("Priority for Client").getByRole("combobox"),
     ).toHaveCount(0);
     await page.keyboard.press("Escape");
 
@@ -347,7 +347,7 @@ test.describe("Manager: Project Growth", () => {
     await growthPage.backToList();
     await growthPage.openRowMenu(data.activity);
     await page.getByRole("menuitem", { name: "Edit" }).click();
-    await expect(growthPage.field("Priority for client")).toContainText("High");
+    await expect(growthPage.field("Priority for Client")).toContainText("High");
   });
 
   // Skipped: the notification is written by a job on a 15-minute cron

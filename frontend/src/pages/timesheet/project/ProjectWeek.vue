@@ -95,7 +95,7 @@ function review(member: ProjectMember, projectId: string, projectName: string) {
 
 <template>
   <WeekGroup
-    :level="0"
+    class="pl-3"
     :label="week.label"
     :dates="week.dates"
     read-only
@@ -105,7 +105,7 @@ function review(member: ProjectMember, projectId: string, projectName: string) {
     <ProjectGroup
       v-for="row in rows"
       :key="row.project.project"
-      :level="1"
+      class="pl-7.5"
       :label="row.label"
       :dates="week.dates"
       :tasks="row.tasks"
@@ -124,7 +124,7 @@ function review(member: ProjectMember, projectId: string, projectName: string) {
       <MemberGroup
         v-for="{ member, projectStatus, canReview } in row.members"
         :key="member.employee"
-        :level="2"
+        class="pl-13.5"
         :label="member.label"
         :avatar-url="member.avatar_url ?? undefined"
         :dates="week.dates"
@@ -154,7 +154,7 @@ function review(member: ProjectMember, projectId: string, projectName: string) {
           <TeamTaskRow
             v-for="(task, taskKey) in member.tasks"
             :key="taskKey"
-            :level="3"
+            class="pl-19.5"
             :dates="week.dates"
             :task-key="String(taskKey)"
             :task="task"
@@ -170,7 +170,7 @@ function review(member: ProjectMember, projectId: string, projectName: string) {
             :hours-per-day="hoursPerDay"
           />
           <TimeOffWeekRow
-            :level="3"
+            class="pl-19.5"
             :dates="week.dates"
             :leaves="member.leaves"
             :holidays="member.holidays"

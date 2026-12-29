@@ -156,7 +156,7 @@ describe("riskGroups", () => {
 
 describe("riskTitle and summaryText", () => {
   it("names a risk by its category, else its ID", () => {
-    expect(riskTitle(row())).toBe("Delivery risk");
+    expect(riskTitle(row())).toBe("Delivery Risk");
     expect(riskTitle(row({ risk_category: null }))).toBe("RISK-1");
   });
 

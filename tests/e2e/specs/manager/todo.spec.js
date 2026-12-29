@@ -299,9 +299,7 @@ test.describe("Manager: Project ToDos", () => {
         .poll(
           async () =>
             (await getDocList(TIMELINE_ITEM, [["title", "=", title]])).length,
-          {
-            timeout: scaleTimeout(30000),
-          },
+          { timeout: scaleTimeout(30000) },
         )
         .toBe(0);
 
@@ -382,15 +380,23 @@ test.describe("Manager: Project ToDos", () => {
     const todo = await findTodo(projectId, data.todo);
     expect(todo.status).toBe("Open");
 
-    await todoPage.doneButton(data.todo).click();
+    await todoPage
+      .row(data.todo)
+      .getByRole("button", { name: "Mark as done" })
+      .click();
     await expect
       .poll(async () => (await getDocument(TODO, todo.name)).status)
       .toBe("Closed");
 
-    await todoPage.reopenButton(data.todo).click();
+    await todoPage
+      .row(data.todo)
+      .getByRole("button", { name: "Reopen" })
+      .click();
     await expect
       .poll(async () => (await getDocument(TODO, todo.name)).status)
       .toBe("Open");
-    await expect(todoPage.doneButton(data.todo)).toBeVisible();
+    await expect(
+      todoPage.row(data.todo).getByRole("button", { name: "Mark as done" }),
+    ).toBeVisible();
   });
 });

@@ -37,19 +37,15 @@ export interface UpdateLogRow {
   note?: string | null;
 }
 
-/** A column of a group list. */
+/** A column of a group list: a fixed minimum width that grows by `flex`. */
 export interface GroupColumn<Key extends string = string> {
   key: Key;
   label: string;
-  /** Grid track, e.g. `"minmax(0,1fr)"`. */
-  track: string;
+  /** CSS length, e.g. `"128px"`. */
+  width: string;
+  flex: number;
   /** A hover card beside the column's label. */
   help?: FieldHelp;
-  /**
-   * The text a row shows in the column. Set it to make the column as wide as its label and
-   * widest value, with a `minmax(max-content,…)` track.
-   */
-  fit?: (row: Record<string, unknown>) => string;
 }
 
 /** A collapsible group of a group list. */

@@ -9,6 +9,7 @@ import {
 import { dateInWeek, getFormattedDate, weekLabel } from "../../utils/dateUtils";
 import { readJSONFile } from "../../utils/fileUtils";
 import { scaleTimeout } from "../../utils/timeouts";
+import { pageHeader } from "../../pageObjects/pageHeader";
 
 // TC232 seeds the members every case below reads; see data/manager/teamTimesheet.js.
 const FIXTURE = "TC232";
@@ -57,20 +58,24 @@ test.describe("Manager: Team timesheet", () => {
     }
   };
 
-  test("TC231: The Timesheets view menu switches between the Personal, Team and Project tabs", async ({
+  test("TC231: The Timesheets breadcrumb menu switches between the Personal, Team and Project tabs", async ({
     page,
   }) => {
     allure.story("Team Timesheet");
     await team.goto();
-    await team.viewSwitcher.click();
-    await expect(team.viewOptions).toHaveText(["Personal", "Team", "Project"]);
+    await pageHeader(page).getByRole("button", { name: "Team" }).click();
+    await expect(team.breadcrumbOptions).toHaveText([
+      "Personal",
+      "Team",
+      "Project",
+    ]);
     await page.keyboard.press("Escape");
 
-    await team.switchTab("Personal");
+    await team.switchTab("Team", "Personal");
     await expect(page).toHaveURL(/\/next-pms\/timesheet(\?|$)/);
-    await team.switchTab("Project");
+    await team.switchTab("Personal", "Project");
     await expect(page).toHaveURL(/\/next-pms\/timesheet\/project/);
-    await team.switchTab("Team");
+    await team.switchTab("Project", "Team");
     await expect(page).toHaveURL(/\/next-pms\/timesheet\/team/);
   });
 
@@ -276,7 +281,7 @@ test.describe("Manager: Team timesheet", () => {
     await team.goto({ search: member.TmLeave });
     await team.expandMember(LAST, member.TmLeave);
 
-    const timeOff = team.detailRow(LAST, member.TmLeave, "Time off");
+    const timeOff = team.detailRow(LAST, member.TmLeave, "Time-off");
     expect(await team.rowDays(timeOff)).toEqual([
       "-",
       "04:00",

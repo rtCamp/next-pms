@@ -21,12 +21,18 @@ const total = computed(
       <span class="text-base-medium leading-tighter text-ink-gray-7">
         {{ formatHoursLabel(consumed) }}
       </span>
-      <span v-if="total > 0" class="text-base leading-tighter text-ink-gray-5">
+      <span
+        v-if="total > 0"
+        class="text-base font-light leading-tighter text-ink-gray-5"
+      >
         {{ formatHoursLabel(total) }}
       </span>
       <Tooltip v-else :text="targetNotSetHint(doc?.custom_billing_type)">
         <!-- eslint-disable-next-line vuejs-accessibility/no-noninteractive-tabindex -- focusable so the hint shows on keyboard focus -->
-        <span tabindex="0" class="text-base leading-tighter text-ink-gray-5">
+        <span
+          tabindex="0"
+          class="text-base font-light leading-tighter text-ink-gray-5"
+        >
           Target not set
         </span>
       </Tooltip>

@@ -9,9 +9,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/vue";
 import { useProjectPhases } from "@/composables/useProjectPhases";
-import NoMatchingProjects from "../NoMatchingProjects.vue";
 import type { KanbanProjectItem } from "../types";
-import { useProjectFilters } from "../useProjectFilters";
 import KanbanColumn from "./KanbanColumn.vue";
 import { useProjectKanban } from "./useProjectKanban";
 
@@ -19,14 +17,6 @@ defineEmits<{ addProject: [phase: string] }>();
 
 const kanban = useProjectKanban();
 const projectPhases = useProjectPhases();
-const { filters, isFiltered } = useProjectFilters();
-
-// A phase filter leaves only that phase's column.
-const shownPhases = computed(() =>
-  filters.value.phase
-    ? projectPhases.phases.filter(({ phase }) => phase === filters.value.phase)
-    : projectPhases.phases,
-);
 
 type IdsByPhase = Record<string, string[]>;
 
@@ -58,10 +48,6 @@ const byId = computed(() => {
 function phaseOf(ids: IdsByPhase, projectId: string) {
   return Object.keys(ids).find((phase) => ids[phase]?.includes(projectId));
 }
-
-const isEmpty = computed(() =>
-  Object.values(items.value).every((ids) => ids.length === 0),
-);
 
 defineExpose({ reload: () => kanban.reload() });
 
@@ -108,16 +94,15 @@ async function onDragEnd(event: DragEndEvent) {
     </template>
     <Spinner v-else class="size-6" />
   </div>
-  <NoMatchingProjects v-else-if="isEmpty && isFiltered" />
   <DragDropProvider
     v-else
     @drag-start="onDragStart"
     @drag-over="onDragOver"
     @drag-end="onDragEnd"
   >
-    <div class="flex min-h-0 flex-1 gap-3 overflow-auto px-3 pb-10 sm:px-5">
+    <div class="flex min-h-0 flex-1 gap-4 overflow-auto px-7">
       <KanbanColumn
-        v-for="phase in shownPhases"
+        v-for="phase in projectPhases.phases"
         :key="phase.phase"
         :phase="phase"
         :projects="

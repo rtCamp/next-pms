@@ -1,21 +1,17 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { Button, Dropdown } from "frappe-ui";
-import { ListCell, ListRow } from "frappe-ui/list";
+import dayjs from "dayjs";
 import type { ProjectRepositoryConnection } from "@/pages/project-details/types";
-import { formatCreatedOn } from "./overview";
 
 const props = defineProps<{
   row: ProjectRepositoryConnection;
-  /** The longest Created on date in the list, which sizes the column. */
-  widestCreated: string;
   busy: boolean;
 }>();
 const emit = defineEmits<{ unlink: [] }>();
 
-const created = computed(() => formatCreatedOn(props.row.creation));
-const actionsLabel = computed(
-  () => `Actions for ${props.row.github_repository || "repository"}`,
+const created = computed(() =>
+  props.row.creation ? dayjs(props.row.creation).format("MMM D, YYYY") : "",
 );
 
 const options = [
@@ -29,8 +25,13 @@ const options = [
 </script>
 
 <template>
-  <ListRow>
-    <ListCell class="min-w-0 gap-2">
+  <!-- eslint-disable better-tailwindcss/no-restricted-classes -- fixed column widths; no grid-cols scale step for them -->
+  <div
+    role="row"
+    class="grid grid-cols-[1fr_120px_40px] items-center gap-2 border-b border-outline-gray-1 p-2 text-ink-gray-7 last:border-b-0"
+  >
+    <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
+    <div role="cell" class="flex min-w-0 items-center gap-2">
       <template v-if="row.github_repository">
         <span
           class="lucide-git-branch size-4 shrink-0 text-ink-gray-6"
@@ -48,40 +49,26 @@ const options = [
       <span v-else class="truncate text-base leading-tighter text-ink-gray-6">
         N/A
       </span>
-    </ListCell>
-    <ListCell class="justify-end">
-      <span class="grid justify-items-end">
-        <span
-          aria-hidden="true"
-          class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-sm"
-        >
-          Created on
-        </span>
-        <span
-          aria-hidden="true"
-          class="invisible col-start-1 row-start-1 h-0 whitespace-nowrap text-base tabular-nums"
-        >
-          {{ widestCreated }}
-        </span>
-        <span
-          class="col-start-1 row-start-1 whitespace-nowrap text-base leading-tighter text-ink-gray-6 tabular-nums"
-        >
-          {{ created }}
-        </span>
-      </span>
-    </ListCell>
-    <ListCell class="justify-end">
+    </div>
+    <div role="cell" class="truncate text-base leading-tighter text-ink-gray-6">
+      {{ created }}
+    </div>
+    <div role="cell" class="flex">
       <Button
         v-if="busy"
         variant="ghost"
         icon="lucide-ellipsis"
-        :label="actionsLabel"
+        label="Repository actions"
         loading
         disabled
       />
       <Dropdown v-else :options="options" side="bottom" align="end">
-        <Button variant="ghost" icon="lucide-ellipsis" :label="actionsLabel" />
+        <Button
+          variant="ghost"
+          icon="lucide-ellipsis"
+          label="Repository actions"
+        />
       </Dropdown>
-    </ListCell>
-  </ListRow>
+    </div>
+  </div>
 </template>
