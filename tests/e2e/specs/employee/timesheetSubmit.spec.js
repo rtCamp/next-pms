@@ -32,7 +32,7 @@ test.describe("Employee: Submit a week for approval", () => {
     jsonDir,
   }) => {
     allure.story("Timesheet");
-    // Five full seeded days, a slow submit and a status poll need more than the default.
+    // Five full seeded days (a week short of its hours cannot be sent), a slow submit and a status poll need more than the default.
     test.setTimeout(scaleTimeout(80000));
     const data = (await readJSONFile(path.join(jsonDir, "TC220.json")))[
       "TC220"
@@ -136,17 +136,17 @@ test.describe("Employee: Submit a week for approval", () => {
     }
   });
 
-  test("TC425: A week short of its expected hours shows the shortfall and can still be submitted", async ({
+  test("TC425: A week short of its expected hours cannot be submitted", async ({
     jsonDir,
   }) => {
     allure.story("Timesheet");
-    // A slow submit and a status poll need more than the default.
-    test.setTimeout(scaleTimeout(80000));
+    test.setTimeout(scaleTimeout(60000));
     const data = (await readJSONFile(path.join(jsonDir, "TC425.json")))[
       "TC425"
     ];
     const project = await findProjectId(data.payloadCreateProject);
     const label = weekLabel(5);
+    const submits = [];
 
     const booked = () =>
       getDocList(
@@ -174,6 +174,11 @@ test.describe("Employee: Submit a week for approval", () => {
       },
       "admin",
     );
+    weeks.page.on("request", (request) => {
+      if (request.url().includes("timesheet.submit_for_approval")) {
+        submits.push(request.url());
+      }
+    });
 
     try {
       await weeks.goto();
@@ -183,47 +188,23 @@ test.describe("Employee: Submit a week for approval", () => {
       await weeks.submitButton(label).click();
       await weeks.submitDialog.waitFor();
 
-      // The shortfall is a note under the week, not a blocking alert.
-      // A spinner can also be a status while the approvers load, so match the note's text.
-      await expect(
-        weeks.submitDialog
-          .getByRole("status")
-          .filter({ hasText: /\d+:\d+ short of \d+:\d+/ }),
-      ).toBeVisible();
-      await expect(weeks.submitDialog.getByRole("alert")).toHaveCount(0);
-      const sendTo = weeks.submitDialog.getByRole("combobox", {
-        name: "Send to (required)",
-      });
-      await expect(sendTo).toHaveValue(process.env.REP_MAN_NAME);
+      await expect(weeks.submitDialog.getByRole("alert")).toContainText(
+        /This week is \S+ short of \S+/,
+      );
+      await expect(weeks.submitDialog).toContainText(
+        "Log the missing hours before you submit for approval.",
+      );
       const submit = weeks.submitDialog.getByRole("button", {
         name: "Submit",
         exact: true,
       });
-      await expect(submit).toBeEnabled();
+      await expect(submit).toBeDisabled();
+      await submit.click({ force: true });
+      expect(submits).toHaveLength(0);
 
-      // The call can take over ten seconds on a busy site; the dialog closes after it.
-      const submitted = weeks.page.waitForResponse(
-        (res) =>
-          res.url().includes("timesheet.submit_for_approval") &&
-          res.request().method() === "POST",
-        { timeout: scaleTimeout(45000) },
-      );
-      await submit.click();
-      expect((await submitted).ok()).toBe(true);
-      await expect(weeks.submitDialog).toBeHidden({
-        timeout: scaleTimeout(15000),
-      });
-
-      // The grid only follows the server through a realtime event, so read a fresh load.
-      await expect
-        .poll(
-          async () => {
-            await weeks.reload(label);
-            return weeks.weekStatus(label);
-          },
-          { timeout: scaleTimeout(60000), intervals: [3000] },
-        )
-        .toBe("Approval pending");
+      await weeks.page.keyboard.press("Escape");
+      await weeks.reload(label);
+      expect(await weeks.weekStatus(label)).toBe("Not submitted");
     } finally {
       await clear();
     }

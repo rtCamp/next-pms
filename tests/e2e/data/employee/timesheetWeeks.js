@@ -93,7 +93,7 @@ module.exports = {
       SubmitReviewer: { managed: false, user: { roles: ["Projects User"] } },
     },
   },
-  // One hour in a week the case books and clears itself: short, but it can still be sent.
+  // One hour in a week the case books and clears itself: too short to send.
   TC425: {
     ...project("TC425", "Project", "", process.env.EMP_EMAIL),
     payloadCreateTask: {

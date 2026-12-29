@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import {
+  Alert,
   Avatar,
   Button,
   Combobox,
@@ -89,9 +90,9 @@ const comparison = computed(() =>
   compareHours(props.week.totalHours, props.week.expectedHours),
 );
 const isShort = computed(() => comparison.value === "short");
-const shortText = computed(
+const shortTitle = computed(
   () =>
-    `${floatToTime(props.week.expectedHours - props.week.totalHours)} short of ${floatToTime(props.week.expectedHours)}`,
+    `This week is ${floatToTime(props.week.expectedHours - props.week.totalHours)} short of ${floatToTime(props.week.expectedHours)}`,
 );
 
 const submitCall = useCall<unknown, Record<string, unknown>>({
@@ -101,6 +102,7 @@ const submitCall = useCall<unknown, Record<string, unknown>>({
 });
 
 async function submit() {
+  if (isShort.value) return;
   submitError.value = "";
   if (!approver.value?.trim()) {
     approverError.value = "Please select an approver.";
@@ -134,32 +136,22 @@ async function submit() {
     :dismissible="!submitCall.loading"
   >
     <form class="space-y-4" novalidate @submit.prevent="submit">
-      <div class="space-y-1 rounded-6 bg-surface-gray-1 px-4 py-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-base-medium text-ink-gray-8">{{ weekLabel }}</span>
-          <span
-            :class="
-              totalHoursClass({
-                theme: TOTAL_HOURS_THEME[comparison],
-                weight: 'regular',
-              })
-            "
-          >
-            {{ floatToTime(week.totalHours) }}
-          </span>
-        </div>
-        <p
-          v-if="isShort"
-          role="status"
-          class="flex items-center gap-1.5 text-sm text-ink-gray-6"
+      <div
+        class="flex items-center justify-between rounded-6 bg-surface-gray-1 px-4 py-2.5 text-base"
+      >
+        <span class="text-ink-gray-7">{{ weekLabel }}</span>
+        <span
+          :class="totalHoursClass({ theme: TOTAL_HOURS_THEME[comparison] })"
         >
-          <span
-            class="lucide-triangle-alert size-4 shrink-0 text-ink-amber-7"
-            aria-hidden="true"
-          />
-          {{ shortText }}
-        </p>
+          {{ floatToTime(week.totalHours) }}
+        </span>
       </div>
+      <Alert
+        v-if="isShort"
+        theme="red"
+        :title="shortTitle"
+        description="Log the missing hours before you submit for approval."
+      />
       <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- frappe-ui's Textarea renders a <label> from `label` -->
       <Textarea
         v-model="note"
@@ -196,7 +188,7 @@ async function submit() {
         variant="solid"
         label="Submit"
         :loading="submitCall.loading"
-        :disabled="submitCall.loading"
+        :disabled="isShort || submitCall.loading"
         @click="submit"
       />
     </template>
