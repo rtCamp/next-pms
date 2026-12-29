@@ -102,7 +102,6 @@ const submitCall = useCall<unknown, Record<string, unknown>>({
 });
 
 async function submit() {
-  if (isShort.value) return;
   submitError.value = "";
   if (!approver.value?.trim()) {
     approverError.value = "Please select an approver.";
@@ -148,9 +147,9 @@ async function submit() {
       </div>
       <Alert
         v-if="isShort"
-        theme="red"
+        theme="amber"
         :title="shortTitle"
-        description="Log the missing hours before you submit for approval."
+        description="You can still submit it for approval."
       />
       <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- frappe-ui's Textarea renders a <label> from `label` -->
       <Textarea
@@ -188,7 +187,7 @@ async function submit() {
         variant="solid"
         label="Submit"
         :loading="submitCall.loading"
-        :disabled="isShort || submitCall.loading"
+        :disabled="submitCall.loading"
         @click="submit"
       />
     </template>
