@@ -492,6 +492,44 @@ class TestCostingWorkerBusinessValues(IntegrationTestCase):
         self.run_worker([task.name], [project.name])
         self.assertEqual(frappe.db.get_value("Task", task.name, "status"), "Completed")
 
+    def test_completed_task_gets_date_of_last_completed_log(self):
+        """A task completed through a backdated log is completed on that log's date, not when the job runs."""
+        project = self.make_project()
+        task = self.make_task(project.name)
+        self.make_timesheet(project.name, task.name, add_days(nowdate(), -7), hours=2, completed=1)
+        self.make_timesheet(project.name, task.name, add_days(nowdate(), -5), hours=3, completed=1)
+
+        self.run_worker([task.name], [project.name])
+
+        status, completed_on = frappe.db.get_value("Task", task.name, ["status", "completed_on"])
+        self.assertEqual(status, "Completed")
+        self.assertEqual(getdate(completed_on), getdate(add_days(nowdate(), -5)))
+
+    def test_completion_date_is_never_in_the_future(self):
+        """A completed log dated ahead still completes the task today, as ERPNext refuses a future date."""
+        project = self.make_project()
+        task = self.make_task(project.name)
+        timesheet = self.make_timesheet(project.name, task.name, nowdate(), hours=2, completed=1)
+        frappe.db.set_value(
+            "Timesheet Detail", timesheet.time_logs[0].name, "to_time", f"{add_days(nowdate(), 3)} 00:00:00"
+        )
+
+        self.run_worker([task.name], [project.name])
+
+        self.assertEqual(getdate(frappe.db.get_value("Task", task.name, "completed_on")), getdate())
+
+    def test_completion_date_already_set_is_kept(self):
+        """A completion date entered on the task is not replaced by the log's date."""
+        project = self.make_project()
+        task = self.make_task(project.name)
+        entered = add_days(nowdate(), -2)
+        frappe.db.set_value("Task", task.name, "completed_on", entered)
+        self.make_timesheet(project.name, task.name, add_days(nowdate(), -7), hours=2, completed=1)
+
+        self.run_worker([task.name], [project.name])
+
+        self.assertEqual(getdate(frappe.db.get_value("Task", task.name, "completed_on")), getdate(entered))
+
     def test_deleted_timesheets_leave_rollup_of_remaining_rows(self):
         """Deleted timesheets must drop out of the rollup instead of leaving stale totals."""
         project = self.make_project()
