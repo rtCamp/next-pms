@@ -149,7 +149,6 @@ async function submit() {
         v-if="isShort"
         theme="amber"
         :title="shortTitle"
-        description="You can still submit it for approval."
       />
       <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- frappe-ui's Textarea renders a <label> from `label` -->
       <Textarea
