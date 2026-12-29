@@ -23,7 +23,7 @@ const canAdd = computed(() => !props.disabled && !props.locked);
   <Button
     variant="ghost"
     size="sm"
-    class="group relative min-w-14 lining-nums tabular-nums aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent"
+    class="group/cell relative min-w-14 lining-nums tabular-nums aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent"
     :disabled="disabled"
     :aria-disabled="locked || undefined"
     :aria-label="time === '' ? 'Add time' : undefined"
@@ -32,14 +32,14 @@ const canAdd = computed(() => !props.disabled && !props.locked);
     <template v-if="time === ''">
       <span
         class="text-ink-gray-4"
-        :class="canAdd && 'group-hover:invisible'"
+        :class="canAdd && 'group-hover/cell:invisible'"
         aria-hidden="true"
       >
         -
       </span>
       <span
         v-if="canAdd"
-        class="lucide-plus absolute inset-0 m-auto hidden size-4 text-ink-gray-6 group-hover:block"
+        class="lucide-plus absolute inset-0 m-auto hidden size-4 text-ink-gray-6 group-hover/cell:block"
         aria-hidden="true"
       />
     </template>
