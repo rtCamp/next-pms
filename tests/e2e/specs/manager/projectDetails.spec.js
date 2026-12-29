@@ -182,7 +182,7 @@ test.describe("Manager: Project details", () => {
     );
   });
 
-  test("TC329: The Lead Engineer picker offers only Projects User or higher, and the Project Manager and Lead Engineer chosen show on the project and in the Projects list", async ({
+  test("TC329: The Lead Engineer picker offers employees without a PMS role, and the Project Manager and Lead Engineer chosen show on the project and in the Projects list", async ({
     page,
   }) => {
     allure.story("Projects");
@@ -190,14 +190,12 @@ test.describe("Manager: Project details", () => {
     await restore();
     try {
       await details.goto(project);
-      // EMP3 holds no PMS role, so they cannot be a Lead Engineer.
+      // The engineer holds no PMS role, so they can be the Lead Engineer but not the Project Manager.
       const offered = await details.searchPerson(
-        details.leadEngineer,
-        process.env.EMP3_NAME,
+        details.projectManager,
+        engineer.name,
       );
-      await expect(
-        offered.filter({ hasText: process.env.EMP3_NAME }),
-      ).toHaveCount(0);
+      await expect(offered.filter({ hasText: engineer.name })).toHaveCount(0);
       // The picker is not a plain input while open; Escape closes it. The field is still
       // empty here, so clearing it on close changes nothing.
       await page.keyboard.press("Escape");

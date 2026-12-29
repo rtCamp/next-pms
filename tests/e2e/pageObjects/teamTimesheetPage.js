@@ -14,6 +14,7 @@ import {
   STATUS,
 } from "./timesheetGrid";
 import { TimesheetTabPage } from "./timesheetTabPage";
+import { pageHeader } from "./pageHeader";
 
 const MEMBER_LEVEL = "pl-7.5";
 
@@ -44,12 +45,12 @@ export class TeamTimesheetPage extends TimesheetTabPage {
   constructor(page) {
     super(page);
 
-    const banner = page.getByRole("banner");
-    this.addTimeButton = banner.getByRole("button", {
+    const header = pageHeader(page);
+    this.addTimeButton = header.getByRole("button", {
       name: "Add time",
       exact: true,
     });
-    this.addTimeOffButton = banner.getByRole("button", {
+    this.addTimeOffButton = header.getByRole("button", {
       name: "Add time-off",
       exact: true,
     });
@@ -105,8 +106,7 @@ export class TeamTimesheetPage extends TimesheetTabPage {
 
   /** The Timesheets breadcrumb switches tab through a menu named after the current one. */
   async switchTab(from, to) {
-    await this.page
-      .getByRole("banner")
+    await pageHeader(this.page)
       .getByRole("button", { name: from, exact: true })
       .click();
     await this.page.getByRole("menuitem", { name: to, exact: true }).click();

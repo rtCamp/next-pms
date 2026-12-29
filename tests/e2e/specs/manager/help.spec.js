@@ -190,6 +190,9 @@ test.describe("Manager: Help panel and help cards", () => {
     );
     await expect(wikiLink(opened)).toHaveAttribute("target", "_blank");
 
+    // The card stays open while the pointer is on its icon, and covers the risk's row.
+    await page.mouse.move(0, 0);
+    await expect(opened).toBeHidden();
     await risks.riskRow(OPEN_RISK).click();
     opened = await card("Updates");
     await expect(wikiLink(opened)).toHaveAttribute(

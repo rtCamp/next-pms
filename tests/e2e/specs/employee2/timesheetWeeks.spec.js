@@ -156,7 +156,7 @@ test.describe("Employee: Personal timesheet weeks", () => {
       await expect(weeks.weekHeader(LAST)).toHaveCount(0);
       // Every week left carries the chosen status.
       for (const header of await weeks.weekHeaders.all()) {
-        await expect(header.locator("div.rounded-full").first()).toHaveText(
+        await expect(header.locator(".rounded-full").first()).toHaveText(
           status,
         );
       }

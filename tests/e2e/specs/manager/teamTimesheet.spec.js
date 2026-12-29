@@ -9,6 +9,7 @@ import {
 import { dateInWeek, getFormattedDate, weekLabel } from "../../utils/dateUtils";
 import { readJSONFile } from "../../utils/fileUtils";
 import { scaleTimeout } from "../../utils/timeouts";
+import { pageHeader } from "../../pageObjects/pageHeader";
 
 // TC232 seeds the members every case below reads; see data/manager/teamTimesheet.js.
 const FIXTURE = "TC232";
@@ -62,10 +63,7 @@ test.describe("Manager: Team timesheet", () => {
   }) => {
     allure.story("Team Timesheet");
     await team.goto();
-    await page
-      .getByRole("banner")
-      .getByRole("button", { name: "Team" })
-      .click();
+    await pageHeader(page).getByRole("button", { name: "Team" }).click();
     await expect(team.breadcrumbOptions).toHaveText([
       "Personal",
       "Team",

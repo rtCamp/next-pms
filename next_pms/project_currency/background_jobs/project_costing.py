@@ -1,4 +1,5 @@
 import frappe
+from frappe.utils import getdate
 
 from next_pms.api.utils import error_logger
 
@@ -88,6 +89,21 @@ def get_task_status_from_remaining_logs(task: str) -> str | None:
     return "Completed" if all(completed_flags) else "Working"
 
 
+def get_completed_on(task: str):
+    """Date of the task's last completed time log, never later than today.
+
+    The work ended on that log, not when this job runs. Draft logs count, as they do for the
+    task's status. ERPNext refuses a completion date in the future.
+    """
+    last_log_time = frappe.db.get_value(
+        "Timesheet Detail",
+        {"task": task, "parenttype": "Timesheet", "docstatus": ["!=", 2], "completed": 1},
+        [{"MAX": "to_time"}],
+    )
+
+    return min(getdate(last_log_time), getdate()) if last_log_time else getdate()
+
+
 def update_tasks(tasks: list[str], statuses: dict[str, str | None]) -> None:
     """Resave each task so its time/costing totals are re-derived, applying any given status.
 
@@ -105,6 +121,8 @@ def update_tasks(tasks: list[str], statuses: dict[str, str | None]) -> None:
 
         status = statuses.get(task)
         if status and not task_doc.get("custom_github_issue_id"):
+            if status == "Completed" and task_doc.status != "Completed" and not task_doc.completed_on:
+                task_doc.completed_on = get_completed_on(task)
             task_doc.status = status
 
         task_doc.save(ignore_permissions=True)

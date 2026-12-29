@@ -14,7 +14,7 @@ const props = defineProps<{
   managerRole: ManagerRole;
   label: string;
   manager?: AboutMember;
-  /** Only employees whose user has one of these roles; none offers no one. */
+  /** Only employees whose user has one of these roles; empty offers everyone. Unset while loading. */
   roles?: string[];
   /** The role the current manager lacks to approve the project's timesheets. */
   missingRole?: string | null;
@@ -27,7 +27,7 @@ const open = ref(false);
 const menuHost = ref<HTMLElement>();
 
 const lookup = useEmployeeLookup({
-  enabled: () => open.value && Boolean(props.roles?.length),
+  enabled: () => open.value && Boolean(props.roles),
   // In input mode the combobox puts the selected label in the query; not a search.
   query: () => (query.value === props.manager?.name ? "" : query.value),
   roles: () => props.roles,

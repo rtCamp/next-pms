@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { gotoWithRetry } from "../utils/navigation.js";
 import { scaleTimeout } from "../utils/timeouts";
+import { pageHeader } from "./pageHeader";
 
 /**
  * TimesheetPage class handles interactions with the timesheet page.
@@ -59,9 +60,10 @@ export class TimesheetPage {
       exact: true,
     });
     // Scoped to the page header: "Add time" also names all ~100 day cells.
-    this.timeButton = page
-      .getByRole("banner")
-      .getByRole("button", { name: "Add time", exact: true });
+    this.timeButton = pageHeader(page).getByRole("button", {
+      name: "Add time",
+      exact: true,
+    });
 
     // Modals
     this.addLeaveModal = page.getByRole("dialog", { name: "Add time off" });
@@ -110,8 +112,9 @@ export class TimesheetPage {
     this.latestTimesheetTaskRows = this.latestTimesheetDiv.locator(
       'div.border-b.transition-colors[class*="pl-13.5"]',
     );
+    // frappe-ui's Badge, a <span> since 1.3 (a <div> before).
     this.timesheetStatusBadge = this.latestTimesheetHeaderRow
-      .locator("div.rounded-full")
+      .locator(".rounded-full")
       .first();
     this.submitForApprovalButton = this.latestTimesheetHeaderRow.getByRole(
       "button",
