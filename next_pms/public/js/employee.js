@@ -13,7 +13,7 @@ frappe.ui.form.on("Employee", {
     wrapper.empty();
     if (
       frm.is_new() ||
-      frm.perm[1]?.read ||
+      frm.perm[3]?.read ||
       frm.doc.user_id !== frappe.session.user
     ) {
       return;

@@ -10,7 +10,7 @@ from next_pms.utils.employee import get_income_tax_slab
 def get_own_salary_summary(employee: str) -> dict:
     """Return the salary summary of the session user's own Employee record.
 
-    The Employee form shows it to users who can't read the permlevel-1 salary fields, so it
+    The Employee form shows it to users who can't read the permlevel-3 salary fields, so it
     reads the record directly and only for the caller's own Employee.
 
     Args:
