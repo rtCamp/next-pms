@@ -126,7 +126,7 @@ test.describe("Employee3 : Timesheet", () => {
     await clear();
 
     try {
-      // A week short of its expected hours cannot be sent, so the rest of it is booked first.
+      // The rest of the week is booked first so it meets its expected hours.
       // Most of these days are still ahead; the admin API user books them as the global seeding does.
       for (const date of days) {
         await createTimesheet(
