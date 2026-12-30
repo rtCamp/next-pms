@@ -19,8 +19,8 @@ interface Boot {
   global_filters?: { project?: unknown[][] };
   /** Timesheet Settings' "Allow Weekend Entries": allocations may book Saturdays and Sundays. */
   allow_weekend_entries?: boolean;
-  /** The project holding every deal's AI allocations until they're approved, when AI staffing uses one. */
-  ai_staffing_shared_project?: string | null;
+  /** The projects that are, or were, AI staffing's shared one, holding deals' allocations until they're approved. */
+  ai_staffing_shared_projects?: string[];
   /** Whether the user's Google Calendar is connected. */
   is_calendar_setup?: boolean;
   /** Whether the rtcamp app is installed; shows a project's RAG stats tab. */

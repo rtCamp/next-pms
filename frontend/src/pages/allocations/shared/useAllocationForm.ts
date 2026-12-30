@@ -107,18 +107,16 @@ export function useAllocationForm(dialogs: AllocationDialogs) {
         : null,
   });
 
-  /** The shared project only holds plans: approving one moves it to the deal's own project. */
+  const isSharedProject = (projectId = "") =>
+    Boolean(window.boot?.ai_staffing_shared_projects?.includes(projectId));
+  /** A shared project only holds plans: approving one moves it to the deal's own project. */
   const isInSharedProject = computed(
     () =>
       context.value.isAiCreated &&
-      Boolean(context.value.initialProjectId) &&
-      context.value.initialProjectId ===
-        window.boot?.ai_staffing_shared_project,
+      isSharedProject(context.value.initialProjectId),
   );
   const needsOwnProject = computed(
-    () =>
-      isInSharedProject.value &&
-      form.projectId === context.value.initialProjectId,
+    () => isInSharedProject.value && isSharedProject(form.projectId),
   );
 
   const projectLookup = useProjectLookup({

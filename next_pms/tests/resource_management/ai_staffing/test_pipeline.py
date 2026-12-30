@@ -6,7 +6,7 @@ from erpnext import get_default_company
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days
 
-from next_pms.resource_management.ai_staffing import crm_xt_installed, data
+from next_pms.resource_management.ai_staffing import crm_xt_installed, data, pipeline
 from next_pms.resource_management.ai_staffing.pipeline import run_staffing, sync_project_value
 from next_pms.resource_management.ai_staffing.review import get_staffing_gaps
 from next_pms.tests.resource_management.ai_staffing.utils import (
@@ -274,6 +274,44 @@ class TestAIStaffingPipeline(IntegrationTestCase):
             {first: self.wordpress_senior, second: self.other_senior},
         )
 
+    def test_bookings_are_read_in_a_transaction_begun_after_the_inputs(self):
+        # A run that waited for the lock would otherwise read the bookings as they were before it.
+        load_employees, lock_bookings = data.active_employees, pipeline._lock_bookings
+        commits = {}
+
+        def employees():
+            commits["inputs"] = frappe.db.commit.call_count
+            return load_employees()
+
+        def lock():
+            commits["lock"] = frappe.db.commit.call_count
+            lock_bookings()
+
+        self.use_shared_project()
+        with patch.object(data, "active_employees", employees), patch.object(pipeline, "_lock_bookings", lock):
+            self.staff_deal(make_deal())
+
+        self.assertGreater(commits["lock"], commits["inputs"])
+
+    def test_an_allocation_without_a_project_keeps_its_employee_busy(self):
+        self.use_shared_project()
+        self.make_project("AIS Client Work", customer="AIS Client")
+        frappe.get_doc(
+            {
+                "doctype": "Resource Allocation",
+                "employee": self.wordpress_senior,
+                "customer": "AIS Client",
+                "allocation_start_date": START,
+                "allocation_end_date": LAUNCH,
+                "hours_allocated_per_day": 8,
+                "status": "Confirmed",
+            }
+        ).insert(ignore_permissions=True)
+
+        request = self.staff_deal(make_deal(), tabs=sow_tabs({"Sr CMS Dev": ("8", "1")}))
+
+        self.assertEqual([a.employee for a in self.allocations(request.project)], [self.other_senior])
+
     def test_the_shared_project_can_hold_one_person_for_two_deals(self):
         shared = self.use_shared_project()
         first, second = make_deal(), make_deal()
@@ -303,9 +341,14 @@ class TestAIStaffingPipeline(IntegrationTestCase):
         self.staff_deal(deal, tabs=sow_tabs({"QA Engineer": ("4", "1")}))
         own_project = self.make_project(f"AIS Won {deal}", customer="AIS Won Client")
         name = self.allocations(shared)[0].name
+        # The setting names another project now, but the first one still only holds plans.
+        new_shared = self.use_shared_project()
 
-        allocation = frappe.get_doc("Resource Allocation", name).update({"is_ai_created": 0})
-        self.assertRaisesRegex(frappe.ValidationError, "deal's own project", allocation.save)
+        for project in (shared, new_shared, None):
+            with self.subTest(project=project):
+                allocation = frappe.get_doc("Resource Allocation", name)
+                allocation.update({"is_ai_created": 0, "project": project})
+                self.assertRaisesRegex(frappe.ValidationError, "deal's own project", allocation.save)
 
         allocation = frappe.get_doc("Resource Allocation", name)
         allocation.update({"is_ai_created": 0, "project": own_project, "customer": "AIS Won Client"}).save()

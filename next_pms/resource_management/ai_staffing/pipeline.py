@@ -98,6 +98,9 @@ def _staff(request) -> None:
 
     shared_project = get_shared_project()
     project = shared_project or _own_project(request, deal, end, value, project_rate)
+    # Manual commit: keep a new project even if allocating fails, so a retry reuses it, and end
+    # this transaction's snapshot, so the bookings read under the lock include another run's.
+    frappe.db.commit()  # nosemgrep
 
     _lock_bookings()
     matches = match_all_requirements(
@@ -176,8 +179,6 @@ def _own_project(request, deal: frappe._dict, end: date, value: float | None, pr
     else:
         project = _create_project(deal, end, value, project_rate)
     request.db_set("project", project)
-    # Manual commit: keep the project even if allocating fails, so a retry reuses it.
-    frappe.db.commit()  # nosemgrep
     return project
 
 

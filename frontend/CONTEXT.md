@@ -75,7 +75,7 @@ _Avoid_: booking, assignment, schedule.
 
 **Shared project** — the one project that holds every deal's AI allocations when AI Staffing Settings' "Use One
 Project for All Deals" is on. Each allocation's note names its deal, and approving it needs the deal's own project.
-In code: `window.boot.ai_staffing_shared_project`.
+In code: `window.boot.ai_staffing_shared_projects`, which also lists earlier ones.
 _Avoid_: default project, dummy project.
 
 **Team / Project allocations** — the two allocation views: by employee (`/allocations/team`) and by project

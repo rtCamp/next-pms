@@ -6,6 +6,7 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, today
 from frappe.utils.background_jobs import is_job_enqueued
 
+from next_pms.resource_management.ai_staffing import get_shared_projects
 from next_pms.resource_management.api.project import (
     _get_employees_resrouce_data_for_given_project,
     _get_resource_management_project_view_data,
@@ -238,14 +239,15 @@ class ResourceAllocation(Document):
                 frappe.throw(frappe._("Cannot allocate to disabled customer {0}.").format(self.customer))
 
     def validate_approved_out_of_shared_project(self):
-        """The shared project only holds plans, so approving one moves it to its deal's own project."""
+        """A shared project only holds plans, so approving one moves it to its deal's own project."""
         if not self.ai_staffing_request or cint(self.is_ai_created):
             return
-        shared_project = frappe.db.get_value("AI Staffing Request", self.ai_staffing_request, "project")
-        if self.project == shared_project:
+        if not (self.has_value_changed("is_ai_created") or self.has_value_changed("project")):
+            return
+        if not self.project or self.project in get_shared_projects():
             frappe.throw(
-                frappe._("{0} only holds plans. Choose the deal's own project to approve this allocation.").format(
-                    self.project_name or self.project
+                frappe._(
+                    "Choose the deal's own project to approve this allocation. The shared project only holds plans."
                 )
             )
 
