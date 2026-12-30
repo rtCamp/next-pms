@@ -190,6 +190,7 @@ export const CollapsedShowsClosedSections: Story = {
       canvas.getByRole("link", { name: "Projects", hidden: true }),
     ).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Expand" }));
+    // The section slides shut.
     await waitFor(() => expect(team()).not.toBeVisible());
     await expect(
       canvas.getByRole("button", { name: "Allocations", hidden: true }),
