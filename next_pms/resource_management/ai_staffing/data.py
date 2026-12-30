@@ -5,6 +5,8 @@ from typing import Any
 import frappe
 
 from next_pms.resource_management.ai_staffing.constants import BILLABILITY_CREDITED_PROJECT_TYPES
+from next_pms.resource_management.api.utils.leave_sync import LEAVE_SOURCE
+from next_pms.resource_management.api.utils.query import attach_extra_entries
 from next_pms.utils.employee import get_employee_salary
 
 
@@ -50,9 +52,20 @@ def allocations_overlapping(start: date, end: date, exclude_project: str) -> lis
     allocations = frappe.get_all(
         "Resource Allocation",
         filters={"allocation_start_date": ["<=", end], "allocation_end_date": [">=", start]},
-        fields=["employee", "project", "allocation_start_date", "allocation_end_date", "hours_allocated_per_day"],
+        fields=[
+            "name",
+            "employee",
+            "project",
+            "allocation_start_date",
+            "allocation_end_date",
+            "hours_allocated_per_day",
+        ],
     )
-    return [a for a in allocations if a.project != exclude_project]
+    bookings = attach_extra_entries([a for a in allocations if a.project != exclude_project])
+    for booking in bookings:
+        # A leave row takes hours off the booking, but the person isn't free that day.
+        booking.override = [row for row in booking.override if row.source != LEAVE_SOURCE]
+    return bookings
 
 
 def employees_on_project(project: str) -> set[str]:

@@ -3,12 +3,15 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.utils import add_days
 
 from next_pms.resource_management.ai_staffing import crm_xt_installed, data
 from next_pms.resource_management.ai_staffing.pipeline import run_staffing, sync_project_value
 from next_pms.resource_management.ai_staffing.review import get_staffing_gaps
 from next_pms.tests.resource_management.ai_staffing.utils import (
+    LAUNCH,
     ORGANIZATION,
+    START,
     make_deal,
     make_staff,
     mocked_sheet,
@@ -140,6 +143,29 @@ class TestAIStaffingPipeline(IntegrationTestCase):
             [a.employee for a in self.allocations(first) if a.hours_allocated_per_day == 8], [self.wordpress_senior]
         )
         self.assertEqual([a.employee for a in self.allocations(second)], [self.other_senior])
+
+    def test_overlapping_allocations_carry_manual_day_edits_but_not_leave(self):
+        project = self.staff_deal(make_deal()).project
+        name = frappe.db.get_value(
+            "Resource Allocation", {"project": project, "employee": self.wordpress_senior}, "name"
+        )
+        for day, source in ((START, "Manual"), (add_days(START, 1), "Leave")):
+            frappe.get_doc(
+                {
+                    "doctype": "Resource Allocation Extra Entry",
+                    "parent": name,
+                    "parenttype": "Resource Allocation",
+                    "parentfield": "override",
+                    "date": day,
+                    "hours": 2,
+                    "source": source,
+                }
+            ).insert(ignore_permissions=True)
+
+        bookings = data.allocations_overlapping(START, LAUNCH, exclude_project="another project")
+
+        [booking] = [b for b in bookings if b.name == name]
+        self.assertEqual([row.date for row in booking.override], [START])
 
     def test_value_sync_follows_the_deal_but_never_blanks_the_project(self):
         deal = make_deal()
