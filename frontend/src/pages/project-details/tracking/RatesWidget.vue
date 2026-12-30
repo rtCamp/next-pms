@@ -11,6 +11,7 @@ import {
 } from "frappe-ui/list";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
 import { useProjectDetails } from "@/pages/project-details/useProjectDetails";
+import { useSession } from "@/session";
 import { TRACKING_HELP } from "./help";
 import RateDialog from "./RateDialog.vue";
 import {
@@ -34,7 +35,13 @@ const COLUMNS = [
 ] as const;
 
 const { doc, setValue } = useProjectDetails();
+const session = useSession();
 const { tracking, reload: reloadTracking, money } = useTracking();
+
+const canEdit = computed(() => session.can("edit_project_billing"));
+const columns = computed(() =>
+  COLUMNS.filter((column) => canEdit.value || column.key !== "actions"),
+);
 
 type Item =
   | ({ kind: "flat"; id: string } & ReturnType<typeof toFlatRate>)
@@ -112,6 +119,7 @@ function remove(row: RateRow) {
         Project rates
       </h3>
       <Button
+        v-if="canEdit"
         variant="subtle"
         icon="lucide-plus"
         label="Add project rate"
@@ -120,7 +128,7 @@ function remove(row: RateRow) {
     </div>
     <div class="overflow-x-auto">
       <List
-        :columns="COLUMNS.map((column) => column.width)"
+        :columns="columns.map((column) => column.width)"
         :row-height="40"
         aria-label="Project rates"
         class="min-w-min list-row-px-2"
@@ -129,7 +137,7 @@ function remove(row: RateRow) {
         <ListHeader class="data-[slot=list-header]:h-[19px]">
           <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
           <ListHeaderCell
-            v-for="column in COLUMNS"
+            v-for="column in columns"
             :key="column.key"
             :class="'right' in column && 'justify-end'"
           >
@@ -165,7 +173,7 @@ function remove(row: RateRow) {
             >
               <span class="truncate">{{ formatRateDate(item.date) }}</span>
             </ListCell>
-            <ListCell />
+            <ListCell v-if="canEdit" />
           </ListRow>
           <ListRow v-else>
             <ListCell class="min-w-0 gap-2">
@@ -190,7 +198,7 @@ function remove(row: RateRow) {
             >
               <span class="truncate">{{ formatRateDate(item.date) }}</span>
             </ListCell>
-            <ListCell class="justify-end">
+            <ListCell v-if="canEdit" class="justify-end">
               <RowActions
                 :label="`Rate actions for ${item.employeeName}`"
                 @edit="editing = item"

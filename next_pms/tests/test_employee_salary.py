@@ -51,7 +51,7 @@ class TestEmployeeSalary(IntegrationTestCase):
                     "roles": [{"role": "HR Manager"}],
                 }
             ).insert()
-        add_permission("Employee", "HR Manager", 1)
+        add_permission("Employee", "HR Manager", 3)
 
     def tearDown(self):
         frappe.set_user("Administrator")
@@ -61,7 +61,7 @@ class TestEmployeeSalary(IntegrationTestCase):
 
         self.assertEqual(salary, {"monthly_salary": 100_000, "hourly_salary": 625})
 
-    def test_level_one_reader_sees_salary_breakdown(self):
+    def test_level_three_reader_sees_salary_breakdown(self):
         with patch(EXCHANGE_RATE_PATH, return_value=0.012):
             employee_salary.update_salary_fields([self.own_employee])
         frappe.set_user(HR_USER)
@@ -91,6 +91,23 @@ class TestEmployeeSalary(IntegrationTestCase):
         for fieldname in SALARY_FIELDS:
             self.assertIsNone(doc.get(fieldname))
         self.assertRaises(frappe.PermissionError, get_own_salary_summary, self.other_employee)
+
+    def test_hrms_level_one_rows_do_not_open_private_fields(self):
+        for role in ("Employee", "HR User"):
+            add_permission("Employee", role, 1)
+        frappe.db.set_value("Employee", self.own_employee, {"bank_ac_no": "0001", "pan_number": "ABCDE1234F"})
+        user = frappe.get_doc("User", OWN_USER)
+        user.add_roles("HR User")
+        self.addCleanup(user.remove_roles, "HR User")
+        self.addCleanup(frappe.set_user, "Administrator")
+        frappe.set_user(OWN_USER)
+
+        doc = frappe.get_doc("Employee", self.own_employee)
+        self.assertIn(1, doc.get_permlevel_access("read"))
+        doc.apply_fieldlevel_read_permissions()
+
+        for fieldname in ("ctc", "bank_ac_no", "pan_number", *SALARY_FIELDS):
+            self.assertIsNone(doc.get(fieldname))
 
     def test_own_record_summary_has_no_hourly_salary_or_conversions(self):
         frappe.set_user(OWN_USER)

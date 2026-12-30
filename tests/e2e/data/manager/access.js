@@ -77,6 +77,37 @@ module.exports = {
     })),
   },
 
+  // One contract and one member rate, which only a Projects Manager may change. TC388's project
+  // has no billing type, so its Tracking tab shows neither table.
+  TC427: {
+    payloadCreateProject: {
+      project_name: `${PREFIX} Billing Project`,
+      company: COMPANY,
+      customer: "QA-INR",
+      project_type: "Fixed Cost",
+      custom_billing_type: "Fixed Cost",
+      custom_default_hourly_billing_rate: 300,
+      custom_project_budget_hours: [
+        {
+          start_date: "2026-01-05",
+          end_date: "2026-01-30",
+          hours_purchased: 40,
+        },
+      ],
+      custom_project_billing_team: [
+        {
+          employee: process.env.EMP_ID,
+          user_name: process.env.EMP_NAME,
+          hourly_billing_rate: 450,
+          valid_from: "2026-01-12",
+        },
+      ],
+    },
+    payloadDeleteProject: {
+      projectId: "filled-automatically-from-createProjects",
+    },
+  },
+
   // What's new (TC422 to TC424): a user of its own, whose last seen release the cases set.
   TC422: {
     payloadCreateWeekEmployees: { WnReader: persona([]) },
