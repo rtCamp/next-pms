@@ -30,7 +30,7 @@ const router = useRouter();
         {{ item.label }}
       </CommandPaletteItem>
     </CommandPaletteList>
-    <CommandPaletteEmpty>No results found.</CommandPaletteEmpty>
+    <CommandPaletteEmpty />
     <CommandPaletteFooter>
       <span class="flex items-center gap-1.5">
         <KeyboardShortcut combo="ArrowUp" bg />

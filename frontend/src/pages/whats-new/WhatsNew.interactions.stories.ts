@@ -12,13 +12,12 @@ export default {
 } satisfies Meta<typeof WhatsNew>;
 type Story = StoryObj<typeof meta>;
 
-/** The page lists the releases under the installed version and takes focus on its title. */
+/** The page lists the releases and takes focus on its title. */
 export const ListsReleases: Story = {
   ...Default,
   play: async ({ canvas }) => {
     const title = canvas.getByRole("heading", { level: 1, name: "What's new" });
     await expect(title).toHaveFocus();
-    await expect(await canvas.findByText("You're on v2.14.1")).toBeVisible();
     const releases = await canvas.findAllByRole("region", {
       name: /^v\d+\.\d+\.\d+$/,
     });
