@@ -1,7 +1,6 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.tests import freeze_time
 
 from next_pms.project_currency.billing_rate import BILLING_RATE_COST_MULTIPLIER
 from next_pms.resource_management.api.allocation import (
@@ -140,9 +139,10 @@ class TestEmployeeWorkingHours(OverrideTestCase):
         timesheet = self.log_time(hours=4)
 
         self.act_as(ENGINEERING_MANAGER)
+        # The manager may only save recent days, so that check sees the timesheet's day as today.
         # The job commits, which would leave this test's records on the site.
         with (
-            freeze_time(DATE),
+            patch("next_pms.timesheet.doc_events.timesheet.today", return_value=DATE),
             capture_costing(),
             patch.object(frappe.db, "commit"),
             patch.object(frappe.db, "begin"),
