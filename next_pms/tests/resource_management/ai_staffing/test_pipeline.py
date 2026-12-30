@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -9,6 +10,8 @@ from frappe.utils import add_days
 from next_pms.resource_management.ai_staffing import crm_xt_installed, data, pipeline
 from next_pms.resource_management.ai_staffing.pipeline import run_staffing, sync_project_value
 from next_pms.resource_management.ai_staffing.review import get_staffing_gaps
+from next_pms.resource_management.api.project import get_resource_management_project_view_data
+from next_pms.resource_management.api.team import get_resource_management_team_view_data
 from next_pms.tests.resource_management.ai_staffing.utils import (
     LAUNCH,
     ORGANIZATION,
@@ -355,6 +358,32 @@ class TestAIStaffingPipeline(IntegrationTestCase):
 
         self.assertEqual(self.allocations(shared), [])
         self.assertIn(deal, allocation.note)
+
+    def test_a_project_shared_earlier_can_become_a_deals_own(self):
+        earlier = self.use_shared_project()
+        self.staff_deal(make_deal(), tabs=sow_tabs({"Sr CMS Dev": ("4", "1")}))
+        shared = self.use_shared_project()
+        self.staff_deal(make_deal(), tabs=sow_tabs({"QA Engineer": ("4", "1")}))
+
+        allocation = frappe.get_doc("Resource Allocation", self.allocations(shared)[0].name)
+        allocation.update({"is_ai_created": 0, "project": earlier}).save()
+
+        self.assertIn(allocation.name, [a.name for a in self.allocations(earlier)])
+
+    def test_the_allocation_lists_flag_only_what_the_shared_project_holds(self):
+        project = self.use_shared_project()
+        self.staff_deal(make_deal(), tabs=sow_tabs({"QA Engineer": ("4", "1")}))
+        # The same project then becomes another deal's own.
+        frappe.db.set_single_value("AI Staffing Settings", "use_shared_project", 0)
+        frappe.db.set_value("Customer", "AIS Planning", "custom_crm_organization", ORGANIZATION)
+        self.staff_deal(make_deal(custom_project=project), tabs=sow_tabs({"Sr CMS Dev": ("4", "1")}))
+
+        by_project = get_resource_management_project_view_data(str(START), project_id=json.dumps([project]))["data"]
+        by_employee = get_resource_management_team_view_data(str(START), employee_id=json.dumps(list(self.staff)))
+
+        expected = {self.qa: True, self.wordpress_senior: False}
+        for allocations in (by_project[0]["project_allocations"].values(), by_employee["resource_allocations"]):
+            self.assertEqual({a.employee: a.in_shared_project for a in allocations}, expected)
 
     def test_a_failed_run_in_the_shared_project_can_be_retried_with_a_project_of_its_own(self):
         shared = self.use_shared_project()

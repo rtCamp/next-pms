@@ -107,16 +107,11 @@ export function useAllocationForm(dialogs: AllocationDialogs) {
         : null,
   });
 
-  const isSharedProject = (projectId = "") =>
-    Boolean(window.boot?.ai_staffing_shared_projects?.includes(projectId));
   /** A shared project only holds plans: approving one moves it to the deal's own project. */
-  const isInSharedProject = computed(
-    () =>
-      context.value.isAiCreated &&
-      isSharedProject(context.value.initialProjectId),
-  );
   const needsOwnProject = computed(
-    () => isInSharedProject.value && isSharedProject(form.projectId),
+    () =>
+      Boolean(context.value.inSharedProject) &&
+      form.projectId === context.value.initialProjectId,
   );
 
   const projectLookup = useProjectLookup({
@@ -124,7 +119,7 @@ export function useAllocationForm(dialogs: AllocationDialogs) {
     query: () =>
       projectQuery.value === form.projectLabel ? "" : projectQuery.value,
     // The employee isn't on the deal's own project yet; approving adds them.
-    employeeId: () => (isInSharedProject.value ? "" : form.employeeId),
+    employeeId: () => (context.value.inSharedProject ? "" : form.employeeId),
     filters: ALLOCATABLE_PROJECT_FILTERS,
     selected: () =>
       form.projectId

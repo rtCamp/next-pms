@@ -36,6 +36,8 @@ export interface Allocation {
   billable?: boolean;
   tentative?: boolean;
   isAiCreated?: boolean;
+  /** An AI allocation in the project that holds every deal's plans, not its deal's own. */
+  inSharedProject?: boolean;
   /** Why the AI made the allocation. */
   aiReason?: string;
   note?: string;
@@ -137,6 +139,7 @@ export interface AllocationEventData {
   billable?: boolean;
   tentative?: boolean;
   isAiCreated?: boolean;
+  inSharedProject?: boolean;
   aiReason?: string;
   note?: string;
   override?: AllocationOverride[];
