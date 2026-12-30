@@ -10,6 +10,9 @@
   "column_break_window",
   "start_window_days",
   "min_probability",
+  "project_section",
+  "use_shared_project",
+  "shared_project",
   "google_section",
   "google_service_account_json"
  ],
@@ -52,6 +55,27 @@
    "label": "Minimum Deal Probability"
   },
   {
+   "fieldname": "project_section",
+   "fieldtype": "Section Break",
+   "label": "Project"
+  },
+  {
+   "default": "0",
+   "description": "Hold every deal's allocations in one project instead of creating a project per deal. Each allocation's note names its deal, and whoever approves it picks the deal's own project.",
+   "fieldname": "use_shared_project",
+   "fieldtype": "Check",
+   "label": "Use One Project for All Deals"
+  },
+  {
+   "depends_on": "use_shared_project",
+   "fieldname": "shared_project",
+   "fieldtype": "Link",
+   "label": "Shared Project",
+   "link_filters": "[[\"Project\",\"status\",\"=\",\"Open\"],[\"Project\",\"is_active\",\"=\",\"Yes\"]]",
+   "mandatory_depends_on": "use_shared_project",
+   "options": "Project"
+  },
+  {
    "fieldname": "google_section",
    "fieldtype": "Section Break",
    "label": "Google Sheets"
@@ -66,7 +90,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-11 12:00:00.000000",
+ "modified": "2026-12-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Resource Management",
  "name": "AI Staffing Settings",

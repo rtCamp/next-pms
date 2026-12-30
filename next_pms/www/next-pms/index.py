@@ -6,6 +6,7 @@ from frappe.utils import cint
 from next_pms.api.whats_new import get_whats_new_boot
 from next_pms.next_projects.api.feedback import has_comment_replies
 from next_pms.permissions.capabilities import get_user_capabilities
+from next_pms.resource_management.ai_staffing import get_shared_project
 from next_pms.timesheet.api.app import has_bu_field, has_industry_field
 from next_pms.timesheet.api.project import get_accessible_project_filter
 from next_pms.timesheet.doctype.pms_view_setting.pms_view_setting import get_views
@@ -53,6 +54,7 @@ def get_context(context):
     boot["allow_weekend_entries"] = bool(
         cint(frappe.db.get_single_value("Timesheet Settings", "allow_weekend_entries"))
     )
+    boot["ai_staffing_shared_project"] = get_shared_project()
     boot.update(get_whats_new_boot(frappe.session.user))
     boot_json = frappe.as_json(boot, indent=None, separators=(",", ":"))
 
@@ -86,6 +88,7 @@ def get_boot():
     boot["allow_weekend_entries"] = bool(
         cint(frappe.db.get_single_value("Timesheet Settings", "allow_weekend_entries"))
     )
+    boot["ai_staffing_shared_project"] = get_shared_project()
     boot.update(get_whats_new_boot(frappe.session.user))
     boot_json = frappe.as_json(boot, indent=None, separators=(",", ":"))
     boot_json = json.dumps(boot_json)

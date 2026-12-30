@@ -46,7 +46,7 @@ def approved_leave(start: date, end: date) -> list[dict[str, Any]]:
     )
 
 
-def allocations_overlapping(start: date, end: date, exclude_project: str) -> list[dict[str, Any]]:
+def allocations_overlapping(start: date, end: date, exclude_project: str | None) -> list[dict[str, Any]]:
     """Tentative and Confirmed both count as busy, except this deal's own project, so a
     retry doesn't see its own people as booked."""
     allocations = frappe.get_all(

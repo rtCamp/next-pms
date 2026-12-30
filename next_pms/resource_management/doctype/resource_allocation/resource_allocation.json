@@ -12,6 +12,7 @@
   "is_billable",
   "is_ai_created",
   "ai_allocation_reason",
+  "ai_staffing_request",
   "recurrence_id",
   "column_break_wngn",
   "project",
@@ -158,6 +159,16 @@
    "label": "AI Allocation Reason"
   },
   {
+   "depends_on": "ai_staffing_request",
+   "description": "The deal this allocation was held for in the shared project.",
+   "fieldname": "ai_staffing_request",
+   "fieldtype": "Link",
+   "label": "AI Staffing Request",
+   "options": "AI Staffing Request",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
    "fetch_from": "project.project_name",
    "fieldname": "project_name",
    "fieldtype": "Data",
@@ -217,7 +228,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-19 12:00:00.000000",
+ "modified": "2026-12-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Resource Management",
  "name": "Resource Allocation",

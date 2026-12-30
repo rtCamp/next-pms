@@ -80,6 +80,7 @@ const hasDetails = computed(() =>
           v-for="gap in project.staffingGaps"
           :key="gap.role"
           icon="lucide-user-x"
+          wrap
         >
           {{ gap.role }} · {{ gap.filled }} of {{ gap.needed }} filled
         </GanttCardDetail>
