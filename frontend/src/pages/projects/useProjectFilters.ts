@@ -1,6 +1,7 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import type { FilterCondition } from "@/components/Filter";
+import type { ListTableSearchOperator } from "@/components/ListTable";
 import type { SortOrder, SortState } from "@/components/SortSelector";
 import { useQueryPatch } from "@/composables/useQueryPatch";
 import { parseJSONArrayParam, queryString } from "@/utils/query";
@@ -10,6 +11,16 @@ import {
   MONETARY_SORT_FIELDS,
 } from "./constants";
 import type { ProjectListFilters, ProjectStatus, RagStatus } from "./types";
+
+const CLEARABLE_FILTER_PARAMS = [
+  "search",
+  "searchOp",
+  "rag",
+  "phase",
+  "status",
+  "advanced",
+  "currency",
+];
 
 /** The site's default currency, which the filters start with. */
 export function defaultCurrency(): string {
@@ -27,6 +38,8 @@ export function useProjectFilters() {
 
   const filters = computed<ProjectListFilters>(() => ({
     search: queryString(route.query.search),
+    searchOperator:
+      queryString(route.query.searchOp) === "equals" ? "equals" : "like",
     // Older links wrote `rag` through encodeURI, so read it back the same way.
     ragStatus: parseJSONArrayParam<RagStatus>(
       queryString(route.query.rag),
@@ -48,6 +61,10 @@ export function useProjectFilters() {
 
   function setSearch(search: string) {
     patchQuery({ search });
+  }
+
+  function setSearchOperator(operator: ListTableSearchOperator) {
+    patchQuery({ searchOp: operator === "equals" ? operator : "" });
   }
 
   function setRagStatus(ragStatus: RagStatus[]) {
@@ -82,14 +99,38 @@ export function useProjectFilters() {
     patchQuery({ sortField: next?.field, sortOrder: next?.order });
   }
 
+  /** Puts every filter back as it was before any changes (the view switch uses it). */
   function resetFilters() {
     patchQuery(Object.fromEntries(FILTER_PARAM_KEYS.map((key) => [key, ""])));
   }
+
+  /**
+   * As CRM's Filter ✕: empties the quick filters, the currency and the Filter rows, and
+   * keeps the sort unless it's on an amount, which needs a currency.
+   */
+  function clearFilters() {
+    const dropSort = MONETARY_SORT_FIELDS.includes(sort.value.field);
+    patchQuery({
+      ...Object.fromEntries(CLEARABLE_FILTER_PARAMS.map((key) => [key, ""])),
+      ...(dropSort ? { sortField: "", sortOrder: "" } : {}),
+    });
+  }
+
+  /** What the Filter button counts besides its rows; any currency counts. */
+  const quickFilterCount = computed(
+    () =>
+      Number(filters.value.search !== "") +
+      Number(filters.value.ragStatus.length > 0) +
+      Number(filters.value.phase !== "") +
+      Number(filters.value.status !== "") +
+      Number(filters.value.currency !== ""),
+  );
 
   return {
     filters,
     sort,
     setSearch,
+    setSearchOperator,
     setRagStatus,
     setPhase,
     setStatus,
@@ -97,5 +138,7 @@ export function useProjectFilters() {
     setAdvanced,
     setSort,
     resetFilters,
+    clearFilters,
+    quickFilterCount,
   };
 }

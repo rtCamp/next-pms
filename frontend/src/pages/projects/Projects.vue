@@ -57,7 +57,7 @@ function refresh() {
     </ProjectsHeader>
     <ProjectFilters :kanban="views.isKanban">
       <template #actions>
-        <ViewChanges />
+        <ViewChanges :divider="!views.isKanban" />
       </template>
     </ProjectFilters>
     <ProjectKanban

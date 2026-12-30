@@ -1,4 +1,8 @@
 import type { FilterCondition } from "@/components/Filter";
+import type {
+  ListTableColumn,
+  ListTableSearchOperator,
+} from "@/components/ListTable";
 
 export type RagStatus = "red" | "amber" | "green";
 
@@ -6,6 +10,7 @@ export type ProjectStatus = "Open" | "Completed" | "Cancelled";
 
 export interface ProjectListFilters {
   search: string;
+  searchOperator: ListTableSearchOperator;
   ragStatus: RagStatus[];
   /** A Project Phase name, or `""` for all phases. */
   phase: string;
@@ -14,13 +19,8 @@ export interface ProjectListFilters {
   currency: string;
 }
 
-export interface ProjectListColumn {
-  key: string;
-  label: string;
-  /** CSS width of the column, e.g. `"240px"`. */
-  width: string;
-  sortField?: string;
-  /** Left out of the default layout; users add it back with the column selector. */
+export interface ProjectListColumn extends ListTableColumn {
+  /** Left out of the default layout; users add it back from Columns. */
   defaultHidden?: boolean;
 }
 

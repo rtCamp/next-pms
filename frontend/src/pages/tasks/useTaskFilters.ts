@@ -1,7 +1,11 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import type { FilterCondition } from "@/components/Filter";
-import type { SortOrder, SortState } from "@/components/SortSelector";
+import type {
+  ListTableSearchOperator,
+  ListTableSort,
+  ListTableSortOrder,
+} from "@/components/ListTable";
 import { useQueryPatch } from "@/composables/useQueryPatch";
 import { parseJSONArrayParam, queryString } from "@/utils/query";
 import { DEFAULT_TASK_SORT } from "./constants";
@@ -9,6 +13,7 @@ import type { TaskListFilters, TaskListStatus } from "./types";
 
 const FILTER_PARAMS = [
   "search",
+  "searchOp",
   "project",
   "projectLabel",
   "status",
@@ -25,6 +30,8 @@ export function useTaskFilters() {
 
   const filters = computed<TaskListFilters>(() => ({
     search: queryString(route.query.search),
+    searchOperator:
+      queryString(route.query.searchOp) === "equals" ? "equals" : "like",
     project: queryString(route.query.project),
     projectLabel: queryString(route.query.projectLabel),
     // Older links wrote `status` through encodeURI, so read it back the same way.
@@ -37,14 +44,18 @@ export function useTaskFilters() {
     ),
   }));
 
-  const sort = computed<SortState>(() => ({
+  const sort = computed<ListTableSort>(() => ({
     field: queryString(route.query.sortField) || DEFAULT_TASK_SORT.field,
     order: (queryString(route.query.sortOrder) ||
-      DEFAULT_TASK_SORT.order) as SortOrder,
+      DEFAULT_TASK_SORT.order) as ListTableSortOrder,
   }));
 
   function setSearch(search: string) {
     patchQuery({ search });
+  }
+
+  function setSearchOperator(operator: ListTableSearchOperator) {
+    patchQuery({ searchOp: operator === "equals" ? operator : "" });
   }
 
   function setProject(project: string, label?: string) {
@@ -61,10 +72,11 @@ export function useTaskFilters() {
     patchQuery({ advanced: advanced.length ? JSON.stringify(advanced) : "" });
   }
 
-  function setSort(next: SortState | null) {
+  function setSort(next: ListTableSort | null) {
     patchQuery({ sortField: next?.field, sortOrder: next?.order });
   }
 
+  /** As CRM's Filter ✕: empties the quick filters and the Filter rows; the sort stays. */
   function resetFilters() {
     patchQuery(Object.fromEntries(FILTER_PARAMS.map((key) => [key, ""])));
   }
@@ -73,6 +85,7 @@ export function useTaskFilters() {
     filters,
     sort,
     setSearch,
+    setSearchOperator,
     setProject,
     setStatus,
     setAdvanced,

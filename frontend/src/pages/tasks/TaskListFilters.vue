@@ -1,18 +1,23 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Combobox, MultiSelect, TextInput } from "frappe-ui";
-import { ColumnSelector } from "@/components/ColumnSelector";
+import { Combobox, MultiSelect } from "frappe-ui";
 import { Filter, type FilterField } from "@/components/Filter";
-import { SortSelector } from "@/components/SortSelector";
+import {
+  ListTableMore,
+  ListTableSearch,
+  type ListTableSort,
+} from "@/components/ListTable";
+import { WidestOption } from "@/components/WidestOption";
 import { useDebouncedSearch } from "@/composables/useDebouncedSearch";
 import { useDoctypeLinkLookup } from "@/composables/useDoctypeLinkLookup";
 import {
+  DEFAULT_TASK_SORT,
   TASK_PRIORITY_OPTIONS,
-  TASK_SORTABLE_FIELDS,
+  TASK_SORT_FIELDS,
   TASK_STATUS_OPTIONS,
 } from "./constants";
 import type { TaskListStatus } from "./types";
-import { AVAILABLE_TASK_COLUMNS, useTaskColumns } from "./useTaskColumns";
+import { useTaskColumns } from "./useTaskColumns";
 import { useTaskFilters } from "./useTaskFilters";
 
 const EQUALITY_OPERATORS = [
@@ -41,39 +46,51 @@ const FILTER_FIELDS: FilterField[] = [
   { name: "exp_end_date", label: "Due date", type: "daterange" },
 ];
 
-const SORT_FIELDS = TASK_SORTABLE_FIELDS.map(({ field, label }) => ({
-  field,
-  label,
-}));
+const SORT_FIELDS = [...TASK_SORT_FIELDS];
 
 const {
   filters,
   sort,
   setSearch,
+  setSearchOperator,
   setProject,
   setStatus,
   setAdvanced,
   setSort,
   resetFilters,
 } = useTaskFilters();
-const { selectedColumns, isDefault, reset: resetColumns } = useTaskColumns();
+const columns = useTaskColumns();
 
 const search = useDebouncedSearch(() => filters.value.search, setSearch);
+const searchOperator = computed({
+  get: () => filters.value.searchOperator,
+  set: setSearchOperator,
+});
+
+// Empties the box first, so a search still waiting to commit isn't committed after the clear.
+function clearAll() {
+  search.value = "";
+  resetFilters();
+}
 
 const status = computed({
   get: () => filters.value.status,
   set: (value: (string | number)[]) => setStatus(value as TaskListStatus[]),
 });
+// MultiSelect sizes itself for its placeholder and "N selected" already; these are the single picks.
+const statusSizerValues = [
+  [],
+  ...TASK_STATUS_OPTIONS.map(({ value }) => [value]),
+];
 
 const advanced = computed({
   get: () => filters.value.advanced,
   set: setAdvanced,
 });
 
-const sortModel = computed({
-  get: () => (sort.value.field ? sort.value : null),
-  set: setSort,
-});
+const sortModel = computed<ListTableSort | null>(() =>
+  sort.value.field ? sort.value : null,
+);
 
 const selectedProjectLabel = computed(() =>
   filters.value.project
@@ -115,6 +132,9 @@ const project = computed({
   },
 });
 
+// The box fits the placeholder or the picked project, whichever is wider.
+const projectSizerValues = computed(() => [null, project.value]);
+
 // Search, project and status live outside the Filter panel but count towards its
 // "Clear all".
 const externalFilterCount = computed(
@@ -126,47 +146,69 @@ const externalFilterCount = computed(
 </script>
 
 <template>
-  <div class="flex flex-wrap justify-between gap-2 px-5 py-3.5">
-    <div class="flex gap-2">
-      <TextInput
+  <div class="flex items-start justify-between gap-2 px-5 pt-3 pb-2">
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+      <ListTableSearch
         v-model="search"
-        class="w-44 shrink-0"
-        size="sm"
-        placeholder="Search task"
-        aria-label="Search task"
+        v-model:operator="searchOperator"
+        label="Subject"
       />
-      <Combobox
-        v-model="project"
-        v-model:query="projectQuery"
-        class="w-44 shrink-0"
-        :options="projectOptions"
-        :loading="projectLookup.loading"
-        :filterable="false"
-        placeholder="Project"
-        aria-label="Project"
-      />
-      <MultiSelect
-        v-model="status"
-        class="w-44 shrink-0"
-        :options="TASK_STATUS_OPTIONS"
-        placeholder="Status"
-        aria-label="Status"
-      />
+      <WidestOption :values="projectSizerValues">
+        <Combobox
+          v-model="project"
+          v-model:query="projectQuery"
+          class="w-full"
+          :options="projectOptions"
+          :loading="projectLookup.loading"
+          :filterable="false"
+          placeholder="Project"
+          aria-label="Project"
+        />
+        <template #sizer="{ value }">
+          <Combobox
+            :model-value="value"
+            :options="projectOptions"
+            placeholder="Project"
+            aria-label="Project"
+          />
+        </template>
+      </WidestOption>
+      <WidestOption :values="statusSizerValues">
+        <MultiSelect
+          v-model="status"
+          class="w-full"
+          :options="TASK_STATUS_OPTIONS"
+          placeholder="Status"
+          aria-label="Status"
+        />
+        <template #sizer="{ value }">
+          <MultiSelect
+            :model-value="value"
+            :options="TASK_STATUS_OPTIONS"
+            placeholder="Status"
+            aria-label="Status"
+          />
+        </template>
+      </WidestOption>
     </div>
-    <div class="flex gap-2">
-      <ColumnSelector
-        v-model="selectedColumns"
-        :available-columns="AVAILABLE_TASK_COLUMNS"
-        :resettable="!isDefault"
-        @reset="resetColumns"
-      />
-      <SortSelector v-model="sortModel" :fields="SORT_FIELDS" />
+    <div class="flex shrink-0 items-center gap-2">
       <Filter
         v-model="advanced"
         :fields="FILTER_FIELDS"
         align="end"
         :external-filter-count="externalFilterCount"
-        @clear-all="resetFilters"
+        @clear-all="clearAll"
+      />
+      <ListTableMore
+        :columns="columns.columnOptions.value"
+        :columns-resettable="!columns.isDefault.value"
+        :sort-fields="SORT_FIELDS"
+        :sort="sortModel"
+        :default-sort="DEFAULT_TASK_SORT"
+        @toggle-column="columns.toggle"
+        @reorder-column="columns.reorder"
+        @reset-columns="columns.reset"
+        @update:sort="setSort"
       />
     </div>
   </div>

@@ -42,10 +42,15 @@ function createTaskList() {
   // GET params go through URLSearchParams, so lists are sent as JSON strings; the
   // endpoint json-decodes them.
   const queryParams = computed<TaskListParams>(() => {
+    const { search, searchOperator } = filters.value;
     const advanced = buildFilterConditions(filters.value.advanced);
+    // An exact match goes in as a filter; `search` is always a partial match.
+    if (search && searchOperator === "equals") {
+      advanced.push(["subject", "=", search]);
+    }
     const { field, order } = sort.value;
     return {
-      search: filters.value.search || undefined,
+      search: search && searchOperator === "like" ? search : undefined,
       projects: filters.value.project
         ? JSON.stringify([filters.value.project])
         : undefined,

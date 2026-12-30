@@ -5,6 +5,9 @@ import type { ProjectListFilters } from "./types";
 /** The page's filters as Frappe filters on Project. */
 export function buildProjectFilters(filters: ProjectListFilters): unknown[][] {
   return [
+    ...(filters.search && filters.searchOperator === "equals"
+      ? [["project_name", "=", filters.search]]
+      : []),
     ...(filters.ragStatus.length
       ? [["custom_project_rag_status", "in", filters.ragStatus.join(",")]]
       : []),

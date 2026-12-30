@@ -1,78 +1,72 @@
 import { computed } from "vue";
-import { useRoute } from "vue-router";
-import type { SelectorColumn } from "@/components/ColumnSelector";
-import { useQueryPatch } from "@/composables/useQueryPatch";
-import { parseColumnKeys, queryString } from "@/utils/query";
+import type {
+  ListTableColumn,
+  ListTableColumnOption,
+} from "@/components/ListTable";
+import { useColumnLayout } from "@/composables/useColumnLayout";
 import {
-  TASK_ACTION_COLUMNS,
-  TASK_COLUMN_PARAM,
+  DEFAULT_PINNED_TASK_COLUMNS,
+  MAX_PINNED_TASK_COLUMNS,
+  TASK_ACTIONS_COLUMN,
+  TASK_LAYOUT_PARAMS,
   TASK_LIST_COLUMNS,
 } from "./constants";
-import type { TaskListColumn } from "./types";
+import { TASK_LIST_HELP } from "./help";
 
-type DataColumn = (typeof TASK_LIST_COLUMNS)[number];
+const KEYS = TASK_LIST_COLUMNS.map((column) => column.key);
 
-const DEFAULT_ORDER: string[] = TASK_LIST_COLUMNS.map((column) => column.key);
-const COLUMN_BY_KEY = new Map<string, DataColumn>(
-  TASK_LIST_COLUMNS.map((column) => [column.key, column]),
+const COLUMN_BY_KEY = new Map<string, ListTableColumn>(
+  TASK_LIST_COLUMNS.map((column) => [
+    column.key,
+    column.key === "status"
+      ? { ...column, help: TASK_LIST_HELP.status }
+      : column,
+  ]),
 );
-const KNOWN_KEYS: ReadonlySet<string> = new Set(COLUMN_BY_KEY.keys());
-
-/** Every data column, in the shape the column selector offers. */
-export const AVAILABLE_TASK_COLUMNS: SelectorColumn[] = TASK_LIST_COLUMNS.map(
-  ({ key, label }) => ({ value: key, label }),
-);
-
-function isDefaultOrder(order: string[]) {
-  return (
-    order.length === DEFAULT_ORDER.length &&
-    order.every((key, index) => key === DEFAULT_ORDER[index])
-  );
-}
 
 /**
- * Which data columns the task list shows, and in what order, kept in the `columnOrder`
- * query param. The action columns always come last.
+ * Which data columns the task list shows, in what order, which are pinned and their
+ * dragged widths, kept in the `columnOrder`, `pinned` and `widths` query params. The
+ * row controls always come last.
  */
 export function useTaskColumns() {
-  const route = useRoute();
-  const patchQuery = useQueryPatch();
-
-  const order = computed(() => {
-    const keys = parseColumnKeys(
-      queryString(route.query[TASK_COLUMN_PARAM]),
-      KNOWN_KEYS,
-    );
-    return keys.length > 0 ? keys : DEFAULT_ORDER;
+  const layout = useColumnLayout({
+    keys: KEYS,
+    defaultOrder: KEYS,
+    defaultPinned: DEFAULT_PINNED_TASK_COLUMNS,
+    maxPinned: MAX_PINNED_TASK_COLUMNS,
+    params: TASK_LAYOUT_PARAMS,
   });
 
-  const dataColumns = computed(() =>
-    order.value.flatMap((key) => COLUMN_BY_KEY.get(key) ?? []),
-  );
-
-  const columns = computed<TaskListColumn[]>(() => [
-    ...dataColumns.value,
-    ...TASK_ACTION_COLUMNS,
+  const columns = computed<ListTableColumn[]>(() => [
+    ...layout.keys.value.flatMap((key) => COLUMN_BY_KEY.get(key) ?? []),
+    TASK_ACTIONS_COLUMN,
   ]);
 
-  /** The shown data columns, for the column selector's v-model. */
-  const selectedColumns = computed<SelectorColumn[]>({
-    get: () =>
-      dataColumns.value.map(({ key, label }) => ({ value: key, label })),
-    set: (next) => setColumns(next.map((column) => column.value)),
+  /** Shown columns in display order, then the hidden ones, for More → Columns. */
+  const columnOptions = computed<ListTableColumnOption[]>(() => {
+    const shown = new Set(layout.keys.value);
+    const pinned = new Set(layout.pinned.value);
+    return [
+      ...layout.keys.value,
+      ...KEYS.filter((key) => !shown.has(key)),
+    ].flatMap((key) => {
+      const column = COLUMN_BY_KEY.get(key);
+      if (!column) return [];
+      return {
+        key,
+        label: column.label,
+        shown: shown.has(key),
+        pinned: pinned.has(key),
+        required: column.required,
+      };
+    });
   });
 
-  const isDefault = computed(() => isDefaultOrder(order.value));
-
-  function setColumns(nextOrder: string[]) {
-    patchQuery({
-      [TASK_COLUMN_PARAM]: isDefaultOrder(nextOrder) ? "" : nextOrder.join(","),
-    });
+  function toggle(key: string) {
+    if (layout.order.value.includes(key)) layout.hide(key);
+    else layout.show(key);
   }
 
-  function reset() {
-    setColumns(DEFAULT_ORDER);
-  }
-
-  return { columns, selectedColumns, isDefault, setColumns, reset };
+  return { ...layout, columns, columnOptions, toggle };
 }

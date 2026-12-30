@@ -117,12 +117,14 @@ function isSaved(view?: ProjectView) {
     <template #default>
       <button
         type="button"
-        class="flex min-w-0 items-center gap-1 rounded-4 px-0.5 py-1 text-lg-medium text-ink-gray-9"
-        :aria-label="`View: ${views.activeView?.label ?? ''}`"
+        class="flex h-7 min-w-0 items-center gap-1 rounded-4 pr-1.5 pl-1 text-lg-medium whitespace-nowrap text-ink-gray-9 hover:bg-surface-gray-2 focus-visible:ring focus-visible:ring-outline-gray-3 focus-visible:outline-none aria-expanded:bg-surface-gray-2"
+        :aria-label="`Switch view, current view: ${views.activeView?.label ?? ''}`"
       >
-        <ViewIcon :icon="views.activeView?.icon" />
         <span class="truncate">{{ views.activeView?.label }}</span>
-        <span class="lucide-chevron-down size-4 shrink-0" aria-hidden="true" />
+        <span
+          class="lucide-chevron-down size-4 shrink-0 text-ink-gray-5"
+          aria-hidden="true"
+        />
       </button>
     </template>
     <template #item-prefix="{ item }">

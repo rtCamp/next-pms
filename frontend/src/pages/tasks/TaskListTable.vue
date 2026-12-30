@@ -1,26 +1,20 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { computed } from "vue";
 import { Button, dayjs, dialog, Dropdown, Spinner } from "frappe-ui";
 import {
-  List,
-  ListCell,
-  ListHeader,
-  ListHeaderCell,
-  ListHeaderCellSort,
-  ListRow,
-  ListRows,
-} from "frappe-ui/list";
-import { InfoHoverCard, type FieldHelp } from "@/components/InfoHoverCard";
+  flipSort,
+  ListTable,
+  type ListTableColumn,
+  type ListTableSortOrder,
+} from "@/components/ListTable";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
 import { TaskStatus, type TaskStatusValue } from "@/components/TaskStatus";
-import { useInfiniteScroll } from "@/composables/useInfiniteScroll";
 import { useSession } from "@/session";
 import { formatHours } from "@/utils/format";
 import AddTimeCell from "./cells/AddTimeCell.vue";
 import LikeCell from "./cells/LikeCell.vue";
 import SubjectCell from "./cells/SubjectCell.vue";
-import { TASK_PRIORITIES, TASK_SORTABLE_FIELDS } from "./constants";
-import { TASK_LIST_HELP } from "./help";
+import { MAX_PINNED_TASK_COLUMNS, TASK_PRIORITIES } from "./constants";
 import type { TaskListItem, TaskPriority } from "./types";
 import { useTaskColumns } from "./useTaskColumns";
 import { useTaskFilters } from "./useTaskFilters";
@@ -32,41 +26,26 @@ const emit = defineEmits<{
   addTime: [task: TaskListItem];
 }>();
 
-const ACTION_COLUMN_LABELS: Record<string, string> = {
-  add_time: "Add time",
-  like: "Star",
-  actions: "Actions",
-};
-
-const COLUMN_HELP: Partial<Record<string, FieldHelp>> = {
-  status: TASK_LIST_HELP.status,
-};
-
-const SORT_FIELD_BY_COLUMN = new Map<string, string>(
-  TASK_SORTABLE_FIELDS.map(({ column, field }) => [column, field]),
-);
-
 const taskList = useTaskList();
 const session = useSession();
-const { columns } = useTaskColumns();
-const { sort, setSort } = useTaskFilters();
+const layout = useTaskColumns();
+const { filters, sort, setSort, resetFilters } = useTaskFilters();
 
-const columnWidths = computed(() =>
-  columns.value.map((column) => column.width),
+const isFiltered = computed(
+  () =>
+    filters.value.search !== "" ||
+    filters.value.project !== "" ||
+    filters.value.status.length > 0 ||
+    filters.value.advanced.length > 0,
 );
 
-function sortDirection(column: string) {
-  const field = SORT_FIELD_BY_COLUMN.get(column);
-  return field && sort.value.field === field ? sort.value.order : null;
+// A new column starts descending and a second click flips it, as the app always has.
+function onSortClick(column: ListTableColumn) {
+  if (column.sortField) setSort(flipSort(sort.value, column.sortField));
 }
 
-// Same field flips the order; a new field starts descending.
-function sortBy(column: string) {
-  const field = SORT_FIELD_BY_COLUMN.get(column);
-  if (!field) return;
-  const order =
-    sort.value.field === field && sort.value.order === "desc" ? "asc" : "desc";
-  setSort({ field, order });
+function onSetSort(field: string, order: ListTableSortOrder | null) {
+  setSort(order ? { field, order } : null);
 }
 
 function emptyAsNA(value: string | null | undefined) {
@@ -95,25 +74,24 @@ function confirmDelete(task: TaskListItem) {
 }
 
 function rowActions(task: TaskListItem) {
-  const edit = { label: "Edit", onClick: () => emit("editTask", task) };
+  const edit = {
+    label: "Edit",
+    icon: "lucide-pencil",
+    onClick: () => emit("editTask", task),
+  };
   if (!canDelete(task)) return [edit];
   return [
     edit,
     {
       label: "Delete",
+      icon: "lucide-trash-2",
       theme: "red" as const,
       onClick: () => confirmDelete(task),
     },
   ];
 }
 
-useInfiniteScroll({
-  root: useTemplateRef("scroller"),
-  sentinel: useTemplateRef("sentinel"),
-  count: () => taskList.rows.length,
-  canLoad: () => taskList.canLoadMore,
-  load: () => taskList.loadMore(),
-});
+const rowKey = (task: TaskListItem) => task.name;
 </script>
 
 <template>
@@ -124,141 +102,108 @@ useInfiniteScroll({
     <Spinner class="size-6" />
   </div>
   <LoadingOverlay v-else :active="taskList.isFilterRequest">
-    <!-- The header stays put and only the rows scroll; both scroll sideways together
-         when the columns are wider than the page. -->
-    <div class="flex min-h-0 flex-1 flex-col overflow-x-auto px-5">
-      <!-- 8px row inset; rows and header step by 41px and 45px because the 1px
-           dividers take up space. -->
-      <List
-        :columns="columnWidths"
-        :row-height="41"
-        aria-label="Tasks"
-        class="flex min-h-0 w-max min-w-full flex-1 flex-col list-row-px-2"
+    <div class="flex min-h-0 flex-1 flex-col">
+      <ListTable
+        :columns="layout.columns.value"
+        :pinned-count="layout.pinned.value.length"
+        :max-pinned="MAX_PINNED_TASK_COLUMNS"
+        :widths="layout.widths.value"
+        :sort="sort"
+        :rows="taskList.rows"
+        :row-key="rowKey"
+        label="Tasks"
+        :can-load-more="taskList.canLoadMore"
+        :loading-more="taskList.isNextPageLoading"
+        @sort-click="onSortClick"
+        @set-sort="onSetSort"
+        @toggle-pin="layout.togglePin"
+        @move="layout.move"
+        @hide="layout.hide"
+        @resize="layout.resize"
+        @reorder="layout.reorder"
+        @load-more="taskList.loadMore()"
       >
-        <ListHeader class="data-[slot=list-header]:h-[45px]">
-          <template v-for="column in columns" :key="column.key">
-            <!-- frappe-ui's sort cell is one button, so the card sits beside it. -->
-            <div
-              v-if="COLUMN_HELP[column.key]"
-              class="flex min-w-0 items-center gap-2"
-            >
-              <ListHeaderCellSort
-                :direction="sortDirection(column.key)"
-                @click="sortBy(column.key)"
-              >
-                {{ column.label }}
-              </ListHeaderCellSort>
-              <InfoHoverCard :help="COLUMN_HELP[column.key]!" />
-            </div>
-            <ListHeaderCellSort
-              v-else-if="SORT_FIELD_BY_COLUMN.has(column.key)"
-              :direction="sortDirection(column.key)"
-              @click="sortBy(column.key)"
-            >
-              {{ column.label }}
-            </ListHeaderCellSort>
-            <ListHeaderCell v-else>
-              <span class="sr-only">{{
-                ACTION_COLUMN_LABELS[column.key]
-              }}</span>
-            </ListHeaderCell>
-          </template>
-        </ListHeader>
-
-        <div ref="scroller" class="min-h-0 flex-1 overflow-y-auto">
-          <p
-            v-if="!taskList.isFilterRequest && taskList.rows.length === 0"
-            class="py-6 text-center text-base text-ink-gray-5"
+        <template #cell="{ row, column }">
+          <SubjectCell
+            v-if="column.key === 'subject'"
+            :subject="row.subject"
+            @open="emit('openTask', row.name)"
+          />
+          <span
+            v-else-if="column.key === 'project_name'"
+            class="block truncate text-base text-ink-gray-7"
           >
+            {{ emptyAsNA(row.project_name) }}
+          </span>
+          <div
+            v-else-if="column.key === 'status'"
+            class="flex min-w-0 items-center gap-2 text-base text-ink-gray-7"
+          >
+            <TaskStatus :status="row.status as TaskStatusValue" />
+            <span class="truncate">{{ row.status }}</span>
+          </div>
+          <span
+            v-else-if="column.key === 'expected_time'"
+            class="block truncate text-base text-ink-gray-7 tabular-nums"
+          >
+            {{ formatHours(row.expected_time) }}
+          </span>
+          <span
+            v-else-if="column.key === 'priority'"
+            class="block truncate text-base text-ink-gray-7"
+          >
+            {{ priorityLabel(row.priority) }}
+          </span>
+          <template v-else-if="column.key === 'exp_end_date'">
+            <span
+              v-if="formatDueDate(row.exp_end_date)"
+              class="inline-flex min-w-0 items-center gap-1.5 text-base text-ink-gray-7"
+            >
+              <span
+                class="lucide-calendar-clock size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span class="truncate">{{
+                formatDueDate(row.exp_end_date)
+              }}</span>
+            </span>
+            <span v-else class="block text-base text-ink-gray-5">N/A</span>
+          </template>
+          <div
+            v-else-if="column.key === 'actions'"
+            class="flex items-center justify-end gap-3 pl-2"
+          >
+            <AddTimeCell @add-time="emit('addTime', row)" />
+            <LikeCell
+              :name="row.name"
+              :liked-by="row._liked_by"
+              @toggled="taskList.refresh()"
+            />
+            <Dropdown :options="rowActions(row)" align="end">
+              <Button
+                variant="ghost"
+                size="sm"
+                icon="lucide-ellipsis"
+                aria-label="Task actions"
+              />
+            </Dropdown>
+          </div>
+        </template>
+        <template v-if="!taskList.isFilterRequest" #empty>
+          <div
+            v-if="isFiltered"
+            class="flex flex-col items-center gap-3 py-10 text-center"
+          >
+            <p class="text-base text-ink-gray-5">
+              No tasks match these filters
+            </p>
+            <Button label="Clear filters" @click="resetFilters" />
+          </div>
+          <p v-else class="py-10 text-center text-base text-ink-gray-5">
             No tasks found.
           </p>
-          <ListRows v-else v-slot="{ item }" :items="taskList.rows">
-            <ListRow>
-              <ListCell
-                v-for="column in columns"
-                :key="column.key"
-                class="min-w-0"
-              >
-                <SubjectCell
-                  v-if="column.key === 'subject'"
-                  :subject="item.subject"
-                  @open="emit('openTask', item.name)"
-                />
-                <span
-                  v-else-if="column.key === 'project_name'"
-                  class="block truncate text-base text-ink-gray-6"
-                >
-                  {{ emptyAsNA(item.project_name) }}
-                </span>
-                <div
-                  v-else-if="column.key === 'status'"
-                  class="flex min-w-0 items-center gap-2 text-base text-ink-gray-6"
-                >
-                  <TaskStatus :status="item.status as TaskStatusValue" />
-                  <span class="truncate">{{ item.status }}</span>
-                </div>
-                <span
-                  v-else-if="column.key === 'expected_time'"
-                  class="block truncate text-base text-ink-gray-6"
-                >
-                  {{ formatHours(item.expected_time) }}
-                </span>
-                <span
-                  v-else-if="column.key === 'priority'"
-                  class="block truncate text-base text-ink-gray-6"
-                >
-                  {{ priorityLabel(item.priority) }}
-                </span>
-                <template v-else-if="column.key === 'exp_end_date'">
-                  <span
-                    v-if="formatDueDate(item.exp_end_date)"
-                    class="inline-flex min-w-0 items-center gap-1.5 text-base text-ink-gray-6"
-                  >
-                    <span
-                      class="lucide-calendar-clock size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span class="truncate">{{
-                      formatDueDate(item.exp_end_date)
-                    }}</span>
-                  </span>
-                  <span v-else class="block text-base text-ink-gray-6">
-                    N/A
-                  </span>
-                </template>
-                <AddTimeCell
-                  v-else-if="column.key === 'add_time'"
-                  @add-time="emit('addTime', item)"
-                />
-                <LikeCell
-                  v-else-if="column.key === 'like'"
-                  :name="item.name"
-                  :liked-by="item._liked_by"
-                  @toggled="taskList.refresh()"
-                />
-                <Dropdown
-                  v-else-if="column.key === 'actions'"
-                  :options="rowActions(item)"
-                  align="center"
-                >
-                  <Button
-                    variant="ghost"
-                    icon="lucide-ellipsis"
-                    aria-label="Task actions"
-                  />
-                </Dropdown>
-              </ListCell>
-            </ListRow>
-          </ListRows>
-          <div ref="sentinel" aria-hidden="true" />
-          <div
-            v-if="taskList.isNextPageLoading"
-            class="flex justify-center py-3"
-          >
-            <Spinner class="size-4" />
-          </div>
-        </div>
-      </List>
+        </template>
+      </ListTable>
     </div>
   </LoadingOverlay>
 </template>
