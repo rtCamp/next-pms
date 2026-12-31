@@ -3,6 +3,9 @@ import { scaleTimeout } from "../utils/timeouts";
 import { ProjectPage } from "./projectPage";
 import { pageHeader } from "./pageHeader";
 
+// The Health filter names each RAG status by what it means.
+const RAG_LABELS = { Red: "Off track", Amber: "At risk", Green: "On track" };
+
 /**
  * The Projects list's toolbar, columns, views and Kanban board, on top of the list
  * helpers ProjectPage already has.
@@ -44,10 +47,13 @@ export class ProjectsListPage extends ProjectPage {
     return (await this.projectOrder()).sort();
   }
 
+  /** Toggles RAG statuses ("Red", "Amber", "Green") in the Health filter. */
   async pickRag(values) {
     await this.ragPicker.click();
     for (const value of values) {
-      await this.page.getByRole("option", { name: value, exact: true }).click();
+      await this.page
+        .getByRole("option", { name: RAG_LABELS[value] ?? value, exact: true })
+        .click();
     }
     await this.page.keyboard.press("Escape");
   }

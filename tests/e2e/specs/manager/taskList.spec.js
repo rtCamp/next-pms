@@ -565,8 +565,7 @@ test.describe("Manager: Task list", () => {
       "4h",
       "High",
       dueDateText(dayOfThisMonth(20)),
-      "",
-      "",
+      // The row actions cell holds only icon buttons.
       "",
     ]);
     expect(task).toMatchObject({
