@@ -37,9 +37,9 @@ watch(
 
 <template>
   <SidebarSection
+    v-model:collapsed="sectionCollapsed"
     :label="sidebarCollapsed ? undefined : label"
     collapsible
-    v-model:collapsed="sectionCollapsed"
   >
     <div
       v-if="sidebarCollapsed"
