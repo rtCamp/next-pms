@@ -13,13 +13,14 @@ export class ProjectsListPage extends ProjectPage {
    */
   constructor(page) {
     super(page);
-    // frappe-ui's MultiSelect drops the aria-label; its trigger is the first listbox button.
-    this.ragPicker = page.locator('button[aria-haspopup="listbox"]').first();
-    // Phases and Status are single selects that show their choice in place of the label.
-    this.phaseSelect = page.getByRole("combobox", { name: "Phases" });
+    // The Health (RAG) MultiSelect's trigger. Exact, so the "About Project
+    // health" help button in the column header doesn't match.
+    this.ragPicker = page.getByRole("button", { name: "Health", exact: true });
+    // Phase and Status are single selects that show their choice in place of the label.
+    this.phaseSelect = page.getByRole("combobox", { name: "Phase" });
     this.statusSelect = page.getByRole("combobox", { name: "Status" });
-    // The breadcrumb's view button: "View: List view", "View: Kanban view" or a saved view's label.
-    this.viewMenu = page.getByRole("button", { name: /^View: / });
+    // The breadcrumb's view button: "Switch view, current view: List view", "... Kanban view" or a saved view's label.
+    this.viewMenu = page.getByRole("button", { name: /^Switch view/ });
     this.addProjectButton = pageHeader(page).getByRole("button", {
       name: "Add project",
       exact: true,
@@ -31,8 +32,10 @@ export class ProjectsListPage extends ProjectPage {
   async open(params = {}) {
     const query = new URLSearchParams({ view: "list", ...params });
     await gotoWithRetry(this.page, `/next-pms/projects?${query}`);
+    // The empty state renders under the table's header, so with no rows both match.
     await this.projectsTable
       .or(this.noResultsCell)
+      .first()
       .waitFor({ timeout: scaleTimeout(30000) });
   }
 
@@ -140,23 +143,16 @@ export class ProjectsListPage extends ProjectPage {
 
   /** The visible column headers, left to right. */
   async headers() {
-    return (await this.page.getByRole("columnheader").allInnerTexts()).map(
-      (label) => label.trim(),
-    );
+    return this.listMenu.headers();
   }
 
-  columnOptions(label) {
-    return this.page.getByRole("button", {
-      name: `${label} column options`,
-      exact: true,
-    });
+  /** Right-clicks a header and returns its "Pin column" item, unclicked. */
+  async pinColumnItem(label) {
+    return this.listMenu.headerMenuItem(label, "Pin column");
   }
 
   async pinColumn(label) {
-    await this.columnOptions(label).click();
-    const item = this.page.getByRole("menuitem", { name: "Pin column" });
-    await item.click();
-    return item;
+    await this.listMenu.headerAction(label, "Pin column");
   }
 
   sortState(label) {

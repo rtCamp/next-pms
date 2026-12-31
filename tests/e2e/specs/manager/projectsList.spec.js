@@ -47,12 +47,13 @@ test.describe("Manager: Projects list", () => {
     expect(starts).toContain("20");
   });
 
-  test("TC301: A search that matches no project shows 'No projects found.'", async () => {
+  test("TC301: A search that matches no project shows the empty state", async () => {
     allure.story("Projects");
     await list.open({ search: `${SEARCH} no such project` });
-    await expect(
-      list.page.getByText("No projects found.", { exact: true }),
-    ).toBeVisible();
+    // A search is a filter, so the empty state is the filtered one.
+    await expect(list.noResultsCell).toHaveText(
+      "No projects match these filters",
+    );
     await expect(list.projectListItems).toHaveCount(0);
   });
 
@@ -87,9 +88,7 @@ test.describe("Manager: Projects list", () => {
 
     await list.open({ search: GREEN });
     await list.choose(list.statusSelect, "Open");
-    await expect(
-      list.page.getByText("No projects found.", { exact: true }),
-    ).toBeVisible();
+    await expect(list.noResultsCell).toBeVisible();
     await list.open({ search: RED, status: "Open" });
     await expect.poll(() => list.names()).toEqual([RED]);
   });
@@ -164,7 +163,7 @@ test.describe("Manager: Projects list", () => {
     }
   });
 
-  test("TC308: The Columns menu hides and adds columns, and Reset to Default restores the layout", async () => {
+  test("TC308: The Columns panel hides and adds columns, and Reset columns restores the layout", async () => {
     allure.story("Projects");
     await list.open({ search: SEARCH });
     const defaults = await list.headers();
@@ -176,9 +175,7 @@ test.describe("Manager: Projects list", () => {
     await expect.poll(() => list.headers()).toContain("Project type");
     await expect(list.page).toHaveURL(/columnOrder=/);
 
-    await columns.open();
-    await columns.panel.getByText("Reset to Default", { exact: true }).click();
-    await columns.close();
+    await columns.reset();
     await expect.poll(() => list.headers()).toEqual(defaults);
   });
 
@@ -187,7 +184,8 @@ test.describe("Manager: Projects list", () => {
   }) => {
     allure.story("Projects");
     await list.open({ search: SEARCH });
-    for (const label of ["Phase", "Start date", "End date"]) {
+    // Project name is pinned by default, so two more reach the limit.
+    for (const label of ["Phase", "Start date"]) {
       await list.pinColumn(label);
     }
     await expect(page).toHaveURL(
@@ -195,8 +193,7 @@ test.describe("Manager: Projects list", () => {
     );
     const pinned = new URL(page.url()).searchParams.get("pinned");
 
-    await list.columnOptions("Client name").click();
-    const fourth = page.getByRole("menuitem", { name: "Pin column" });
+    const fourth = await list.pinColumnItem("End date");
     // Vue prints the limit under the disabled item instead of in a hover tooltip.
     await expect(fourth).toBeDisabled();
     await expect(fourth).toContainText("You can pin up to 3 columns");
@@ -205,26 +202,26 @@ test.describe("Manager: Projects list", () => {
     expect(new URL(page.url()).searchParams.get("pinned")).toBe(pinned);
   });
 
-  test("TC310: A column header sorts the list, a second click reverses it, and Clear sort returns to Last Updated On", async ({
+  test("TC310: A column header sorts the list, a second click reverses it, and Reset sort returns to Last Updated On", async ({
     page,
   }) => {
     allure.story("Projects");
     await list.open({ search: SEARCH });
-    await list.clickHeader("Project name");
-    await expect.poll(() => list.sortState("Project name")).toBe("descending");
-    await expect(page).toHaveURL(/sortOrder=desc/);
-    const descending = await list.projectOrder();
-    expect(descending).toEqual([...descending].sort().reverse());
-
+    // A header click sorts ascending first, then descending, then back to the default.
     await list.clickHeader("Project name");
     await expect.poll(() => list.sortState("Project name")).toBe("ascending");
+    await expect(page).toHaveURL(/sortOrder=asc/);
     const ascending = await list.projectOrder();
     expect(ascending).toEqual([...ascending].sort());
 
-    await list.openSortMenu();
-    await list.sortPanel.getByRole("button", { name: "Clear sort" }).click();
+    await list.clickHeader("Project name");
+    await expect.poll(() => list.sortState("Project name")).toBe("descending");
+    const descending = await list.projectOrder();
+    expect(descending).toEqual([...descending].sort().reverse());
+
+    await list.resetSort();
     await expect(page).not.toHaveURL(/sortField=/);
-    await expect(list.sortButton).toContainText("Last Updated On");
+    expect(await list.activeSort()).toBe("Last Updated On");
   });
 
   test("TC407: A column's options chevron shows only while its header is hovered or its menu is open", async ({

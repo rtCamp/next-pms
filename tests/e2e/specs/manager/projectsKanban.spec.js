@@ -185,9 +185,7 @@ test.describe("Manager: Projects Kanban and Add project", () => {
       ).toBeVisible();
       await list.open({ search: name });
       await expect.poll(() => list.names()).toEqual([name]);
-      await expect(await list.cell(name, "Client name")).toContainText(
-        "QA-USD",
-      );
+      await expect(await list.cell(name, "Client")).toContainText("QA-USD");
     } finally {
       for (const { name: id } of await getDocList("Project", [
         ["project_name", "=", name],
