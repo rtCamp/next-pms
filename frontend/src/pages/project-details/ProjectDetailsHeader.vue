@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Breadcrumbs, PageHeaderBase } from "frappe-ui";
+import { Breadcrumbs, PageHeader } from "frappe-ui";
 import { useProjectDetails } from "./useProjectDetails";
 
 const { projectId, doc } = useProjectDetails();
@@ -16,8 +16,8 @@ const items = computed(() => [
 </script>
 
 <template>
-  <PageHeaderBase class="z-10 border-b border-outline-gray-1 bg-surface-base">
-    <nav aria-label="Breadcrumb" class="flex h-14 items-center px-3 py-2">
+  <PageHeader>
+    <nav aria-label="Breadcrumb" class="flex min-w-0 items-center">
       <Breadcrumbs :items="items">
         <template #prefix="{ item }">
           <span
@@ -28,5 +28,5 @@ const items = computed(() => [
         </template>
       </Breadcrumbs>
     </nav>
-  </PageHeaderBase>
+  </PageHeader>
 </template>
