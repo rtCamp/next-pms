@@ -506,6 +506,35 @@ test.describe("Manager: Task list", () => {
     expect(requests).toEqual([]);
   });
 
+  test("TC426: Add Task with a negative expected time shows a message under the field and creates nothing", async ({
+    page,
+    jsonDir,
+  }) => {
+    allure.story("Task");
+    const { data, projectId } = await load(jsonDir, "TC426");
+    const requests = [];
+    page.on("request", (request) => {
+      if (request.url().includes("task.add_task")) requests.push(request);
+    });
+
+    await openProjectList(data, projectId);
+    await taskPage.openAddTask();
+    await taskPage.fillTask({
+      project: data.payloadCreateProject.project_name,
+      subject: data.subject,
+      hours: "-5",
+      description: data.description,
+    });
+    await taskPage.submitButton.click();
+
+    await expect(
+      taskPage.dialogMessage("Expected Time cannot be below 0."),
+    ).toBeVisible();
+    await expect(taskPage.taskDialog).toBeVisible();
+    expect(requests).toEqual([]);
+    expect(await findTask(data.subject)).toBeUndefined();
+  });
+
   test("TC181: Add Task saves a priority and a due date and shows them on the row, at the top of the list", async ({
     jsonDir,
   }) => {
