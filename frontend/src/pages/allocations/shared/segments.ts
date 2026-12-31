@@ -64,6 +64,7 @@ export function mapAllocation(record: AllocationRecord): Allocation {
     billable: Boolean(record.is_billable),
     tentative: record.status === "Tentative",
     isAiCreated: Boolean(record.is_ai_created),
+    inSharedProject: Boolean(record.in_shared_project),
     aiReason: record.ai_allocation_reason || undefined,
     note: record.note ?? undefined,
     override: record.override,

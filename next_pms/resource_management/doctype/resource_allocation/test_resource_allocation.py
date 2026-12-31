@@ -12,7 +12,7 @@ from next_pms.resource_management.api.allocation import AllocationPayload, delet
 from next_pms.resource_management.doctype.resource_allocation.resource_allocation import has_permission
 
 # All fixtures are created manually in setUpClass; skip the auto test-recordx.
-IGNORE_TEST_RECORD_DEPENDENCIES = ["Employee", "Project", "Customer", "Currency"]
+IGNORE_TEST_RECORD_DEPENDENCIES = ["Employee", "Project", "Customer", "Currency", "AI Staffing Request"]
 
 START_DATE = "2026-06-15"
 END_DATE = "2026-06-19"

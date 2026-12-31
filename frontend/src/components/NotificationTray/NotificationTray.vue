@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { Button, ScrollArea, Tooltip } from "frappe-ui";
+import { computed, h } from "vue";
+import {
+  Button,
+  dayjs,
+  Dropdown,
+  ScrollArea,
+  TabButtons,
+  Tooltip,
+} from "frappe-ui";
 import {
   DialogClose,
   DialogContent,
@@ -11,18 +18,37 @@ import {
   DialogTitle,
 } from "reka-ui";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
+import { CATEGORY_OPTIONS } from "./constants";
 import NotificationItem from "./NotificationItem.vue";
-import type { NotificationEntry, NotificationTrayProps } from "./types";
+import type {
+  NotificationCategory,
+  NotificationRow,
+  NotificationTab,
+  NotificationTrayProps,
+} from "./types";
+import { emptyState, groupNotifications } from "./utils";
 
 const props = withDefaults(defineProps<NotificationTrayProps>(), {
   open: false,
+  tab: "all",
+  category: "",
+  unreadCount: 0,
+  total: 0,
   offsetClass: "left-0",
 });
 
 const emit = defineEmits<{
   "update:open": [open: boolean];
+  "update:tab": [tab: NotificationTab];
+  "update:category": [category: NotificationCategory | ""];
   markAllRead: [];
-  notificationClick: [notification: NotificationEntry];
+  /** Open the row's page; covers every notification collapsed into it. */
+  open: [row: NotificationRow];
+  /** Mark the row read without opening it (a link opened in a new tab). */
+  markRead: [row: NotificationRow];
+  /** Mark the row read, or unread when it is read. */
+  toggleRead: [row: NotificationRow];
+  loadMore: [];
 }>();
 
 // Focusing the first button would open its "Mark all as read" tooltip on every open.
@@ -31,7 +57,49 @@ function focusPanel(event: Event) {
   (event.target as HTMLElement | null)?.focus();
 }
 
-const unread = computed(() => props.notifications.filter((n) => !n.read));
+const now = computed(() => props.now ?? dayjs().format());
+const groups = computed(() =>
+  groupNotifications(props.notifications, now.value),
+);
+const empty = computed(() => emptyState(props.tab, props.category));
+const hasMore = computed(
+  () =>
+    props.notifications.length > 0 && props.total > props.notifications.length,
+);
+
+const tabs = [
+  { value: "all", label: "All" },
+  { value: "unread", label: "Unread" },
+];
+
+const selectedCategory = computed(
+  () =>
+    CATEGORY_OPTIONS.find((option) => option.value === props.category) ??
+    CATEGORY_OPTIONS[0]!,
+);
+const categoryMenu = computed(() =>
+  CATEGORY_OPTIONS.map((option) => ({
+    label: option.label,
+    icon: option.icon,
+    selected: option.value === props.category,
+    onClick: () => emit("update:category", option.value),
+    slots:
+      option.value === props.category
+        ? {
+            suffix: () =>
+              h("span", {
+                class: "lucide-check size-4 text-ink-gray-7",
+                "aria-hidden": "true",
+              }),
+          }
+        : undefined,
+  })),
+);
+
+function showAll() {
+  emit("update:tab", "all");
+  emit("update:category", "");
+}
 
 const fade = {
   enterActiveClass: "transition-opacity duration-200 ease-out",
@@ -63,13 +131,13 @@ const fade = {
         >
           <div class="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
             <div class="flex min-w-0 items-center gap-1.5">
-              <DialogTitle class="text-sm font-medium text-ink-gray-8">
+              <DialogTitle class="text-base-medium text-ink-gray-8">
                 Notifications
               </DialogTitle>
               <InfoHoverCard v-if="help" :help="help" />
             </div>
             <DialogDescription class="sr-only">
-              Your unread notifications
+              Your notifications, newest first
             </DialogDescription>
             <div class="flex items-center gap-0.5">
               <Tooltip text="Mark all as read">
@@ -77,6 +145,7 @@ const fade = {
                   variant="ghost"
                   icon="lucide-check-check"
                   label="Mark all as read"
+                  :disabled="!unreadCount"
                   @click="emit('markAllRead')"
                 />
               </Tooltip>
@@ -90,31 +159,93 @@ const fade = {
             </div>
           </div>
 
+          <div class="flex items-center justify-between gap-2 px-4 pb-2">
+            <TabButtons
+              :options="tabs"
+              :model-value="tab"
+              aria-label="Show"
+              @update:model-value="
+                emit('update:tab', $event as NotificationTab)
+              "
+            >
+              <template #suffix="{ button }">
+                <span
+                  v-if="button.value === 'unread' && unreadCount"
+                  class="text-xs text-ink-gray-5"
+                >
+                  {{ unreadCount }}
+                </span>
+              </template>
+            </TabButtons>
+            <Dropdown
+              :options="categoryMenu"
+              align="end"
+              :button="{
+                label: selectedCategory.label,
+                iconLeft: selectedCategory.icon,
+                iconRight: 'lucide-chevron-down',
+                variant: 'subtle',
+              }"
+            />
+          </div>
+
           <ScrollArea class="min-h-0 flex-1">
-            <p
-              v-if="!unread.length"
-              class="px-4 py-10 text-center text-sm text-ink-gray-4"
+            <div
+              v-if="!loading && !groups.length"
+              class="flex flex-col items-center gap-2 px-6 pt-18 text-center"
             >
-              {{
-                notifications.length
-                  ? "No unread notifications."
-                  : "No notifications yet."
-              }}
-            </p>
-            <ul
-              v-else
-              class="flex flex-col p-2"
-              aria-label="Unread notifications"
+              <span
+                class="flex size-10 items-center justify-center rounded-full bg-surface-gray-2"
+                aria-hidden="true"
+              >
+                <span :class="empty.icon" class="size-5 text-ink-gray-5" />
+              </span>
+              <p class="text-base-medium text-ink-gray-8">{{ empty.title }}</p>
+              <p class="text-sm text-ink-gray-5">{{ empty.text }}</p>
+              <Button
+                v-if="empty.canReset"
+                label="Show all notifications"
+                @click="showAll"
+              />
+            </div>
+            <section
+              v-for="(group, index) in groups"
+              :key="group.label"
+              class="flex flex-col px-2 pb-2"
+              :aria-labelledby="`notifications-day-${index}`"
             >
-              <li v-for="notification in unread" :key="notification.id">
-                <Tooltip :text="itemTooltip" :disabled="!itemTooltip">
+              <h3
+                :id="`notifications-day-${index}`"
+                class="px-2.5 pb-1 pt-2 text-xs-medium text-ink-gray-5"
+              >
+                {{ group.label }}
+              </h3>
+              <ul class="flex flex-col">
+                <li v-for="row in group.rows" :key="row.entry.id">
                   <NotificationItem
-                    :notification="notification"
-                    @select="emit('notificationClick', $event)"
+                    :row="row"
+                    :now="now"
+                    @open="emit('open', $event)"
+                    @mark-read="emit('markRead', $event)"
+                    @toggle-read="emit('toggleRead', $event)"
                   />
-                </Tooltip>
-              </li>
-            </ul>
+                </li>
+              </ul>
+            </section>
+            <div
+              v-if="hasMore"
+              class="flex flex-col items-center gap-1 px-4 pb-4 pt-1"
+            >
+              <Button
+                variant="ghost"
+                label="Load older notifications"
+                :loading="loading"
+                @click="emit('loadMore')"
+              />
+              <span class="text-xs text-ink-gray-5">
+                {{ notifications.length }} of {{ total }} loaded
+              </span>
+            </div>
           </ScrollArea>
         </DialogContent>
       </Transition>

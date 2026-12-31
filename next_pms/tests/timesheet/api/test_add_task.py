@@ -179,6 +179,27 @@ class TestAddTask(IntegrationTestCase):
         self.assertEqual(task.priority, "Low")
         self.assertFalse(task.exp_end_date)
 
+    def test_add_task_refuses_a_negative_expected_time(self):
+        with self.assertRaises(frappe.NonNegativeError):
+            add_task(subject="Negative time task", expected_time="-5", project=self.project, description="")
+        self.assertFalse(frappe.db.exists("Task", {"subject": "Negative time task"}))
+
+    def test_a_task_cannot_be_changed_to_a_negative_expected_time(self):
+        add_task(subject="Time turned negative task", expected_time="1", project=self.project, description="")
+        task = self._get_task("Time turned negative task")
+        task.expected_time = -5
+        with self.assertRaises(frappe.NonNegativeError):
+            task.save()
+
+    def test_a_task_that_already_has_a_negative_expected_time_can_still_be_saved(self):
+        add_task(subject="Old negative time task", expected_time="1", project=self.project, description="")
+        task = self._get_task("Old negative time task")
+        task.db_set("expected_time", -5)
+        task = frappe.get_doc("Task", task.name)
+        task.priority = "High"
+        task.save()
+        self.assertEqual(frappe.db.get_value("Task", task.name, "priority"), "High")
+
     def test_employee_adds_a_task_to_a_project_shared_with_them(self):
         frappe.set_user(EMPLOYEE_USER)
         add_task(subject="Employee shared task", expected_time="1", project=self.project, description="")

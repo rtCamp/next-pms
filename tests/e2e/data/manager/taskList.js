@@ -117,6 +117,11 @@ module.exports = {
   TC178: { ...project(178), task: "TC178 Task" },
   TC179: { ...project(179), task: "TC179 Task" },
   TC180: {},
+  TC426: {
+    ...project(426),
+    subject: "TC426 Task with a negative expected time",
+    description: "TC426 description of the work",
+  },
   TC181: {
     ...project(181),
     subject: "TC181 Task with a priority and a due date",

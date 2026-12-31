@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, getdate, strip_html, today
 
-from next_pms.resource_management.ai_staffing import data, sow
+from next_pms.resource_management.ai_staffing import data, get_shared_project, sow
 from next_pms.resource_management.ai_staffing.constants import BILLABILITY_LOOKBACK_DAYS
 from next_pms.resource_management.ai_staffing.margin import flag_margins, project_hourly_rate
 from next_pms.resource_management.ai_staffing.matching import match_all_requirements
@@ -61,8 +61,8 @@ def run_staffing(deal: str) -> None:
 
 
 def sync_project_value(deal: str) -> None:
-    """Copies an already-staffed deal's value to its project. A blank value never overwrites."""
-    project = frappe.db.get_value("AI Staffing Request", deal, "project")
+    """Copies an already-staffed deal's value to its own project. A blank value never overwrites."""
+    project = frappe.db.get_value("AI Staffing Request", {"name": deal, "uses_shared_project": 0}, "project")
     value = _deal_value(_load_deal(deal))
     if project and value is not None:
         _set_project_value(project, value)
@@ -96,14 +96,10 @@ def _staff(request) -> None:
         project_rate = _project_hourly_rate(estimate, value, currency)
         costs = _optional("employee costs", lambda: data.blended_hourly_costs(currency, getdate(today())), {})
 
-    project = request.project or _find_project(deal)
-    if project:
-        if value is not None:
-            _set_project_value(project, value)
-    else:
-        project = _create_project(deal, end, value, project_rate)
-    request.db_set("project", project)
-    # Manual commit: keep the project even if allocating fails, so a retry reuses it.
+    shared_project = get_shared_project()
+    project = shared_project or _own_project(request, deal, end, value, project_rate)
+    # Manual commit: keep a new project even if allocating fails, so a retry reuses it, and end
+    # this transaction's snapshot, so the bookings read under the lock include another run's.
     frappe.db.commit()  # nosemgrep
 
     _lock_bookings()
@@ -111,20 +107,28 @@ def _staff(request) -> None:
         requirements,
         employees,
         skills,
-        data.allocations_overlapping(start, end, exclude_project=project),
+        # The shared project's allocations are other deals', so they keep people busy.
+        data.allocations_overlapping(start, end, exclude_project=None if shared_project else project),
         leave,
         billability,
     )
     flag_margins(matches, costs, project_rate, currency or "")
-    already_on_project = data.employees_on_project(project)
+    already_on_project = set() if shared_project else data.employees_on_project(project)
+    held_for = (
+        {"ai_staffing_request": deal.name, "note": _("For deal {0}").format(_deal_label(deal))}
+        if shared_project
+        else {}
+    )
     for match in matches:
         if match.employee not in already_on_project:
-            _allocate(project, match)
+            _allocate(project, match, held_for)
 
     unfilled = _unfilled_roles(requirements, matches)
     request.db_set(
         {
             "status": "Allocated",
+            "project": project,
+            "uses_shared_project": int(bool(shared_project)),
             "partly_staffed": int(bool(unfilled)),
             "unfilled_roles": frappe.as_json(unfilled) if unfilled else None,
             "summary": _summary(project, start, end, requirements, matches, billability),
@@ -166,6 +170,18 @@ def _project_hourly_rate(estimate: SowEstimate, deal_value: float | None, curren
     return project_hourly_rate(deal_value, estimate.total_hours)
 
 
+def _own_project(request, deal: frappe._dict, end: date, value: float | None, project_rate: float | None) -> str:
+    """The deal's own project, with the deal's value on it: the one it already has, else a new one."""
+    project = request.project or _find_project(deal)
+    if project:
+        if value is not None:
+            _set_project_value(project, value)
+    else:
+        project = _create_project(deal, end, value, project_rate)
+    request.db_set("project", project)
+    return project
+
+
 def _find_project(deal: frappe._dict) -> str | None:
     """A project the deal already has: linked on the deal, or created by crm_xt's Won automation."""
     if deal.get("custom_project"):
@@ -192,7 +208,7 @@ def _create_project(deal: frappe._dict, end: date, value: float | None, project_
         {
             "doctype": "Project",
             # Same name crm_xt's Won automation gives a deal's project.
-            "project_name": f"{deal.get('organization_name') or deal.organization} - {deal.name}",
+            "project_name": _deal_label(deal),
             "customer": _get_or_create_customer(deal),
             "company": deal.company,
             "expected_start_date": start,
@@ -212,6 +228,11 @@ def _create_project(deal: frappe._dict, end: date, value: float | None, project_
     if "custom_project" in deal and not deal.custom_project:
         frappe.db.set_value("CRM Deal", deal.name, "custom_project", project.name, update_modified=False)
     return project.name
+
+
+def _deal_label(deal: frappe._dict) -> str:
+    client = deal.get("organization_name") or deal.get("organization")
+    return f"{client} - {deal.name}" if client else deal.name
 
 
 def _get_or_create_customer(deal: frappe._dict) -> str:
@@ -248,7 +269,7 @@ def _lock_bookings() -> None:
     )
 
 
-def _allocate(project: str, match: MatchedAllocation) -> None:
+def _allocate(project: str, match: MatchedAllocation, held_for: dict[str, str]) -> None:
     frappe.get_doc(
         {
             "doctype": "Resource Allocation",
@@ -262,6 +283,7 @@ def _allocate(project: str, match: MatchedAllocation) -> None:
             "is_billable": 1,
             "is_ai_created": 1,
             "ai_allocation_reason": "\n".join([f"Role: {match.role_label}", *(f"- {r}" for r in match.reasoning)]),
+            **held_for,
         }
     ).insert(ignore_permissions=True)
 

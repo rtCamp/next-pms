@@ -107,11 +107,19 @@ export function useAllocationForm(dialogs: AllocationDialogs) {
         : null,
   });
 
+  /** A shared project only holds plans: approving one moves it to the deal's own project. */
+  const needsOwnProject = computed(
+    () =>
+      Boolean(context.value.inSharedProject) &&
+      form.projectId === context.value.initialProjectId,
+  );
+
   const projectLookup = useProjectLookup({
     enabled: open,
     query: () =>
       projectQuery.value === form.projectLabel ? "" : projectQuery.value,
-    employeeId: () => form.employeeId,
+    // The employee isn't on the deal's own project yet; approving adds them.
+    employeeId: () => (context.value.inSharedProject ? "" : form.employeeId),
     filters: ALLOCATABLE_PROJECT_FILTERS,
     selected: () =>
       form.projectId
@@ -170,6 +178,7 @@ export function useAllocationForm(dialogs: AllocationDialogs) {
   const isMismatch = computed(
     () =>
       Boolean(form.projectId && form.employeeId) &&
+      !needsOwnProject.value &&
       access.hasAnswer &&
       !access.isValid,
   );
@@ -276,6 +285,9 @@ export function useAllocationForm(dialogs: AllocationDialogs) {
   async function submit() {
     clearErrors();
     Object.assign(errors, validateAllocationForm(form));
+    if (needsOwnProject.value) {
+      errors.projectId = "Select the deal's own project to approve.";
+    }
     if (Object.keys(errors).length) return;
     if (context.value.isAiCreated) {
       if (isAccessPending.value) {
@@ -330,6 +342,7 @@ export function useAllocationForm(dialogs: AllocationDialogs) {
     setEmployee,
     setProject,
     access,
+    needsOwnProject,
     projectHasNoMembers,
     employeeHasNoProjects,
     isMismatch,
