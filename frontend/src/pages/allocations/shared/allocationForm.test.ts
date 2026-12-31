@@ -192,10 +192,18 @@ describe("validateAllocationForm", () => {
     ).toEqual({
       employeeId: "Please select an employee.",
       projectId: "Please select a project.",
-      customerId: "This project doesn't have a customer set.",
       hoursPerDay: "Must be greater than 0.",
       repeatFor: "Must be at least 1.",
     });
+  });
+
+  it("reports a missing customer only once a project is selected", () => {
+    expect(
+      validateAllocationForm({
+        ...emptyAllocationForm(today),
+        projectId: "PROJ-0001",
+      }).customerId,
+    ).toBe("This project doesn't have a customer set.");
   });
 
   it("checks the date order", () => {

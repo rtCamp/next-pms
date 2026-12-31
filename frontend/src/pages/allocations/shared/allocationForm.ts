@@ -214,8 +214,9 @@ export function validateAllocationForm(
 ): AllocationFormErrors {
   const errors: AllocationFormErrors = {};
   if (!form.employeeId.trim()) errors.employeeId = "Please select an employee.";
-  if (!form.projectId.trim()) errors.projectId = "Please select a project.";
-  if (!form.customerId.trim()) {
+  if (!form.projectId.trim()) {
+    errors.projectId = "Please select a project.";
+  } else if (!form.customerId.trim()) {
     errors.customerId = "This project doesn't have a customer set.";
   }
   if (!form.fromDate.trim()) {
