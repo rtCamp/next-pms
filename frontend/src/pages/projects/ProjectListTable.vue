@@ -73,12 +73,7 @@ function filterByPerson(column: ProjectListColumn, person: ProjectPerson) {
 
 function onSortClick(column: ListTableColumn) {
   if (!column.sortField || column.sortDisabledReason) return;
-  const next = cycleSort(sort.value, column.sortField, DEFAULT_PROJECT_SORT);
-  // The default sort leaves the URL, as a fresh page has it.
-  const isDefault =
-    next.field === DEFAULT_PROJECT_SORT.field &&
-    next.order === DEFAULT_PROJECT_SORT.order;
-  setSort(isDefault ? null : next);
+  setSort(cycleSort(sort.value, column.sortField, DEFAULT_PROJECT_SORT));
 }
 
 function onSetSort(field: string, order: "asc" | "desc" | null) {

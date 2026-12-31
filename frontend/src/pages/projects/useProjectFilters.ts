@@ -95,8 +95,13 @@ export function useProjectFilters() {
     patchQuery({ advanced: advanced.length ? JSON.stringify(advanced) : "" });
   }
 
+  /** The default sort leaves the URL, as a fresh page has it. */
   function setSort(next: SortState | null) {
-    patchQuery({ sortField: next?.field, sortOrder: next?.order });
+    const isDefault =
+      next?.field === DEFAULT_PROJECT_SORT.field &&
+      next.order === DEFAULT_PROJECT_SORT.order;
+    const kept = isDefault ? null : next;
+    patchQuery({ sortField: kept?.field, sortOrder: kept?.order });
   }
 
   /** Puts every filter back as it was before any changes (the view switch uses it). */

@@ -72,8 +72,13 @@ export function useTaskFilters() {
     patchQuery({ advanced: advanced.length ? JSON.stringify(advanced) : "" });
   }
 
+  /** The default sort leaves the URL, as a fresh page has it. */
   function setSort(next: ListTableSort | null) {
-    patchQuery({ sortField: next?.field, sortOrder: next?.order });
+    const isDefault =
+      next?.field === DEFAULT_TASK_SORT.field &&
+      next.order === DEFAULT_TASK_SORT.order;
+    const kept = isDefault ? null : next;
+    patchQuery({ sortField: kept?.field, sortOrder: kept?.order });
   }
 
   /** As CRM's Filter ✕: empties the quick filters and the Filter rows; the sort stays. */
