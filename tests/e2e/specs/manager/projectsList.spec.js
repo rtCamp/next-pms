@@ -117,15 +117,16 @@ test.describe("Manager: Projects list", () => {
   }) => {
     allure.story("Projects");
     await list.open({ search: SEARCH });
-    await expect.poll(() => list.filterCount()).toBe(1);
-    await list.pickRag(["Red"]);
+    // The default currency the page starts with counts as one filter.
     await expect.poll(() => list.filterCount()).toBe(2);
-    await list.choose(list.phaseSelect, "Kick Off");
+    await list.pickRag(["Red"]);
     await expect.poll(() => list.filterCount()).toBe(3);
-    await list.choose(list.statusSelect, "Open");
+    await list.choose(list.phaseSelect, "Kick Off");
     await expect.poll(() => list.filterCount()).toBe(4);
-    await list.addFilterCondition("Customer", "QA-INR");
+    await list.choose(list.statusSelect, "Open");
     await expect.poll(() => list.filterCount()).toBe(5);
+    await list.addFilterCondition("Customer", "QA-INR");
+    await expect.poll(() => list.filterCount()).toBe(6);
     await expect.poll(coloured).toEqual([RED]);
 
     await list.clearAll();
@@ -151,13 +152,13 @@ test.describe("Manager: Projects list", () => {
     await expect(list.searchBar).toHaveValue(SEARCH);
     await expect(list.phaseSelect).toHaveText("Kick Off");
     await expect(list.statusSelect).toHaveText("Open");
-    expect(await list.filterCount()).toBe(5);
+    expect(await list.filterCount()).toBe(6);
 
     const fresh = new ProjectsListPage(await page.context().newPage());
     try {
       await fresh.page.goto(url);
       await expect.poll(() => fresh.names()).toEqual([RED]);
-      expect(await fresh.filterCount()).toBe(5);
+      expect(await fresh.filterCount()).toBe(6);
     } finally {
       await fresh.page.close();
     }
