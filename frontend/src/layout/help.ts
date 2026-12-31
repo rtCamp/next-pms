@@ -26,15 +26,13 @@ import { queryString } from "@/utils/query";
 export const NOTIFICATIONS_HELP = {
   title: "Notifications",
   summary:
-    "Alerts you haven't read yet, such as mentions, project updates and timesheets waiting for your review.",
+    "Mentions, project updates, timesheets waiting for your review and other alerts, newest first.",
   details: [
-    "Read alerts leave the tray, so an empty tray means you're all caught up.",
+    "Read notifications stay under All; Unread shows the ones you haven't opened.",
+    "Hover a notification to mark it read or unread without opening it.",
   ],
   wiki: "Navigation-and-Layout#notifications",
 } satisfies FieldHelp;
-
-export const NOTIFICATION_ITEM_TOOLTIP =
-  "Marks it read and opens the page it's about.";
 
 /** Each page's tips, by route name. */
 const HELP_PAGES: Partial<Record<string, HelpTip[]>> = {

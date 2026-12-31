@@ -40,7 +40,7 @@ across components live in `src/utils/`.
 | `LoadingOverlay/` | `LoadingOverlay` |
 | `MonthPicker/` | `MonthPicker` |
 | `MotionPlayer/` | `MotionPlayer` (plays a help motion, a `?motion` import of a folder in `src/assets/motions/`, as live DOM with play/pause, replay, scrubbing and enlarge/shrink), `MotionDialogPlayer` (a tip's inline player that enlarges into a dialog); `kit.ts` is the runtime the scenes call, `motionTokens.css` maps the scenes' old `--color-*` variables to frappe-ui's |
-| `NotificationTray/` | `NotificationTray`, `notificationIcon` |
+| `NotificationTray/` | `NotificationTray` (the sidebar's tray: All / Unread tabs, a category filter, day groups, repeats on one document collapsed into a row, mark read or unread, Load older; renders and emits, fetches nothing), `NotificationToast` (the body of the new-notification toast), `NotificationAvatar` (sender avatar with a category badge, or the category icon), `notificationCategory`, `notificationIcon`, `notificationTimeLabel`, the category options and the doctypes behind each |
 | `PhaseIcon/` | `PhaseIcon` (a project phase's colour), `PROJECT_PHASE_COLORS` |
 | `ProgressBar/` | `ProgressBar` |
 | `RichText/` | `RichText` (read-only editor HTML, e.g. comments; `kit="richText"` for long-form text), `richTextExtensions()` (the rich-text editor's extensions) |

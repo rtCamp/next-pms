@@ -10,6 +10,7 @@ import {
 } from "vue";
 import { useRoute } from "vue-router";
 import {
+  Badge,
   Sidebar,
   SidebarCollapseToggle,
   SidebarItem,
@@ -17,7 +18,10 @@ import {
   useKeyboardShortcut,
 } from "frappe-ui";
 import { HelpPanel } from "@/components/HelpPanel";
-import { NotificationTray } from "@/components/NotificationTray";
+import {
+  NotificationTray,
+  type NotificationRow,
+} from "@/components/NotificationTray";
 import { useNotifications } from "@/composables/useNotifications";
 import { useWhatsNew } from "@/composables/useWhatsNew";
 import type { Capabilities, Role } from "@/session";
@@ -27,12 +31,7 @@ import { SIDEBAR_COLLAPSED_KEY, WHATS_NEW_PATH } from "./constants";
 import AppSidebarHeader from "./AppSidebarHeader.vue";
 import AppSidebarSection from "./AppSidebarSection.vue";
 import GlobalSearch from "./GlobalSearch.vue";
-import {
-  GENERAL_TIPS,
-  NOTIFICATION_ITEM_TOOLTIP,
-  NOTIFICATIONS_HELP,
-  tipsForRoute,
-} from "./help";
+import { GENERAL_TIPS, NOTIFICATIONS_HELP, tipsForRoute } from "./help";
 import SettingsModal from "./settings/SettingsModal.vue";
 import {
   computeSearchItems,
@@ -59,7 +58,7 @@ defineOptions({ inheritAttrs: false });
 const { resolvedColorScheme, toggleColorScheme } = useColorScheme();
 const preload = usePreloadRoute();
 const notifications = useNotifications();
-const { trayOpen } = notifications;
+const { trayOpen, unreadCount } = notifications;
 const whatsNew = useWhatsNew();
 
 const nav = computed(() => computeSections(props.capabilities, props.employee));
@@ -117,6 +116,13 @@ const helpRoles = computed(() => [
   ...props.roles,
   ...Object.keys(props.capabilities),
 ]);
+
+const unreadIds = (row: NotificationRow) =>
+  row.entries.filter((entry) => !entry.read).map((entry) => entry.id);
+const openRow = (row: NotificationRow) =>
+  notifications.openNotification(row.entry, unreadIds(row));
+const markRowRead = (row: NotificationRow) =>
+  notifications.markAsViewed(unreadIds(row));
 
 function runAction(action: NavAction["action"]) {
   if (action === "search") searchOpen.value = true;
@@ -234,9 +240,29 @@ const menuItems = computed(() => [
           :icon="item.icon"
           @click="runAction(item.action)"
         >
+          <template v-if="item.action === 'notifications'" #prefix>
+            <span class="relative grid place-items-center">
+              <span
+                :class="item.icon"
+                class="size-4 text-ink-gray-6"
+                aria-hidden="true"
+              />
+              <UnreadDot
+                v-if="sidebarCollapsed && unreadCount"
+                placement="icon"
+              />
+            </span>
+          </template>
           <span class="truncate text-base leading-tighter">{{
             item.label
           }}</span>
+          <template
+            v-if="item.action === 'notifications' && unreadCount"
+            #suffix
+          >
+            <Badge class="me-2" variant="subtle" :label="String(unreadCount)" />
+            <span class="sr-only">unread</span>
+          </template>
         </SidebarItem>
       </template>
 
@@ -279,11 +305,18 @@ const menuItems = computed(() => [
   <NotificationTray
     v-if="hasNotifications"
     v-model:open="trayOpen"
+    v-model:tab="notifications.tab.value"
+    v-model:category="notifications.category.value"
     :notifications="notifications.notifications.value"
+    :unread-count="unreadCount"
+    :total="notifications.total.value"
+    :loading="notifications.loading.value"
     :offset-class="sidebarCollapsed ? 'left-12' : 'left-60'"
     :help="NOTIFICATIONS_HELP"
-    :item-tooltip="NOTIFICATION_ITEM_TOOLTIP"
     @mark-all-read="notifications.markAllAsViewed"
-    @notification-click="notifications.openNotification"
+    @open="openRow"
+    @mark-read="markRowRead"
+    @toggle-read="notifications.toggleRead"
+    @load-more="notifications.loadMore"
   />
 </template>
