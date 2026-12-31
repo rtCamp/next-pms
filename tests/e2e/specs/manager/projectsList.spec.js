@@ -225,27 +225,27 @@ test.describe("Manager: Projects list", () => {
     expect(await list.activeSort()).toBe("Last Updated On");
   });
 
-  test("TC407: A column's options chevron shows only while its header is hovered or its menu is open", async ({
+  test("TC407: Right-clicking a column header opens its menu, which stays open after the pointer leaves and closes on Escape", async ({
     page,
   }) => {
     allure.story("Projects");
     await list.open({ search: SEARCH });
-    // By label: an open menu hides the rest of the page from role queries.
-    const chevron = page.locator('[aria-label="Project name column options"]');
-    const opacity = () =>
-      chevron.evaluate((element) => getComputedStyle(element).opacity);
+    // Project name is pinned by default, so its menu offers Unpin.
+    const unpin = await list.listMenu.headerMenuItem(
+      "Project name",
+      "Unpin column",
+    );
+    const menu = page.getByRole("menu").filter({ has: unpin });
+    await expect(menu.getByRole("menuitem")).toContainText([
+      "Sort ascending",
+      "Sort descending",
+      "Unpin column",
+      "Hide column",
+    ]);
 
     await page.mouse.move(0, 0);
-    await expect.poll(opacity).toBe("0");
-    await list.columnHeader("Project name").hover();
-    await expect.poll(opacity).toBe("1");
-
-    await chevron.click();
-    await expect(
-      page.getByRole("menuitem", { name: /^(Pin|Unpin) column/ }),
-    ).toBeVisible();
-    await page.mouse.move(0, 0);
-    await expect.poll(opacity).toBe("1");
+    await expect(menu).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
   });
 });
