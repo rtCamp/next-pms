@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "dotenv": "^17.2.3",
-    "axios": "^1.18.1",
+    "axios": "^1.22.0",
     "proper-lockfile": "^4.1.2"
   },
   "overrides": {
