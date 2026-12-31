@@ -46,6 +46,8 @@ export interface AllocationFormContext {
   allocationId?: string;
   recurrenceId?: string;
   isAiCreated: boolean;
+  /** Approving it means choosing the deal's own project. */
+  inSharedProject?: boolean;
   aiReason?: string;
   /** The allocation's own status: an AI allocation's form shows it confirmed. */
   isTentative?: boolean;
@@ -156,6 +158,7 @@ export function formFromRequest(
       allocationId: data.allocationId,
       recurrenceId: data.recurrenceId,
       isAiCreated: Boolean(data.isAiCreated),
+      inSharedProject: data.inSharedProject,
       aiReason: data.aiReason,
       isTentative: Boolean(data.tentative),
       override: (data.override ?? []) as AllocationOverrideEntry[],

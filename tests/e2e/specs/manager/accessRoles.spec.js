@@ -395,7 +395,7 @@ test.describe("Access & Roles", () => {
           row,
           cells,
           add: card.getByRole("button", { name: addLabel }),
-          menu: row.getByRole("button", { name: / actions for / }),
+          menu: row.getByRole("button", { name: /actions/ }),
         };
       };
       const start = dueDateText(contract.start_date);

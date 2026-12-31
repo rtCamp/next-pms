@@ -6,6 +6,8 @@ defineProps<{
   icon: string;
   /** Shown in a tooltip from an info icon after the text. */
   tooltip?: string;
+  /** Wraps long text instead of cutting it off. */
+  wrap?: boolean;
 }>();
 
 defineSlots<{ default: () => unknown }>();
@@ -18,7 +20,12 @@ defineSlots<{ default: () => unknown }>();
       class="size-4 shrink-0 text-ink-gray-6"
       aria-hidden="true"
     />
-    <span class="truncate text-sm text-ink-gray-6"><slot /></span>
+    <span
+      class="text-sm text-ink-gray-6"
+      :class="wrap ? 'min-w-0 break-words' : 'truncate'"
+    >
+      <slot />
+    </span>
     <InfoHoverCard v-if="tooltip" :tooltip="tooltip" />
   </div>
 </template>

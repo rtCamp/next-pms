@@ -35,6 +35,7 @@ export interface AllocationRecord {
   allocation_end_date: string;
   is_billable: number;
   is_ai_created?: number;
+  in_shared_project?: boolean;
   ai_allocation_reason?: string | null;
   include_weekends?: number;
   include_holidays?: number;

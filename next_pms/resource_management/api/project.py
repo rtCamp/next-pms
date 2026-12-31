@@ -26,6 +26,7 @@ from next_pms.resource_management.api.utils.leave_calendar import (
 )
 from next_pms.resource_management.api.utils.query import (
     attach_extra_entries,
+    attach_in_shared_project,
     get_allocation_list_for_employee_for_given_range,
     get_allocation_worked_hours_for_given_employee,
     get_allocation_worked_hours_for_given_projects,
@@ -291,6 +292,7 @@ def _get_resource_management_project_view_data(
             "recurrence_id",
             "include_weekends",
             "is_ai_created",
+            "ai_staffing_request",
             "include_holidays",
         ],
         "project",
@@ -301,7 +303,7 @@ def _get_resource_management_project_view_data(
         allocation_status=allocation_status,
         is_ai_created=is_ai_created,
     )
-    resource_allocation_data = attach_extra_entries(resource_allocation_data)
+    resource_allocation_data = attach_in_shared_project(attach_extra_entries(resource_allocation_data))
     override_maps = {a["name"]: override_hours_by_date(a) for a in resource_allocation_data}
 
     resource_allocation_map = {}

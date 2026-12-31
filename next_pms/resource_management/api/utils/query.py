@@ -196,6 +196,31 @@ def attach_extra_entries(allocations: list[dict]) -> list[dict]:
     return allocations
 
 
+def attach_in_shared_project(allocations: list[dict]) -> list[dict]:
+    """Flag, in-place, the AI allocations still in the shared project that holds their deal's plan.
+
+    Approving one of them means choosing the deal's own project.
+    """
+    requests = {a.ai_staffing_request for a in allocations if a.is_ai_created and a.ai_staffing_request}
+    held_in = (
+        dict(
+            frappe.get_all(
+                "AI Staffing Request",
+                filters={"name": ["in", list(requests)]},
+                fields=["name", "project"],
+                as_list=True,
+            )
+        )
+        if requests
+        else {}
+    )
+    for allocation in allocations:
+        project = held_in.get(allocation.ai_staffing_request)
+        allocation["in_shared_project"] = bool(project) and project == allocation.project
+
+    return allocations
+
+
 def _working_days_between(start: datetime.date, end: datetime.date) -> int:
     """Count Mon-Fri days in the inclusive range, in constant time.
 
