@@ -29,7 +29,6 @@ from next_pms.resource_management.api.utils.query import (
     attach_in_shared_project,
     get_allocation_list_for_employee_for_given_range,
     get_allocation_worked_hours_for_given_employee,
-    get_allocation_worked_hours_for_given_projects,
     get_projects_with_allocations,
     get_remaining_allocation_hours_by_project,
     has_active_allocation_filter,
@@ -119,7 +118,7 @@ def get_resource_management_project_view_data(
               start_date, end_date, key (label), and dates (the working
               days in that week).
             - data (list): one entry per project, the project fields plus
-              all_week_data (per-week allocated/worked hours), all_dates_data
+              all_week_data (per-week allocated hours), all_dates_data
               (per-date allocation detail), project_allocations (the allocations
               keyed by name), and remaining_hours (hours still allocated from today
               to each allocation's end, across the allocation's full span rather than
@@ -394,42 +393,18 @@ def _get_resource_management_project_view_data(
                             }
                         )
 
-                date_data = {}
-
-                if permissions["write"]:
-                    date_data = {
-                        "date": date_key,
-                        "total_allocated_hours": total_allocated_hours_for_given_date,
-                        "project_resource_allocation_for_given_date": project_resource_allocation_for_given_date,
-                        "total_worked_hours": get_allocation_worked_hours_for_given_projects(project.name, date, date),
-                    }
-                else:
-                    date_data = {
-                        "date": date_key,
-                        "total_allocated_hours": total_allocated_hours_for_given_date,
-                        "project_resource_allocation_for_given_date": project_resource_allocation_for_given_date,
-                    }
+                date_data = {
+                    "date": date_key,
+                    "total_allocated_hours": total_allocated_hours_for_given_date,
+                    "project_resource_allocation_for_given_date": project_resource_allocation_for_given_date,
+                }
 
                 if len(date_data["project_resource_allocation_for_given_date"]) > 0:
                     all_dates_data[date_data["date"]] = date_data
 
                 total_allocated_hours_for_given_week += total_allocated_hours_for_given_date
 
-            if permissions["write"]:
-                all_week_data.append(
-                    {
-                        "total_allocated_hours": total_allocated_hours_for_given_week,
-                        "total_worked_hours": get_allocation_worked_hours_for_given_projects(
-                            project.name, week.get("start_date"), week.get("end_date")
-                        ),
-                    }
-                )
-            else:
-                all_week_data.append(
-                    {
-                        "total_allocated_hours": total_allocated_hours_for_given_week,
-                    }
-                )
+            all_week_data.append({"total_allocated_hours": total_allocated_hours_for_given_week})
 
         data.append(
             {

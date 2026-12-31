@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 
 import frappe
 from erpnext import get_default_company
@@ -589,6 +590,19 @@ class TestProjectViewRemainingHours(_ProjectViewBase):
             for window in windows
         }
         self.assertEqual(values, {344.0})
+
+    def test_longer_window_runs_no_extra_queries(self):
+        project_id = json.dumps([self.p_cross])
+
+        def count_queries(max_week):
+            _get_resource_management_project_view_data.clear_cache()
+            with patch.object(frappe.db, "sql", wraps=frappe.db.sql) as sql:
+                result = self._view(project_id=project_id, max_week=max_week)
+            self.assertEqual(len(self._entry(result, self.p_cross)["all_week_data"]), max_week)
+            return sql.call_count
+
+        count_queries(8)  # warm the metadata caches
+        self.assertEqual(count_queries(8), count_queries(2))
 
     def _view(self, project_id, date=DATE, max_week=2):
         """Call the endpoint with "today" injected, bypassing the wall-clock wrapper."""
