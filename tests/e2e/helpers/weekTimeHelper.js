@@ -190,13 +190,17 @@ const setProfile = async (employee, { designation, department, skills }) => {
   }
 };
 
-/** A user with `roles` and a password made for this run. Returns { email, password }. */
+/**
+ * A user with `roles` and a password made for this run. Returns { email, password, name }:
+ * sign in with the email, link with the name. Frappe gives a new user a random ID, so the
+ * name is not the email.
+ */
 const createUser = async (lastName, roles) => {
   const email = `playwright-${getRandomString(8)}@example.com`;
   const password = `Pw${randomBytes(12).toString("hex")}aZ9!`;
   // A role a site lacks would refuse the whole user.
   for (const role of roles) await ensureMaster("Role", "role_name", role);
-  await createDocument("User", {
+  const user = await createDocument("User", {
     email,
     first_name: SEEDED_EMPLOYEE.first_name,
     last_name: lastName,
@@ -205,24 +209,21 @@ const createUser = async (lastName, roles) => {
     new_password: password,
     roles: roles.map((role) => ({ role })),
   });
-  return { email, password };
+  return { email, password, name: user.name };
 };
 
 /**
  * A user to sign in as for a seeded employee: the roles given plus Employee, and a password
- * made for this run (the stub keeps it, so a spec can log in). Returns { email, password }.
+ * made for this run (the stub keeps it, so a spec can log in). Returns { email, password, name }.
  */
 const createLoginUser = async (employee, roles) => {
-  const { email, password } = await createUser(employee.last_name, [
-    ...roles,
-    "Employee",
-  ]);
+  const user = await createUser(employee.last_name, [...roles, "Employee"]);
   // No user permission: it would link to the employee and stop its deletion.
   await updateDocument("Employee", employee.name, {
-    user_id: email,
+    user_id: user.name,
     create_user_permission: 0,
   });
-  return { email, password };
+  return user;
 };
 
 /**
@@ -546,7 +547,7 @@ const createProjectDocs = async (entry, specs) => {
     const data = {
       ...fields,
       ...(userOf !== undefined
-        ? { user: entry.employees[userOf].user.email }
+        ? { user: entry.employees[userOf].user.name }
         : {}),
       ...(project !== undefined
         ? { project: projectIdOf(entry, project) }

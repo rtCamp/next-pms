@@ -481,7 +481,8 @@ export const deleteEmployeeByName = async () => {
 export const deleteSeededUsers = async () => {
   const users = await getDocList(
     "User",
-    [["name", "like", "playwright-%@example.com"]],
+    // By email: Frappe names a new user with a random ID.
+    [["email", "like", "playwright-%@example.com"]],
     { fields: ["name"] },
   );
   for (const { name } of users) {
