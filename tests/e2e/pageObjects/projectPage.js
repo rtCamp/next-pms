@@ -3,6 +3,7 @@ import path from "path";
 import { readJSONFile } from "../utils/fileUtils.js";
 import { gotoWithRetry } from "../utils/navigation.js";
 import { scaleTimeout } from "../utils/timeouts";
+import { ListTableMenu } from "./listTableMenu";
 
 // Filter keys mapped to the labels the filter panel's "Field" dropdown offers.
 const FILTER_FIELD_LABELS = {
@@ -28,14 +29,25 @@ export class ProjectPage {
   constructor(page) {
     this.page = page;
 
-    //Search bar on project page
-    this.searchBar = page.getByRole("textbox", { name: "Search project" });
-    //List of projects displayed in the project table
-    // Scoped to project links only - the Project manager / Lead engineer cells
-    // also render links (to /desk/user/<email>) inside the same table.
+    // Column, sort and header menus shared with the Tasks list.
+    this.listMenu = new ListTableMenu(page);
+
+    // The quick search is a type="search" box named after the field it matches.
+    this.searchBar = page.getByRole("searchbox", { name: "Project name" });
+    // Toggles the search between "Match: Like" and "Match: Equals".
+    this.searchOperatorButton = page.getByRole("button", { name: /^Match: / });
+    // The project rows. Each row is itself a link to the project
+    // (<a role="row" href="/next-pms/projects/<id>">), which also keeps the
+    // header row out.
     this.projectListItems = page
       .getByRole("table", { name: "Projects" })
       .locator('a[href^="/next-pms/projects/"]');
+    // Each row's name: the Project name column is required and pinned first,
+    // and its text span carries the full name as a title (the health dot
+    // beside it is a titled role="img").
+    this.projectNames = this.projectListItems.locator(
+      ':scope > [role="cell"]:first-child span[title]:not([role])',
+    );
 
     //Filter panel - a query-builder: "Where <Field> <Operator> <Value>"
     this.filterButton = page.getByRole("button", { name: "Filter" }).first();
@@ -47,8 +59,10 @@ export class ProjectPage {
     this.filterOperatorInput = page.getByPlaceholder("Operator");
     this.filterValueInput = page.getByPlaceholder("Value");
 
-    //Currency has its own combobox, outside the query-builder
-    this.currencySearchBar = page.getByPlaceholder("Currency");
+    //Currency has its own combobox, outside the query-builder. Found by role:
+    // the toolbar's selects sit beside hidden copies that size them to their
+    // widest option, and a placeholder match would find those too.
+    this.currencySearchBar = page.getByRole("combobox", { name: "Currency" });
     this.currencyClearButton = page.getByRole("button", {
       name: "Clear currency",
     });
@@ -56,39 +70,30 @@ export class ProjectPage {
       page.getByRole("option", { name: code, exact: true });
 
     this.projectsTable = page.getByRole("table", { name: "Projects" });
-    this.columnHeader = (label) =>
-      this.projectsTable.getByRole("columnheader").filter({ hasText: label });
+    this.columnHeader = (label) => this.listMenu.header(label);
 
     //Select filter option
     this.selectFilterOption = (filterOption) =>
       page.getByRole("option", { name: `${filterOption}` });
 
-    //Sort by Button
-    this.sortByButton = (buttonText) =>
-      page.locator(`//button[text()="${buttonText}"]`);
+    // Sorting sits in the More menu's "Sort" panel, which lists the sortable
+    // fields as radio items; the active one is aria-checked. Picking a new
+    // field sorts descending, picking the active one flips it.
+    this.sortPanel = this.listMenu.sortPanel;
 
-    // Sorting now sits behind a single "Sort" button whose panel lists the
-    // sortable fields; the button's own label grows to "Sort <field>" once one
-    // is active. Picking the same field again flips the direction, and nothing
-    // in the DOM indicates which way it went - callers read the resulting order.
-    this.sortButton = page.getByRole("button", { name: /^Sort/ }).first();
-    this.sortPanel = page.getByRole("dialog");
+    // The empty state reads "No projects found." with nothing filtered, and
+    // "No projects match these filters" (with a Clear filters button) otherwise.
+    this.noResultsCell = page.getByText(
+      // Unanchored: the paragraph's text keeps the template's surrounding spaces.
+      /No projects found\.|No projects match these filters/,
+    );
 
-    //Columns Button
-    this.columnsButton = page.getByRole("button", { name: "Columns" });
-
-    // Locator for the empty state. The list has no cell roles any more and the
-    // wording changed from "No results" to "No projects found."
-    this.noResultsCell = page.getByText(/no projects found/i);
-
-    //More Actions
-    this.moreActionsButton = page.getByRole("button", { name: "More Actions" });
-
-    // Views moved out of separate "Public Views" / "Private Views" buttons into
-    // one menu behind the active-view button, which is labelled "List view"
-    // until a saved view is open and then shows that view's icon. The menu
-    // lists the built-in views, every saved view, and "Create View".
-    this.viewMenuButton = page.getByRole("button", { name: /^View: / }).first();
+    // Views sit in one menu behind the breadcrumb's view button, labelled
+    // "Switch view, current view: <view>". The menu lists the built-in views,
+    // every saved view, and "Create View".
+    this.viewMenuButton = page
+      .getByRole("button", { name: /^Switch view/ })
+      .first();
     this.viewMenuItem = (viewName) =>
       page.getByRole("menuitem").filter({ hasText: viewName }).first();
 
@@ -140,29 +145,20 @@ export class ProjectPage {
         .getByText(notificationMessage);
 
     //Project table headers
-    // Each header wraps a "<name> column options" button, so its accessible name
-    // reads "Project name Project name column options". An anchored `^...$` can
-    // never match that - hence `\\b` rather than `$`, which still keeps
-    // "Project name" from matching the "Project type" header.
-    this.projectTableHeader = (headerName) =>
-      page.getByRole("columnheader", {
-        name: new RegExp(
-          `^${headerName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
-          "i",
-        ),
-      });
+    this.projectTableHeader = (headerName) => this.listMenu.header(headerName);
 
     //Project row locators
+    // The name span's title is the full project name. Exact, so the person
+    // cells' "Filter by <name>" titles never match.
     this.projectRow = (projectName) =>
-      page.getByRole("row").filter({
-        has: page.getByRole("link", { name: projectName, exact: true }),
+      this.projectListItems.filter({
+        has: page.getByTitle(projectName, { exact: true }),
       });
 
-    // The redesigned name cell sets no title attribute; it renders a link.
+    // Clicking the name opens the project, as the whole row is its link.
     this.projectNameCell = (projectName) =>
-      page
-        .getByRole("table", { name: "Projects" })
-        .getByRole("link", { name: projectName, exact: true })
+      this.projectRow(projectName)
+        .getByTitle(projectName, { exact: true })
         .first();
 
     this.projectTypeCell = (projectName, projectType) =>
@@ -187,11 +183,6 @@ export class ProjectPage {
 
     this.currencyCell = (projectName, currency) =>
       this.projectRow(projectName).locator(`xpath=.//p[@title="${currency}"]`);
-
-    //Sort data in ascending order
-    this.sortAscending = page.locator('section svg[class*="arrow-down-az"]');
-    //Sort data in descending order
-    this.sortDescending = page.locator('section svg[class*="arrow-down-za"]');
   }
   /**
    * Loads test data from a JSON file.
@@ -232,30 +223,20 @@ export class ProjectPage {
    * Get the list of project names currently displayed.
    */
   /**
-   * Applies a sort by field label. Calling it twice with the same field flips
-   * the direction, which is the only way to change direction now that no
-   * ascending/descending control is rendered.
+   * Applies a sort by field label from the Sort panel. A new field sorts
+   * descending; calling it again with the same field flips the direction.
    */
   async sortBy(fieldLabel) {
-    await this.sortButton.click({ force: true });
-    await this.page.waitForTimeout(1000);
-
-    // The column headers carry the same labels as the panel's field list, so
-    // scope to the open panel when there is one.
-    const exactName = { name: fieldLabel, exact: true };
-    const target = (await this.sortPanel.count())
-      ? this.sortPanel.getByRole("button", exactName).first()
-      : this.page.getByRole("button", exactName).first();
-
-    await target.click({ force: true });
-    await this.page.waitForTimeout(2500);
+    const refetched = this.waitForProjectList();
+    await this.listMenu.sortBy(fieldLabel);
+    await refetched;
   }
 
   async getProjectList() {
     await this.page
       .waitForLoadState("networkidle", { timeout: 5000 })
       .catch(() => {});
-    const projectNames = await this.projectListItems.allTextContents();
+    const projectNames = await this.projectOrder();
     const totalCount = projectNames.length;
     return { projectNames, totalCount };
   }
@@ -638,9 +619,7 @@ export class ProjectPage {
   }
 
   rowOf(projectName) {
-    return this.projectsTable.getByRole("row").filter({
-      has: this.page.getByRole("link", { name: projectName, exact: true }),
-    });
+    return this.projectRow(projectName);
   }
 
   /** The cell of a project's row under a column header. */
@@ -655,7 +634,7 @@ export class ProjectPage {
 
   /** The names of the listed projects, top to bottom. */
   async projectOrder() {
-    return (await this.projectListItems.allTextContents()).map((name) =>
+    return (await this.projectNames.allTextContents()).map((name) =>
       name.trim(),
     );
   }
@@ -670,18 +649,29 @@ export class ProjectPage {
   }
 
   async openSortMenu() {
-    await this.sortButton.click();
-    await this.sortPanel.waitFor({ timeout: scaleTimeout(10000) });
+    await this.listMenu.openPanel("Sort");
   }
 
+  async closeSortMenu() {
+    await this.listMenu.close();
+  }
+
+  /** A field in the Sort panel; aria-checked when active, aria-disabled when it can't sort. */
   sortMenuOption(fieldLabel) {
-    return this.sortPanel.getByRole("button", {
-      name: fieldLabel,
-      exact: true,
-    });
+    return this.listMenu.sortOption(fieldLabel);
   }
 
-  /** Header clicks sort descending first, then flip the direction. */
+  /** The label of the active sort field. */
+  async activeSort() {
+    return this.listMenu.activeSort();
+  }
+
+  /** Returns to the default sort, Last Updated On. */
+  async resetSort() {
+    await this.listMenu.resetSort();
+  }
+
+  /** Header clicks cycle ascending, descending, then back to the default sort. */
   async clickHeader(label) {
     await this.columnHeader(label)
       .getByRole("button", { name: label, exact: true })

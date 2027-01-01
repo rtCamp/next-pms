@@ -4,6 +4,7 @@ import type { ProjectListFilters } from "./types";
 
 const FILTERS: ProjectListFilters = {
   search: "",
+  searchOperator: "like",
   ragStatus: [],
   phase: "",
   status: "",
@@ -30,5 +31,16 @@ describe("buildProjectFilters", () => {
       ["custom_host", "=", "AWS"],
       ["Project Delivery Accelerator", "delivery_accelerator", "=", "Garuda"],
     ]);
+  });
+
+  it("matches the whole project name for an equals search", () => {
+    expect(
+      buildProjectFilters({
+        ...FILTERS,
+        search: "Atlas",
+        searchOperator: "equals",
+      }),
+    ).toEqual([["project_name", "=", "Atlas"]]);
+    expect(buildProjectFilters({ ...FILTERS, search: "Atlas" })).toEqual([]);
   });
 });
