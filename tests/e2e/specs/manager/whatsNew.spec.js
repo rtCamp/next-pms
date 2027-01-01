@@ -48,21 +48,21 @@ test.describe("Global & Navigation: What's new", () => {
 
   const lastSeen = async () =>
     (
-      await getDocList(SETTING, [["name", "=", user.email]], {
+      await getDocList(SETTING, [["name", "=", user.name]], {
         fields: ["whats_new_last_seen"],
       })
     )[0]?.whats_new_last_seen || null;
 
   /** Sets the newest release the user has seen; the app creates the document on first use. */
   const setLastSeen = async (version) => {
-    const [existing] = await getDocList(SETTING, [["name", "=", user.email]]);
+    const [existing] = await getDocList(SETTING, [["name", "=", user.name]]);
     if (existing) {
-      await updateDocument(SETTING, user.email, {
+      await updateDocument(SETTING, user.name, {
         whats_new_last_seen: version,
       });
     } else {
       await createDocument(SETTING, {
-        user: user.email,
+        user: user.name,
         whats_new_last_seen: version,
       });
     }

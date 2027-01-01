@@ -192,7 +192,7 @@ function close() {
        panel, hence 88. -->
   <Dialog
     v-model:open="open"
-    :title="isEdit ? 'Edit Task' : 'Add Task'"
+    :title="isEdit ? 'Edit Task' : 'Add task'"
     position="top"
     :padding-top="88"
     :dismissible="!submitting"
@@ -277,7 +277,7 @@ function close() {
         <Button variant="ghost" label="Cancel" @click="close" />
         <Button
           variant="solid"
-          :label="isEdit ? 'Save' : 'Add Task'"
+          :label="isEdit ? 'Save' : 'Add task'"
           :loading="submitting"
           :disabled="submitting"
           @click="submit"

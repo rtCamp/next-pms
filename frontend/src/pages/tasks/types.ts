@@ -1,20 +1,15 @@
 import type { FilterCondition } from "@/components/Filter";
-import type {
-  TASK_ACTION_COLUMNS,
-  TASK_LIST_COLUMNS,
-  TASK_PRIORITIES,
-  TASK_STATUSES,
-} from "./constants";
+import type { ListTableSearchOperator } from "@/components/ListTable";
+import type { TASK_PRIORITIES, TASK_STATUSES } from "./constants";
 
 export type TaskListStatus = (typeof TASK_STATUSES)[number];
 
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
-export type TaskListColumn =
-  (typeof TASK_LIST_COLUMNS)[number] | (typeof TASK_ACTION_COLUMNS)[number];
-
 export interface TaskListFilters {
   search: string;
+  /** "equals" matches the subject exactly; "like" searches it. */
+  searchOperator: ListTableSearchOperator;
   project: string;
   /** Label of the selected project, kept in the URL so the combobox can show it. */
   projectLabel: string;
