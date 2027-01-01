@@ -69,18 +69,18 @@ export const SelectYearThenMonth: Story = {
     await userEvent.click(toggle());
     await waitFor(() => expect(toggle()).toHaveTextContent(rangeOf(year)));
 
-    await userEvent.click(
-      screen.getByRole("button", { name: String(year + 1) }),
-    );
-    await waitFor(() => expect(toggle()).toHaveTextContent(String(year + 1)));
+    // The grid shows a 12-year block, so pick a neighbour inside it.
+    const target = year % 12 === 11 ? year - 1 : year + 1;
+    await userEvent.click(screen.getByRole("button", { name: String(target) }));
+    await waitFor(() => expect(toggle()).toHaveTextContent(String(target)));
 
     await userEvent.click(await screen.findByRole("button", { name: "Jun" }));
     await waitFor(() =>
       expect(args["onUpdate:modelValue"]).toHaveBeenLastCalledWith(
-        `June ${year + 1}`,
+        `June ${target}`,
       ),
     );
-    await waitFor(() => expect(trigger).toHaveTextContent(`June ${year + 1}`));
+    await waitFor(() => expect(trigger).toHaveTextContent(`June ${target}`));
   },
 };
 
