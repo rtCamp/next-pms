@@ -142,7 +142,7 @@ async function save(value: AddTimeEntry, keepOpen: boolean) {
     hours: value.duration,
     employee: props.pickEmployee ? value.employeeId : session.employee,
   });
-  toast.success("Time Entry submitted successfully");
+  toast.success("Time Entry saved successfully");
   if (keepOpen) await remainingHours.fetch();
 }
 </script>

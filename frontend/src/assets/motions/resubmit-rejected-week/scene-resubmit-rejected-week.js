@@ -192,7 +192,7 @@ kit.scene('resubmit-rejected-week', {
       '<span style="font-size:13px;line-height:19.5px;font-weight:420;color:var(--color-ink-white);white-space:nowrap">' + txt + '</span></div>' +
       '<div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink-white)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></div></div>';
     kit.stage.append(kit.h('<div class="ground"><div class="pms-cam rs-cam"><div class="pms-win">' + side + head + week + all + proj + task +
-      '<div class="pms-abs" style="left:0;right:0;top:0;height:900px">' + skel + '</div>' + pop + dlg + toastBox('rs-toast1', 'Time Entry submitted successfully') + toastBox('rs-toast', 'Timesheet submitted for approval successfully') +
+      '<div class="pms-abs" style="left:0;right:0;top:0;height:900px">' + skel + '</div>' + pop + dlg + toastBox('rs-toast1', 'Time Entry saved successfully') + toastBox('rs-toast', 'Timesheet submitted for approval successfully') +
       '<div class="pms-ring rs-r1" style="left:1391px;top:143px;width:38px;height:38px;border-radius:7px;opacity:0"></div>' +
       '<div class="pms-ring rs-ring" style="opacity:0"></div></div></div></div>'));
     const q = (c) => kit.stage.querySelector('.rs-' + c);

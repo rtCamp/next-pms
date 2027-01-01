@@ -225,7 +225,7 @@ async function submit() {
         hours: form.duration,
         employee: props.employeeId,
       });
-      toast.success("Time Entry submitted successfully");
+      toast.success("Time Entry saved successfully");
     }
     if (props.entries.length === 0 && startMode === "default") emit("close");
     proceedAfterSave?.();

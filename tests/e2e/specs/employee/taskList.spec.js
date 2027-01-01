@@ -47,9 +47,7 @@ test.describe("Employee: Task list", () => {
       dialog.getByRole("combobox", { name: "Task (required)" }),
     ).toHaveValue(data.task);
     await taskPage.addTime("8", data.comment);
-    await expect(
-      taskPage.toast("Time Entry submitted successfully"),
-    ).toBeVisible();
+    await expect(taskPage.toast("Time Entry saved successfully")).toBeVisible();
 
     await taskPage.openTaskDetails(data.task);
     // An employee's popup has no "Time entries" heading; it lists their own entries under the range.

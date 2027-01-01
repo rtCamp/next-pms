@@ -181,7 +181,7 @@ test.describe("Employee : Timesheet", () => {
     await taskPage.clickClockIcon();
     await taskPage.addTime("8", TC23data.payloadCreateTask.description);
     await expect(
-      timesheetPage.toastNotification("Time Entry submitted successfully"),
+      timesheetPage.toastNotification("Time Entry saved successfully"),
     ).toBeVisible();
   });
 
