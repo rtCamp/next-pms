@@ -17,14 +17,38 @@ const toggle = (canvasElement: HTMLElement) =>
     name: "Toggle Atlas UI Stabilization",
   });
 
-export const RowClickToggles: Story = {
+export const ToggleCollapses: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByText("Atlas UI Stabilization"),
-    );
+    await userEvent.click(toggle(canvasElement));
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "false",
+    );
+  },
+};
+
+export const RowClickToggles: Story = {
+  play: async ({ canvasElement }) => {
+    const label = toggle(canvasElement)
+      .getAttribute("aria-label")!
+      .replace("Toggle ", "");
+    await userEvent.click(within(canvasElement).getByText(label));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await userEvent.click(within(canvasElement).getByText(label));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    // Controls inside the row act on their own and leave it as it is.
+    await userEvent.click(
+      within(canvasElement).getAllByRole("button", { name: "Add time" })[0],
+    );
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
     );
   },
 };

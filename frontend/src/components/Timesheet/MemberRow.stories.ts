@@ -5,11 +5,13 @@ import { APPROVAL_STATUSES } from "@/components/ApprovalStatus";
 import { NO_APPROVAL_STATUS } from "./constants";
 import MemberRow from "./MemberRow.vue";
 import { AVATAR, FULL_WEEK, PARTIAL_WEEK } from "./MemberRow.fixtures";
+import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/MemberRow",
   component: MemberRow,
   tags: ["autodocs"],
+  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     label: "Julian Andrews",
