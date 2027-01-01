@@ -12,7 +12,7 @@ defineEmits<{ addTask: [] }>();
       <Breadcrumbs :items="[{ label: 'Tasks' }]" />
       <Button
         variant="solid"
-        label="Add Task"
+        label="Add task"
         icon-left="lucide-plus"
         @click="$emit('addTask')"
       />

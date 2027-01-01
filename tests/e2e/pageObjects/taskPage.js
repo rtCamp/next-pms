@@ -4,6 +4,7 @@ import { readJSONFile, writeDataToFile } from "../utils/fileUtils";
 import { dayOfThisMonth } from "../utils/dateUtils";
 import { gotoWithRetry } from "../utils/navigation.js";
 import { scaleTimeout } from "../utils/timeouts";
+import { ListTableMenu } from "./listTableMenu";
 
 const TASK_TRACKER_PATH = path.resolve(
   __dirname,
@@ -21,21 +22,32 @@ export class TaskPage {
   constructor(page) {
     this.page = page;
 
+    // Column, sort and header menus shared with the Projects list.
+    this.listMenu = new ListTableMenu(page);
+
     // Header Filters
-    this.searchInput = page.getByPlaceholder("Search task").first();
+    // The quick search is a type="search" box named after the field it matches.
+    this.searchInput = page.getByRole("searchbox", { name: "Subject" });
+    // Toggles the search between "Match: Like" and "Match: Equals".
+    this.searchOperatorButton = page.getByRole("button", { name: /^Match: / });
     this.getSearchInputByValue = (taskName) =>
       page.getByRole("textbox", { value: taskName });
     this.saveButton = page.getByRole("button", { name: "Save changes" });
 
     // Tasks Table
-    this.tasksTable = page.getByRole("table");
+    this.tasksTable = page.getByRole("table", { name: "Tasks" });
     // Matching a row by `hasText` is a substring match, which reports the wrong
     // status: searching "Performance Improvements" also matched the unrelated
     // billable task "Performance improvements - response times while browsing
     // desk". The subject cell's own button carries the exact accessible name.
     this.taskSubjectButton = (name) =>
       this.tasksTable.getByRole("button", { name, exact: true });
-    this.emptyTaskList = page.getByText("No tasks found.");
+    // "No tasks found." with nothing filtered, "No tasks match these filters"
+    // (with a Clear filters button) otherwise.
+    this.emptyTaskList = page.getByText(
+      // Unanchored: the paragraph's text keeps the template's surrounding spaces.
+      /No tasks found\.|No tasks match these filters/,
+    );
 
     // Query-builder filter panel. The "Columns" button is gone from the
     // redesign, but "Is Billable" survived as a filter field
@@ -50,7 +62,7 @@ export class TaskPage {
 
     //Task button
     this.addTaskbutton = page.getByRole("button", {
-      name: "Add Task",
+      name: "Add task",
       exact: true,
     });
 
@@ -101,18 +113,14 @@ export class TaskPage {
       .filter({ has: page.getByRole("cell") });
     // Only the subject button has no aria-label (the others are Add time, Star task and Task actions).
     this.subjectButtons = this.rows.locator("button:not([aria-label])");
-    this.toolbar = this.searchInput.locator(
-      "xpath=ancestor::div[contains(@class,'justify-between')][1]",
-    );
-    this.projectFilter = this.toolbar.getByPlaceholder("Project");
-    // frappe-ui's MultiSelect drops its aria-label and names its trigger after
-    // the selection, so it's found by its trigger slot; the Project combobox's
-    // trigger is not a button.
-    this.statusFilter = this.toolbar
-      .locator('button[data-slot="trigger"]')
-      .first();
-    this.sortButton = page.getByRole("button", { name: /^Sort/ }).first();
-    this.columnsToggle = page.getByRole("button", { name: /^Columns/ }).first();
+    // Found by role: the toolbar's selects sit beside hidden copies that size
+    // them to their widest option, and a placeholder match would find those too.
+    this.projectFilter = page.getByRole("combobox", { name: "Project" });
+    // The Status MultiSelect's trigger. The Status column's sort button is also
+    // a button named "Status"; only the filter carries the aria-label.
+    this.statusFilter = page
+      .getByRole("button", { name: "Status", exact: true })
+      .and(page.locator('[aria-label="Status"]'));
     this.clearAllFiltersButton = page.getByRole("button", {
       name: /clear all filters/i,
     });
@@ -122,7 +130,7 @@ export class TaskPage {
     // Add / Edit Task dialog
     this.taskDialog = page
       .getByRole("dialog")
-      .filter({ hasText: /(Add|Edit) Task/ });
+      .filter({ hasText: /(Add|Edit) task/i });
     this.projectInput = this.taskDialog.getByPlaceholder("Select project");
     this.subjectInput = this.taskDialog.getByPlaceholder("Add subject");
     this.hoursInput = this.taskDialog.getByPlaceholder("Hours");
@@ -134,7 +142,7 @@ export class TaskPage {
       .locator("[contenteditable]")
       .first();
     this.submitButton = this.taskDialog.getByRole("button", {
-      name: /^(Add Task|Save)$/,
+      name: /^(Add task|Save)$/,
     });
     this.cancelButton = this.taskDialog.getByRole("button", {
       name: "Cancel",
@@ -200,12 +208,14 @@ export class TaskPage {
   // --------------------------------------
 
   /**
-   * Retrieves the header row from the tasks table.
+   * Retrieves the header row from the tasks table: the row of columnheaders.
    */
   async getHeaderRow() {
     await this.tasksTable.waitFor({ state: "visible" });
 
-    return this.tasksTable.locator("//thead//tr");
+    return this.tasksTable
+      .getByRole("row")
+      .filter({ has: this.page.getByRole("columnheader") });
   }
 
   /**
@@ -223,7 +233,7 @@ export class TaskPage {
   async getTaskRow(name) {
     await this.tasksTable.waitFor({ state: "visible" });
 
-    return this.tasksTable.locator(`//tr[.//p[contains(text(), '${name}')]]`);
+    return this.rowOf(name);
   }
 
   /**
@@ -391,14 +401,9 @@ export class TaskPage {
    * Checks if the specified column is present in table.
    */
   async isColumnPresent(name) {
-    const headerRow = await this.getHeaderRow();
-    const column = headerRow.locator("//th//p", { hasText: name });
+    await this.tasksTable.waitFor({ state: "visible" });
 
-    if ((await column.count()) > 0) {
-      return true;
-    }
-
-    return false;
+    return (await this.columnHeader(name).count()) > 0;
   }
 
   /**
@@ -406,20 +411,9 @@ export class TaskPage {
    * Return -1 if column is not found.
    */
   async getColIndex(name) {
-    const headerCols = (await this.getHeaderRow()).locator(
-      "//p[@class='truncate']",
-    );
-    const count = await headerCols.count();
+    await this.tasksTable.waitFor({ state: "visible" });
 
-    for (let idx = 0; idx < count; idx++) {
-      const text = await headerCols.nth(idx).textContent();
-
-      if (text === name) {
-        return idx;
-      }
-    }
-
-    return -1;
+    return (await this.listMenu.headers()).indexOf(name);
   }
 
   /**
@@ -510,7 +504,9 @@ export class TaskPage {
     await this.addTaskModal.getByPlaceholder("Hours").fill(duration);
     await this.selectComboboxOption("Select project", project);
     await this.addTaskModal.locator("[contenteditable]").first().fill(desc);
-    await this.addTaskModal.getByRole("button", { name: "Add Task" }).click();
+    await this.addTaskModal
+      .getByRole("button", { name: "Add task", exact: true })
+      .click();
     await expect(this.successBanner).toBeVisible();
 
     //  Write to task-tracking file
@@ -701,52 +697,39 @@ export class TaskPage {
   // List: sorting and columns
   // --------------------------------------
 
-  /** Picks a field in the Sort menu. */
+  /** Picks a field in the More menu's Sort panel; a new field sorts descending. */
   async sortBy(label) {
-    await this.sortButton.click();
-    // The header button has the same name; the menu is the later one.
-    await this.page
-      .getByRole("button", { name: label, exact: true })
-      .last()
-      .click();
-    await this.page.keyboard.press("Escape");
+    await this.listMenu.sortBy(label);
   }
 
+  /** Returns to the default sort, Last updated ("Reset sort" in the Sort panel). */
   async clearSort() {
-    await this.sortButton.click();
-    await this.page.getByRole("button", { name: "Clear sort" }).click();
-    await this.page.keyboard.press("Escape");
+    await this.listMenu.resetSort();
   }
 
+  /** The label of the active sort field, as the Sort panel checks it. */
+  async activeSort() {
+    return this.listMenu.activeSort();
+  }
+
+  /** Header clicks sort descending first, then flip the direction. */
   async clickHeader(label) {
-    await this.columnHeader(label).getByRole("button").click();
-  }
-
-  /** Opens the Columns menu unless it is already open: the button toggles it. */
-  async openColumnsMenu() {
-    const open = await this.page
-      .getByRole("button", { name: /^Remove column:/ })
-      .first()
-      .isVisible();
-    if (!open) await this.columnsToggle.click();
+    await this.columnHeader(label)
+      .getByRole("button", { name: label, exact: true })
+      .click();
   }
 
   async removeColumn(name) {
-    await this.openColumnsMenu();
-    await this.page
-      .getByRole("button", { name: `Remove column: ${name}` })
-      .click();
+    await this.listMenu.setColumnShown(name, false);
   }
 
+  /** Ticks a hidden column in the Columns panel; it joins the end of the layout. */
   async addColumn(name) {
-    await this.openColumnsMenu();
-    await this.page.getByRole("button", { name: "Add Column" }).click();
-    await this.page.getByRole("option", { name, exact: true }).click();
+    await this.listMenu.setColumnShown(name, true);
   }
 
   async resetColumns() {
-    await this.openColumnsMenu();
-    await this.page.getByRole("button", { name: "Reset to Default" }).click();
+    await this.listMenu.resetColumns();
   }
 
   // --------------------------------------

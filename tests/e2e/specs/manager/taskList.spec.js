@@ -36,10 +36,8 @@ const DEFAULT_HEADERS = [
   "Expected time",
   "Priority",
   "Due date",
-  // The action columns' headers are screen-reader only.
-  "Add time",
-  "Star",
-  "Actions",
+  // The actions column's header is screen-reader only.
+  "Row actions",
 ];
 
 test.describe("Manager: Task list", () => {
@@ -327,7 +325,7 @@ test.describe("Manager: Task list", () => {
     }
   });
 
-  test("TC176: The Sort menu defaults to Last updated, re-orders the list, and Clear sort goes back", async ({
+  test("TC176: The Sort menu defaults to Last updated, re-orders the list, and Reset sort goes back", async ({
     jsonDir,
   }) => {
     allure.story("Task");
@@ -340,7 +338,7 @@ test.describe("Manager: Task list", () => {
     const byRecency = [subjectOf("A"), subjectOf("C"), subjectOf("B")];
 
     await openProjectList(data, projectId);
-    await expect(taskPage.sortButton).toContainText("Last updated");
+    expect(await taskPage.activeSort()).toBe("Last updated");
     await expect(taskPage.subjectButtons).toHaveText(byRecency);
 
     await taskPage.sortBy("Subject");
@@ -350,12 +348,12 @@ test.describe("Manager: Task list", () => {
       subjectOf("A"),
     ]);
     expect(taskPage.param("sortField")).toBe("subject");
-    await expect(taskPage.sortButton).toContainText("Subject");
+    expect(await taskPage.activeSort()).toBe("Subject");
 
     await taskPage.clearSort();
     await expect(taskPage.subjectButtons).toHaveText(byRecency);
     expect(taskPage.param("sortField")).toBeNull();
-    await expect(taskPage.sortButton).toContainText("Last updated");
+    expect(await taskPage.activeSort()).toBe("Last updated");
   });
 
   test("TC177: A column header sorts descending first and then ascending, and reports the direction", async ({
@@ -370,8 +368,7 @@ test.describe("Manager: Task list", () => {
 
     await openProjectList(data, projectId);
     const header = taskPage.columnHeader("Subject");
-    // frappe-ui leaves aria-sort off an unsorted header, which means "none".
-    await expect(header).not.toHaveAttribute("aria-sort");
+    await expect(header).toHaveAttribute("aria-sort", "none");
 
     await taskPage.clickHeader("Subject");
     await expect(header).toHaveAttribute("aria-sort", "descending");
@@ -392,7 +389,7 @@ test.describe("Manager: Task list", () => {
     expect(taskPage.param("sortOrder")).toBe("asc");
   });
 
-  test("TC178: The Columns menu hides and re-adds a column, and Reset restores the default set", async ({
+  test("TC178: The Columns panel hides and re-adds a column, and Reset columns restores the default set", async ({
     jsonDir,
   }) => {
     allure.story("Task");
@@ -404,7 +401,9 @@ test.describe("Manager: Task list", () => {
 
     await taskPage.removeColumn("Priority");
     await expect(taskPage.columnHeader("Priority")).toHaveCount(0);
-    await expect(taskPage.rows.first().getByRole("cell")).toHaveCount(8);
+    await expect(taskPage.rows.first().getByRole("cell")).toHaveCount(
+      DEFAULT_HEADERS.length - 1,
+    );
     expect(taskPage.param("columnOrder")).toBe(
       "subject,project_name,status,expected_time,exp_end_date",
     );
@@ -566,8 +565,7 @@ test.describe("Manager: Task list", () => {
       "4h",
       "High",
       dueDateText(dayOfThisMonth(20)),
-      "",
-      "",
+      // The row actions cell holds only icon buttons.
       "",
     ]);
     expect(task).toMatchObject({

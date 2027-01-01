@@ -1,3 +1,5 @@
+import type { ListTableColumn } from "@/components/ListTable";
+
 export const TASK_LIST_PAGE_SIZE = 20;
 
 /** Statuses offered in the status filter (`Template` is left out). */
@@ -22,35 +24,45 @@ export const TASK_PRIORITY_OPTIONS = TASK_PRIORITIES.map((priority) => ({
   value: priority,
 }));
 
-/** Sort fields; `column` links a field to its list column for the header sort buttons. */
-export const TASK_SORTABLE_FIELDS = [
-  { column: "subject", field: "subject", label: "Subject" },
-  { column: "project_name", field: "project", label: "Project" },
-  { column: "status", field: "status", label: "Status" },
-  { column: "expected_time", field: "expected_time", label: "Expected time" },
-  { column: "priority", field: "priority", label: "Priority" },
-  { column: "exp_end_date", field: "exp_end_date", label: "Due date" },
-  { column: "modified", field: "modified", label: "Last updated" },
+/** Fields the More menu's Sort panel offers; the list columns' sorts come first. */
+export const TASK_SORT_FIELDS = [
+  { field: "subject", label: "Subject" },
+  { field: "project", label: "Project" },
+  { field: "status", label: "Status" },
+  { field: "expected_time", label: "Expected time" },
+  { field: "priority", label: "Priority" },
+  { field: "exp_end_date", label: "Due date" },
+  { field: "modified", label: "Last updated" },
 ] as const;
 
 export const DEFAULT_TASK_SORT = { field: "modified", order: "desc" } as const;
 
-/** Data columns, in default order; the user can hide and reorder them. */
+/** Data columns, in default order; the user can hide, pin, move and resize them. */
 export const TASK_LIST_COLUMNS = [
-  { key: "subject", label: "Subject", width: "280px" },
-  { key: "project_name", label: "Project", width: "200px" },
-  { key: "status", label: "Status", width: "160px" },
-  { key: "expected_time", label: "Expected time", width: "140px" },
-  { key: "priority", label: "Priority", width: "120px" },
-  { key: "exp_end_date", label: "Due date", width: "140px" },
-] as const;
+  { key: "subject", label: "Subject", sortField: "subject", required: true },
+  { key: "project_name", label: "Project", sortField: "project" },
+  { key: "status", label: "Status", sortField: "status" },
+  { key: "expected_time", label: "Expected time", sortField: "expected_time" },
+  { key: "priority", label: "Priority", sortField: "priority" },
+  { key: "exp_end_date", label: "Due date", sortField: "exp_end_date" },
+] as const satisfies readonly ListTableColumn[];
 
-/** Trailing per-row controls; always shown and never offered in the column selector. */
-export const TASK_ACTION_COLUMNS = [
-  { key: "add_time", label: "", width: "48px" },
-  { key: "like", label: "", width: "48px" },
-  { key: "actions", label: "", width: "48px" },
-] as const;
+/** The row controls (Add time, star, row menu), sized to their buttons and always last. */
+export const TASK_ACTIONS_COLUMN: ListTableColumn = {
+  key: "actions",
+  label: "",
+  srLabel: "Row actions",
+  align: "end",
+  fixedWidth: "max-content",
+  required: true,
+};
 
-/** Query param holding the column order; left out when it's the default. */
-export const TASK_COLUMN_PARAM = "columnOrder";
+export const TASK_LAYOUT_PARAMS = {
+  order: "columnOrder",
+  pinned: "pinned",
+  widths: "widths",
+};
+
+export const DEFAULT_PINNED_TASK_COLUMNS = ["subject"];
+
+export const MAX_PINNED_TASK_COLUMNS = 3;
