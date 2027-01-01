@@ -1478,11 +1478,11 @@ def get_calendar_timeline_items(
     the caller's User Permissions; only items belonging to those projects are
     returned.
 
-        item.start_date < to_date AND item.planned_end_date > from_date
+        item.start_date < to_date AND item.planned_end_date >= from_date
 
     Args:
-        from_date: Lower bound of the overlap window (YYYY-MM-DD).
-        to_date: Upper bound of the overlap window (YYYY-MM-DD).
+        from_date: First day of the window, inclusive (YYYY-MM-DD).
+        to_date: Day after the last day of the window, exclusive (YYYY-MM-DD).
         project: Optional single-project filter. When omitted, items for every
             accessible project are returned. An inaccessible project yields an
             empty result rather than an error.
@@ -1549,7 +1549,7 @@ def _get_calendar_timeline_items(range_start, range_end, project: str | None, un
         .on(PTI.category == PTIC.name)
         .select(*[PTI[field] for field in TIMELINE_ITEM_FIELDS], PTIC.category_name.as_("category_label"))
         .where(PTI.project.isin(list(project_name_map)))
-        .where((PTI.start_date < range_end) & (PTI.planned_end_date > range_start))
+        .where((PTI.start_date < range_end) & (PTI.planned_end_date >= range_start))
         .orderby(PTI.start_date)
         .orderby(PTI.planned_end_date)
         .run(as_dict=True)

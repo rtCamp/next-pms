@@ -4,10 +4,12 @@
 import unittest
 
 import frappe
+from erpnext import get_default_company
 from frappe.tests import IntegrationTestCase
-from frappe.utils import add_days, today
+from frappe.utils import add_days, getdate, today
 
 from next_pms.api.dashboard import (
+    _get_calendar_timeline_items,
     _get_employees_on_leave,
     approve_leave_application,
     get_employees_on_leave,
@@ -124,3 +126,51 @@ class TestEmployeesOnLeaveNotifyUsers(IntegrationTestCase):
                     action(*args)
 
         self.assertEqual(frappe.db.get_value("Leave Application", self.open_leave, "status"), "Open")
+
+
+class TestCalendarTimelineItemsRange(IntegrationTestCase):
+    """The calendar returns items that overlap [from_date, to_date), with to_date exclusive."""
+
+    RANGE_START = getdate("2031-08-04")
+    RANGE_END = getdate("2031-08-18")
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        frappe.set_user("Administrator")
+        cls.project = (
+            frappe.get_doc(
+                {"doctype": "Project", "project_name": "Calendar Range Widget", "company": get_default_company()}
+            )
+            .insert(ignore_permissions=True)
+            .name
+        )
+        for title, start, end in (
+            ("Day before", "2031-08-03", "2031-08-03"),
+            ("First day", "2031-08-04", "2031-08-04"),
+            ("Ends on first day", "2031-07-28", "2031-08-04"),
+            ("Last day", "2031-08-17", "2031-08-17"),
+            ("Day after", "2031-08-18", "2031-08-18"),
+        ):
+            frappe.get_doc(
+                {
+                    "doctype": "Project Timeline Item",
+                    "title": title,
+                    "project": cls.project,
+                    "type": "Milestone",
+                    "start_date": start,
+                    "planned_end_date": end,
+                    "item_owner": "Administrator",
+                }
+            ).insert(ignore_permissions=True)
+
+    def setUp(self):
+        _get_calendar_timeline_items.clear_cache()
+
+    def tearDown(self):
+        _get_calendar_timeline_items.clear_cache()
+
+    def test_includes_items_on_the_first_and_last_day(self):
+        result = _get_calendar_timeline_items(self.RANGE_START, self.RANGE_END, self.project)
+        titles = sorted(item["title"] for item in result["data"])
+        self.assertEqual(titles, ["Ends on first day", "First day", "Last day"])
