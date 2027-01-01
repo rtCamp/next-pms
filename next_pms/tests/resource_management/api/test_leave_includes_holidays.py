@@ -9,7 +9,7 @@ from next_pms.resource_management.api.utils.query import (
     get_employee_leaves,
     leave_includes_holidays,
 )
-from next_pms.tests.utils import make_employee, make_holiday_list
+from next_pms.tests.utils import assign_holiday_list, make_employee, make_holiday_list
 from next_pms.timesheet.api.team import get_team_timesheet_data
 from next_pms.timesheet.api.utils import get_holidays
 
@@ -142,19 +142,7 @@ class TestLeaveWeekendRendering(IntegrationTestCase):
             reports_to=cls.manager,
         )
         # Employee.holiday_list is ignored; HRMS resolves via Holiday List Assignment.
-        if not frappe.db.exists(
-            "Holiday List Assignment",
-            {"assigned_to": cls.employee, "from_date": "2026-01-01", "docstatus": 1},
-        ):
-            frappe.get_doc(
-                {
-                    "doctype": "Holiday List Assignment",
-                    "applicable_for": "Employee",
-                    "assigned_to": cls.employee,
-                    "holiday_list": holiday_list.name,
-                    "from_date": "2026-01-01",
-                }
-            ).insert(ignore_permissions=True).submit()
+        assign_holiday_list(cls.employee, holiday_list.name, "2026-01-01")
 
         for name, include_holiday in ((INCLUDES_HOLIDAYS_TYPE, 1), (EXCLUDES_HOLIDAYS_TYPE, 0)):
             if not frappe.db.exists("Leave Type", name):

@@ -6,7 +6,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate
 
 from next_pms.setup import install_custom_fields
-from next_pms.tests.utils import make_employee, make_holiday_list
+from next_pms.tests.utils import assign_holiday_list, make_employee, make_holiday_list
 from next_pms.timesheet.api.team import _approve_or_reject_timesheet, get_team_timesheet_data
 from next_pms.timesheet.api.timesheet import get_timesheet_data, submit_for_approval
 from next_pms.timesheet.api.timesheet import save as save_timesheet
@@ -72,19 +72,7 @@ class TestTimesheetRejectionReason(IntegrationTestCase):
             EMPLOYEE_USER, company=cls.company, reports_to=cls.manager, leave_approver="Administrator"
         )
 
-        if not frappe.db.exists(
-            "Holiday List Assignment",
-            {"assigned_to": cls.employee, "from_date": "2026-01-01", "docstatus": 1},
-        ):
-            frappe.get_doc(
-                {
-                    "doctype": "Holiday List Assignment",
-                    "applicable_for": "Employee",
-                    "assigned_to": cls.employee,
-                    "holiday_list": holiday_list.name,
-                    "from_date": "2026-01-01",
-                }
-            ).insert(ignore_permissions=True).submit()
+        assign_holiday_list(cls.employee, holiday_list.name, "2026-01-01")
 
         if not frappe.db.exists("Customer", {"customer_name": CUSTOMER_NAME}):
             frappe.get_doc(

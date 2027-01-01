@@ -119,6 +119,37 @@ def assign_empty_holiday_list(employee, name="Test Empty Holiday List"):
     ).insert(ignore_permissions=True).submit()
 
 
+def assign_holiday_list(employee, holiday_list, from_date):
+    """Make `holiday_list` the one HRMS resolves for `employee` from `from_date` on.
+
+    frappe_hrms_xt assigns the list `make_employee` sets when the employee is inserted, starting
+    on that list's own start date, which moves with today. Cancel every other assignment of the
+    employee so that one can neither share `from_date` nor start after it and win.
+    """
+    for name in frappe.get_all(
+        "Holiday List Assignment",
+        filters={"assigned_to": employee, "holiday_list": ("!=", holiday_list), "docstatus": 1},
+        pluck="name",
+    ):
+        frappe.get_doc("Holiday List Assignment", name).cancel()
+
+    if frappe.db.exists(
+        "Holiday List Assignment",
+        {"assigned_to": employee, "holiday_list": holiday_list, "from_date": from_date, "docstatus": 1},
+    ):
+        return
+
+    frappe.get_doc(
+        {
+            "doctype": "Holiday List Assignment",
+            "applicable_for": "Employee",
+            "assigned_to": employee,
+            "holiday_list": holiday_list,
+            "from_date": from_date,
+        }
+    ).insert(ignore_permissions=True).submit()
+
+
 def make_test_employee(**fields):
     """Insert an Employee with only the mandatory fields filled and return its name."""
     if not frappe.db.exists("Gender", "Male"):
