@@ -145,7 +145,7 @@ kit.scene('note-from-template', {
       item(6, 'New from template') + item(34, 'New blank note') + item(62, 'Create template') + '</div>';
     const btn = (cls, x, w, label, extra) => '<div class="pms-abs ' + cls + '" style="left:' + x + 'px;top:542.1px;width:' + w + 'px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:420;white-space:nowrap;' + extra + '">' + label + '</div>';
     const dlg = '<div class="pms-abs nt-d" style="left:496px;top:120px;width:448px;height:594.1px;border-radius:16px;background:var(--color-surface-modal);box-shadow:0 0 1px rgba(0,0,0,.19), 0 1px 2px rgba(0,0,0,.07), 0 6px 15px -5px rgba(0,0,0,.11);opacity:0;visibility:hidden">' +
-      '<div class="pms-abs" style="left:24px;top:20px;font-size:20px;font-weight:500;line-height:30px;color:var(--color-ink-gray-9);white-space:nowrap">Add template</div>' +
+      '<div class="pms-abs" style="left:24px;top:20px;font-size:20px;font-weight:500;line-height:30px;color:var(--color-ink-gray-9);white-space:nowrap">Add Template</div>' +
       '<div class="pms-abs" style="left:412px;top:27px;color:var(--color-ink-gray-8)">' + sv16(P_X) + '</div>' +
       '<div class="pms-abs" style="left:24px;top:70px;width:400px;height:32px;box-sizing:border-box;border-radius:8px;background:var(--color-surface-gray-2)"></div>' +
       '<div class="pms-abs" style="left:34px;top:78px;color:var(--color-ink-gray-5)">' + sv16(P_SEARCH) + '</div>' + GT(65, 86, 96) +

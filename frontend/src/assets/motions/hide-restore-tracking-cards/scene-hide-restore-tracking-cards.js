@@ -92,7 +92,7 @@ const CARD = (x, y, w, h, inner) => '<div class="pms-abs" style="left:' + x + 'p
 // Focus: a burn card as the app draws it (card-relative coordinates)
 const BURN = {
   budget: { title: 'Budget burn (to date)', link: '', a: 0.24, f: 0.72, rows: [['Actual budget burn', '₹1,20,000.00', 'surface-green-5'], ['Forecasted budget burn', '₹2,40,000.00', 'surface-green-3'], ['Total project budget', '₹5,00,000.00', 'surface-gray-3']] },
-  cost: { title: 'Cost burn (to date)', link: 'All timesheets', a: 0.225, f: 0.675, rows: [['Actual cost incurred', '₹90,000.00', 'surface-green-5'], ['Forecasted cost to completion', '₹1,80,000.00', 'surface-green-3'], ['Target cost', '₹4,00,000.00', 'surface-gray-3']] },
+  cost: { title: 'Cost burn (to date)', link: 'All Timesheets', a: 0.225, f: 0.675, rows: [['Actual cost incurred', '₹90,000.00', 'surface-green-5'], ['Forecasted cost to completion', '₹1,80,000.00', 'surface-green-3'], ['Target cost', '₹4,00,000.00', 'surface-gray-3']] },
 };
 const burnCard = (cls, kind, x, w) => {
   const d = BURN[kind];

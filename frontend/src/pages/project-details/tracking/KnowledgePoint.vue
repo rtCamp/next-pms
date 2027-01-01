@@ -13,7 +13,7 @@ defineProps<{
 }>();
 
 const CARD =
-  "flex h-20 min-w-0 flex-1 flex-col justify-between rounded-6 border border-outline-gray-1 bg-surface-base p-4";
+  "flex h-20 min-w-0 flex-1 flex-col justify-between rounded-7 border border-outline-gray-1 bg-surface-elevation-1 p-3";
 const VALUE = "text-2xl-medium leading-tighter text-ink-gray-8";
 
 const valueLabel = useTemplateRef("valueLabel");
@@ -41,7 +41,7 @@ function measure() {
         target="_blank"
         rel="noreferrer noopener"
         :aria-label="title"
-        class="absolute inset-0 rounded-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
+        class="absolute inset-0 rounded-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
         @mouseenter="measure"
         @focus="measure"
       />

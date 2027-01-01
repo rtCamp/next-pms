@@ -1,14 +1,21 @@
+import json
 import unittest
 from unittest.mock import patch
 
 import frappe
+from erpnext import get_default_company
 from frappe.tests import IntegrationTestCase
+from frappe.utils import add_days
 
-from next_pms.resource_management.ai_staffing import crm_xt_installed, data
+from next_pms.resource_management.ai_staffing import crm_xt_installed, data, pipeline
 from next_pms.resource_management.ai_staffing.pipeline import run_staffing, sync_project_value
 from next_pms.resource_management.ai_staffing.review import get_staffing_gaps
+from next_pms.resource_management.api.project import get_resource_management_project_view_data
+from next_pms.resource_management.api.team import get_resource_management_team_view_data
 from next_pms.tests.resource_management.ai_staffing.utils import (
+    LAUNCH,
     ORGANIZATION,
+    START,
     make_deal,
     make_staff,
     mocked_sheet,
@@ -54,17 +61,34 @@ class TestAIStaffingPipeline(IntegrationTestCase):
             as_dict=True,
         )
 
+    def make_project(self, name: str, customer: str = "AIS Planning") -> str:
+        if not frappe.db.exists("Customer", customer):
+            frappe.get_doc({"doctype": "Customer", "customer_name": customer, "default_currency": "USD"}).insert(
+                ignore_permissions=True
+            )
+        values = {"project_name": name, "company": get_default_company(), "customer": customer}
+        return frappe.get_doc({"doctype": "Project", **values}).insert(ignore_permissions=True).name
+
+    def use_shared_project(self) -> str:
+        project = self.make_project(f"AIS Tentative Planning {frappe.generate_hash(length=6)}")
+        frappe.db.set_single_value("AI Staffing Settings", {"use_shared_project": 1, "shared_project": project})
+        self.addCleanup(frappe.db.set_single_value, "AI Staffing Settings", "use_shared_project", 0)
+        return project
+
     def allocations(self, project: str) -> list[frappe._dict]:
         return frappe.get_all(
             "Resource Allocation",
             filters={"project": project},
             fields=[
+                "name",
                 "employee",
                 "status",
                 "is_ai_created",
                 "is_billable",
                 "hours_allocated_per_day",
                 "ai_allocation_reason",
+                "ai_staffing_request",
+                "note",
             ],
         )
 
@@ -141,6 +165,29 @@ class TestAIStaffingPipeline(IntegrationTestCase):
         )
         self.assertEqual([a.employee for a in self.allocations(second)], [self.other_senior])
 
+    def test_overlapping_allocations_carry_manual_day_edits_but_not_leave(self):
+        project = self.staff_deal(make_deal()).project
+        name = frappe.db.get_value(
+            "Resource Allocation", {"project": project, "employee": self.wordpress_senior}, "name"
+        )
+        for day, source in ((START, "Manual"), (add_days(START, 1), "Leave")):
+            frappe.get_doc(
+                {
+                    "doctype": "Resource Allocation Extra Entry",
+                    "parent": name,
+                    "parenttype": "Resource Allocation",
+                    "parentfield": "override",
+                    "date": day,
+                    "hours": 2,
+                    "source": source,
+                }
+            ).insert(ignore_permissions=True)
+
+        bookings = data.allocations_overlapping(START, LAUNCH, exclude_project="another project")
+
+        [booking] = [b for b in bookings if b.name == name]
+        self.assertEqual([row.date for row in booking.override], [START])
+
     def test_value_sync_follows_the_deal_but_never_blanks_the_project(self):
         deal = make_deal()
         project = self.staff_deal(deal).project
@@ -192,3 +239,176 @@ class TestAIStaffingPipeline(IntegrationTestCase):
             get_staffing_gaps([request.project]),
             {request.project: [{"role": "Designer", "needed": 2, "filled": 0}]},
         )
+
+    def test_the_shared_project_holds_a_deals_allocations_and_names_the_deal(self):
+        shared = self.use_shared_project()
+        deal = make_deal()
+
+        request = self.staff_deal(deal)
+
+        self.assertEqual((request.status, request.project), ("Allocated", shared), request.error)
+        allocations = self.allocations(shared)
+        self.assertEqual({a.employee for a in allocations}, {self.wordpress_senior, self.qa})
+        self.assertEqual({a.ai_staffing_request for a in allocations}, {deal})
+        self.assertEqual({a.note for a in allocations}, {f"For deal {ORGANIZATION} - {deal}"})
+        self.assertFalse(frappe.db.exists("Project", {"custom_deal": deal}))
+        self.assertFalse(frappe.db.get_value("CRM Deal", deal, "custom_project"))
+
+    def test_a_deals_value_never_reaches_the_shared_project(self):
+        shared = self.use_shared_project()
+        deal = make_deal()
+        self.staff_deal(deal)
+
+        frappe.db.set_value("CRM Deal", deal, "expected_deal_value", 60000)
+        sync_project_value(deal)
+
+        self.assertEqual(frappe.db.get_value("Project", shared, "estimated_costing"), 0)
+
+    def test_people_held_in_the_shared_project_for_one_deal_are_busy_for_the_next(self):
+        shared = self.use_shared_project()
+        first, second = make_deal(), make_deal()
+        tabs = sow_tabs({"Sr CMS Dev": ("8", "1")})
+
+        self.staff_deal(first, tabs=tabs)
+        self.staff_deal(second, tabs=tabs)
+
+        self.assertEqual(
+            {a.ai_staffing_request: a.employee for a in self.allocations(shared)},
+            {first: self.wordpress_senior, second: self.other_senior},
+        )
+
+    def test_bookings_are_read_in_a_transaction_begun_after_the_inputs(self):
+        # A run that waited for the lock would otherwise read the bookings as they were before it.
+        load_employees, lock_bookings = data.active_employees, pipeline._lock_bookings
+        commits = {}
+
+        def employees():
+            commits["inputs"] = frappe.db.commit.call_count
+            return load_employees()
+
+        def lock():
+            commits["lock"] = frappe.db.commit.call_count
+            lock_bookings()
+
+        self.use_shared_project()
+        with patch.object(data, "active_employees", employees), patch.object(pipeline, "_lock_bookings", lock):
+            self.staff_deal(make_deal())
+
+        self.assertGreater(commits["lock"], commits["inputs"])
+
+    def test_an_allocation_without_a_project_keeps_its_employee_busy(self):
+        self.use_shared_project()
+        self.make_project("AIS Client Work", customer="AIS Client")
+        frappe.get_doc(
+            {
+                "doctype": "Resource Allocation",
+                "employee": self.wordpress_senior,
+                "customer": "AIS Client",
+                "allocation_start_date": START,
+                "allocation_end_date": LAUNCH,
+                "hours_allocated_per_day": 8,
+                "status": "Confirmed",
+            }
+        ).insert(ignore_permissions=True)
+
+        request = self.staff_deal(make_deal(), tabs=sow_tabs({"Sr CMS Dev": ("8", "1")}))
+
+        self.assertEqual([a.employee for a in self.allocations(request.project)], [self.other_senior])
+
+    def test_the_shared_project_can_hold_one_person_for_two_deals(self):
+        shared = self.use_shared_project()
+        first, second = make_deal(), make_deal()
+        tabs = sow_tabs({"QA Engineer": ("4", "1")})
+
+        self.staff_deal(first, tabs=tabs)
+        request = self.staff_deal(second, tabs=tabs)
+
+        self.assertEqual(request.status, "Allocated", request.error)
+        self.assertEqual(
+            {(a.ai_staffing_request, a.employee) for a in self.allocations(shared)},
+            {(first, self.qa), (second, self.qa)},
+        )
+
+    def test_the_shared_project_still_rejects_a_second_booking_for_the_same_deal(self):
+        shared = self.use_shared_project()
+        self.staff_deal(make_deal(), tabs=sow_tabs({"QA Engineer": ("4", "1")}))
+        held = frappe.get_doc("Resource Allocation", self.allocations(shared)[0].name)
+        by_hand = frappe.copy_doc(held).update({"is_ai_created": 0, "ai_staffing_request": None})
+
+        self.assertRaisesRegex(frappe.ValidationError, "already allocated", frappe.copy_doc(held).insert)
+        self.assertRaisesRegex(frappe.ValidationError, "already allocated", by_hand.insert)
+
+    def test_approving_out_of_the_shared_project_needs_the_deals_own_project(self):
+        shared = self.use_shared_project()
+        deal = make_deal()
+        self.staff_deal(deal, tabs=sow_tabs({"QA Engineer": ("4", "1")}))
+        own_project = self.make_project(f"AIS Won {deal}", customer="AIS Won Client")
+        name = self.allocations(shared)[0].name
+        # The setting names another project now, but the first one still only holds plans.
+        new_shared = self.use_shared_project()
+
+        for project in (shared, new_shared, None):
+            with self.subTest(project=project):
+                allocation = frappe.get_doc("Resource Allocation", name)
+                allocation.update({"is_ai_created": 0, "project": project})
+                self.assertRaisesRegex(frappe.ValidationError, "deal's own project", allocation.save)
+
+        allocation = frappe.get_doc("Resource Allocation", name)
+        allocation.update({"is_ai_created": 0, "project": own_project, "customer": "AIS Won Client"}).save()
+
+        self.assertEqual(self.allocations(shared), [])
+        self.assertIn(deal, allocation.note)
+
+    def test_a_project_shared_earlier_can_become_a_deals_own(self):
+        earlier = self.use_shared_project()
+        self.staff_deal(make_deal(), tabs=sow_tabs({"Sr CMS Dev": ("4", "1")}))
+        shared = self.use_shared_project()
+        self.staff_deal(make_deal(), tabs=sow_tabs({"QA Engineer": ("4", "1")}))
+
+        allocation = frappe.get_doc("Resource Allocation", self.allocations(shared)[0].name)
+        allocation.update({"is_ai_created": 0, "project": earlier}).save()
+
+        self.assertIn(allocation.name, [a.name for a in self.allocations(earlier)])
+
+    def test_the_allocation_lists_flag_only_what_the_shared_project_holds(self):
+        project = self.use_shared_project()
+        self.staff_deal(make_deal(), tabs=sow_tabs({"QA Engineer": ("4", "1")}))
+        # The same project then becomes another deal's own.
+        frappe.db.set_single_value("AI Staffing Settings", "use_shared_project", 0)
+        frappe.db.set_value("Customer", "AIS Planning", "custom_crm_organization", ORGANIZATION)
+        self.staff_deal(make_deal(custom_project=project), tabs=sow_tabs({"Sr CMS Dev": ("4", "1")}))
+
+        by_project = get_resource_management_project_view_data(str(START), project_id=json.dumps([project]))["data"]
+        by_employee = get_resource_management_team_view_data(str(START), employee_id=json.dumps(list(self.staff)))
+
+        expected = {self.qa: True, self.wordpress_senior: False}
+        for allocations in (by_project[0]["project_allocations"].values(), by_employee["resource_allocations"]):
+            self.assertEqual({a.employee: a.in_shared_project for a in allocations}, expected)
+
+    def test_a_failed_run_in_the_shared_project_can_be_retried_with_a_project_of_its_own(self):
+        shared = self.use_shared_project()
+        deal = make_deal()
+        with patch.object(data, "allocations_overlapping", side_effect=frappe.ValidationError("Try again")):
+            self.assertEqual(self.staff_deal(deal).status, "Failed")
+
+        frappe.db.set_single_value("AI Staffing Settings", "use_shared_project", 0)
+        request = self.staff_deal(deal)
+
+        self.assertEqual(request.status, "Allocated", request.error)
+        self.assertNotEqual(request.project, shared)
+        self.assertEqual(frappe.db.get_value("Project", request.project, "custom_deal"), deal)
+
+    def test_the_shared_project_lists_each_deals_gaps_until_that_deal_is_reviewed(self):
+        shared = self.use_shared_project()
+        half_filled, unfilled = make_deal(), make_deal()
+        self.staff_deal(half_filled, tabs=sow_tabs({"QA Engineer": ("4", "1"), "Designer": ("4", "1")}))
+        self.staff_deal(unfilled, tabs=sow_tabs({"Designer": ("8", "2")}))
+        half_filled_gap = {"role": f"Designer ({half_filled})", "needed": 1, "filled": 0}
+        unfilled_gap = {"role": f"Designer ({unfilled})", "needed": 2, "filled": 0}
+
+        self.assertCountEqual(get_staffing_gaps([shared])[shared], [half_filled_gap, unfilled_gap])
+
+        [allocation] = self.allocations(shared)
+        own_project = self.make_project(f"AIS Won {half_filled}")
+        frappe.db.set_value("Resource Allocation", allocation.name, {"is_ai_created": 0, "project": own_project})
+        self.assertEqual(get_staffing_gaps([shared]), {shared: [unfilled_gap]})

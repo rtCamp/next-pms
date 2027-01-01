@@ -1,16 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import TimeOffRow from "./TimeOffRow.vue";
 import { ENTRIES, TOTAL } from "./TimeOffRow.fixtures";
-import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/TimeOffRow",
   component: TimeOffRow,
   tags: ["autodocs"],
-  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
-    label: "Time off",
+    label: "Time-off",
     timeOffEntries: ENTRIES,
     totalHours: TOTAL,
   },
@@ -29,7 +27,7 @@ export const Default: Story = {};
 export const WithHelp: Story = {
   args: {
     help: {
-      title: "Time off",
+      title: "Time-off",
       summary: "Leave and holidays on each day.",
     },
   },

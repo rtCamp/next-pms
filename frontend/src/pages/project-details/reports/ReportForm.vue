@@ -92,14 +92,14 @@ async function generate() {
 <template>
   <form class="flex flex-col gap-4" @submit.prevent="generate">
     <div class="flex min-w-0 items-center gap-1.5">
-      <h2 class="text-lg-semibold text-ink-gray-8">Report configuration</h2>
+      <h2 class="text-2xl-semibold text-ink-gray-8">Report Configuration</h2>
       <InfoHoverCard :help="REPORT_HELP" />
     </div>
 
     <div class="grid grid-cols-2 gap-4">
       <DateRangePicker
         v-model="dateRange"
-        label="Report duration"
+        label="Report Duration"
         placeholder="Select duration"
         format="MMM D, YYYY"
         variant="outline"
@@ -130,7 +130,7 @@ async function generate() {
       <Select
         v-model="repository"
         class="col-span-2"
-        label="GitHub repository"
+        label="GitHub Repository"
         variant="outline"
         :options="repositories"
         placeholder="Select repository…"
@@ -140,7 +140,7 @@ async function generate() {
       <Select
         v-model="board"
         class="col-span-2"
-        label="Project board"
+        label="Project Board"
         variant="outline"
         :options="boards"
         :disabled="!boards.length"
@@ -149,7 +149,7 @@ async function generate() {
 
       <TextInput
         class="col-span-2"
-        label="Report drive link"
+        label="Report Drive Link"
         variant="outline"
         :model-value="doc?.custom_project_drive_link ?? ''"
         disabled
@@ -172,7 +172,7 @@ async function generate() {
           <Button
             type="submit"
             variant="solid"
-            label="Generate project report"
+            label="Generate Project Report"
             :loading="generateCall.loading"
             :disabled="generateCall.loading || props.generating"
           />

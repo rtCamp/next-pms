@@ -27,9 +27,9 @@ export const TIMELINE_LIMIT = 500;
 export const TEAM_PAGE_SIZE = 20;
 
 export const TEAM_COLUMNS = [
-  { key: "from", label: "From", width: "minmax(0,1fr)" },
-  { key: "to", label: "To", width: "minmax(0,1fr)" },
-  { key: "member", label: "Member", width: "minmax(0,2fr)" },
-  { key: "customer", label: "Customer", width: "minmax(0,2fr)" },
-  { key: "avg_rating", label: "Avg. rating", width: "minmax(0,1fr)" },
+  { key: "from", label: "From", width: "88px" },
+  { key: "to", label: "To", width: "88px" },
+  { key: "member", label: "Member", width: "minmax(160px,auto)" },
+  { key: "customer", label: "Customer", width: "minmax(160px,auto)" },
+  { key: "avg_rating", label: "Avg. Rating", width: "168px" },
 ] as const;

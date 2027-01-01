@@ -73,6 +73,11 @@ Timesheet pages and the Project details page (the Overview tab's edits and the n
 per day or total hours. It can be billable, tentative, and AI-created (`is_ai_created`).
 _Avoid_: booking, assignment, schedule.
 
+**Shared project** — the one project that holds every deal's AI allocations when AI Staffing Settings' "Use One
+Project for All Deals" is on. Each allocation's note names its deal, and approving it needs the deal's own project.
+In code: `in_shared_project` on the allocation, set until it is approved.
+_Avoid_: default project, dummy project.
+
 **Team / Project allocations** — the two allocation views: by employee (`/allocations/team`) and by project
 (`/allocations/project`). Both show each employee's time off on their rows; the Project view reads it per day
 (`employee_leaves`), so a half day there doesn't say which half.

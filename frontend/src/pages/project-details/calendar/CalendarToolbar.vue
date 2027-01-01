@@ -44,6 +44,7 @@ function pick(value: string) {
       <TextInput
         v-if="isList"
         v-model="searchInput"
+        class="w-56"
         size="sm"
         type="search"
         :placeholder="
@@ -64,17 +65,21 @@ function pick(value: string) {
         <template #trigger="{ open, setOpen }">
           <Button
             variant="ghost"
-            size="sm"
             class="shrink-0"
-            icon-right="lucide-chevron-down"
             aria-haspopup="dialog"
             :aria-expanded="open"
             :aria-label="`Month: ${monthLabel}`"
             @click="setOpen(!open)"
           >
-            <span class="whitespace-nowrap text-base-medium">
+            <span class="mr-2 whitespace-nowrap text-lg-medium text-ink-gray-7">
               {{ monthLabel }}
             </span>
+            <template #suffix>
+              <span
+                class="lucide-chevron-down size-4 shrink-0"
+                aria-hidden="true"
+              />
+            </template>
           </Button>
         </template>
       </DatePicker>

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { Combobox, Select } from "frappe-ui";
+import { Select } from "frappe-ui";
 import { Filter, FilterLinkValue, type FilterField } from "@/components/Filter";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
-import FitToOptions from "@/pages/project-details/shared/FitToOptions.vue";
 import { SortSelector } from "@/components/SortSelector";
 import {
   EMPLOYEE_LIST_METHOD,
@@ -25,7 +24,7 @@ const {
 
 const EQUALITY_OPERATORS = [
   { label: "Equals", value: "=" },
-  { label: "Not equals", value: "!=" },
+  { label: "Not Equals", value: "!=" },
 ];
 
 function userField(name: string, label: string): FilterField {
@@ -63,72 +62,42 @@ const LEVEL_OPTIONS = [
 <template>
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap gap-2">
-      <!-- eslint-disable better-tailwindcss/no-restricted-classes -- the input sizes to its text, so each copy is as wide as its option -->
-      <FitToOptions
-        v-slot="{ sizer, value }"
-        :values="[undefined, ...riskOwnerOptions.map((option) => option.value)]"
-      >
-        <Combobox
-          :model-value="(sizer ? value : quick.riskOwner) || null"
-          :class="[
-            'text-ink-gray-7',
-            sizer ? '[&_[data-slot=input]]:[field-sizing:content]' : 'w-full',
-          ]"
-          :options="riskOwnerOptions"
-          placeholder="Risk owner"
-          aria-label="Risk owner"
-          open-on-focus
-          @update:model-value="quick.riskOwner = String($event ?? '')"
-        />
-      </FitToOptions>
+      <!-- Select shows "All" for the "" option; unset, it shows the name. -->
+      <Select
+        :model-value="quick.riskOwner || undefined"
+        class="w-36 text-ink-gray-7"
+        :options="riskOwnerOptions"
+        placeholder="Risk owner"
+        aria-label="Risk owner"
+        @update:model-value="quick.riskOwner = String($event ?? '')"
+      />
       <div class="flex items-center gap-1.5">
-        <FitToOptions
-          v-slot="{ sizer, value }"
-          :values="[undefined, ...ownerOptions.map((option) => option.value)]"
-        >
-          <Combobox
-            :model-value="(sizer ? value : quick.owner) || null"
-            :class="[
-              'text-ink-gray-7',
-              sizer ? '[&_[data-slot=input]]:[field-sizing:content]' : 'w-full',
-            ]"
-            :options="ownerOptions"
-            placeholder="Owner"
-            aria-label="Owner"
-            open-on-focus
-            @update:model-value="quick.owner = String($event ?? '')"
-          />
-        </FitToOptions>
+        <Select
+          :model-value="quick.owner || undefined"
+          class="w-36 text-ink-gray-7"
+          :options="ownerOptions"
+          placeholder="Owner"
+          aria-label="Owner"
+          @update:model-value="quick.owner = String($event ?? '')"
+        />
         <InfoHoverCard :help="RISKS_HELP.owners" />
       </div>
-      <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
-      <!-- Select shows "All" for the "" option; unset, it shows the name. -->
-      <FitToOptions
-        v-slot="{ sizer, value }"
-        :values="[undefined, ...STATUS_OPTIONS.map((option) => option.value)]"
-      >
-        <Select
-          :model-value="(sizer ? value : quick.status) || undefined"
-          :class="['text-ink-gray-7', !sizer && 'w-full']"
-          :options="STATUS_OPTIONS"
-          placeholder="Status"
-          aria-label="Status"
-          @update:model-value="quick.status = String($event ?? '')"
-        />
-      </FitToOptions>
-      <FitToOptions
-        v-slot="{ sizer, value }"
-        :values="[undefined, ...LEVEL_OPTIONS.map((option) => option.value)]"
-      >
-        <Select
-          :model-value="(sizer ? value : quick.riskLevel) || undefined"
-          :class="['text-ink-gray-7', !sizer && 'w-full']"
-          :options="LEVEL_OPTIONS"
-          placeholder="Risk level"
-          aria-label="Risk level"
-          @update:model-value="quick.riskLevel = String($event ?? '')"
-        />
-      </FitToOptions>
+      <Select
+        :model-value="quick.status || undefined"
+        class="w-30 text-ink-gray-7"
+        :options="STATUS_OPTIONS"
+        placeholder="Status"
+        aria-label="Status"
+        @update:model-value="quick.status = String($event ?? '')"
+      />
+      <Select
+        :model-value="quick.riskLevel || undefined"
+        class="w-30 text-ink-gray-7"
+        :options="LEVEL_OPTIONS"
+        placeholder="Risk level"
+        aria-label="Risk level"
+        @update:model-value="quick.riskLevel = String($event ?? '')"
+      />
     </div>
     <div class="flex gap-2">
       <Filter

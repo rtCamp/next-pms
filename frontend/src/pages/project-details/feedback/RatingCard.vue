@@ -8,7 +8,7 @@ defineProps<{ rating: FeedbackRating }>();
 
 <template>
   <div
-    class="flex flex-col justify-between gap-2 overflow-hidden rounded-6 border border-outline-gray-1 bg-surface-base p-4"
+    class="flex flex-col justify-between gap-2 overflow-hidden rounded-6 border border-outline-gray-1 bg-surface-base p-3"
   >
     <span class="text-base leading-tighter text-ink-gray-5">
       {{ rating.label }}

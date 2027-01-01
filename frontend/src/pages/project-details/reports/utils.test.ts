@@ -18,9 +18,9 @@ const report = (overrides: Partial<ProjectReportRow>): ProjectReportRow => ({
 describe("durationPresets", () => {
   it("ends every range today", () => {
     expect(durationPresets(new Date(2026, 9, 19))).toEqual([
-      { label: "Last week", range: ["2026-10-13", "2026-10-19"] },
-      { label: "Last 15 days", range: ["2026-10-05", "2026-10-19"] },
-      { label: "Last month", range: ["2026-09-20", "2026-10-19"] },
+      { label: "Last Week", range: ["2026-10-13", "2026-10-19"] },
+      { label: "Last 15 Days", range: ["2026-10-05", "2026-10-19"] },
+      { label: "Last Month", range: ["2026-09-20", "2026-10-19"] },
     ]);
   });
 });

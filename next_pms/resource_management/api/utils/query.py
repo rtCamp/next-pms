@@ -196,6 +196,31 @@ def attach_extra_entries(allocations: list[dict]) -> list[dict]:
     return allocations
 
 
+def attach_in_shared_project(allocations: list[dict]) -> list[dict]:
+    """Flag, in-place, the AI allocations still in the shared project that holds their deal's plan.
+
+    Approving one of them means choosing the deal's own project.
+    """
+    requests = {a.ai_staffing_request for a in allocations if a.is_ai_created and a.ai_staffing_request}
+    held_in = (
+        dict(
+            frappe.get_all(
+                "AI Staffing Request",
+                filters={"name": ["in", list(requests)]},
+                fields=["name", "project"],
+                as_list=True,
+            )
+        )
+        if requests
+        else {}
+    )
+    for allocation in allocations:
+        project = held_in.get(allocation.ai_staffing_request)
+        allocation["in_shared_project"] = bool(project) and project == allocation.project
+
+    return allocations
+
+
 def _working_days_between(start: datetime.date, end: datetime.date) -> int:
     """Count Mon-Fri days in the inclusive range, in constant time.
 
@@ -276,32 +301,6 @@ def get_remaining_allocation_hours_by_project(
         remaining_hours[allocation.project] = remaining_hours.get(allocation.project, 0.0) + hours
 
     return remaining_hours
-
-
-def get_allocation_worked_hours_for_given_projects(project: str, start_date: str, end_date: str):
-    """Get the total hours spend for given projects for given time range.
-
-    Args:
-        project (str): project name
-        start_date (str): start date
-        end_date (str): end date
-
-    Returns:
-        flot: total hours spend for given project
-    """
-    TimesheetDetail = frappe.qb.DocType("Timesheet Detail")
-
-    total_hours = (
-        frappe.qb.from_(TimesheetDetail)
-        .select(
-            Sum(TimesheetDetail.hours).as_("time"),
-        )
-        .where(TimesheetDetail.project == project)
-        .where((TimesheetDetail.docstatus == 1) | (TimesheetDetail.docstatus == 0))
-        .where((TimesheetDetail.from_time >= start_date) & (TimesheetDetail.to_time <= end_date))
-    ).run(as_dict=True)[0]
-
-    return total_hours.get("time") or 0.0
 
 
 def leave_includes_holidays(leave: dict) -> bool:

@@ -17,7 +17,7 @@ const projectRow = (canvasElement: HTMLElement) =>
   within(
     within(canvasElement)
       .getByText("Blue Harbour CMS Migration")
-      .closest('[data-slot="list-row"]') as HTMLElement,
+      .closest("div.flex.w-full") as HTMLElement,
   );
 
 export const SumsTasksPerDay: Story = {

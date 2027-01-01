@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Button } from "frappe-ui";
-import { ListCell, ListRow } from "frappe-ui/list";
+import { Tooltip } from "frappe-ui";
 import { FilledStarIcon } from "@/icons";
 import LevelLabels from "./LevelLabels.vue";
 import TimeCell from "./TimeCell.vue";
 import {
   ACTION_CELL_CLASS,
-  DAY_CELL_CLASS,
-  INDENT_CLASS,
+  BUTTON_CELL_CLASS,
+  CELL_CLASS,
   ROW_CLASS,
   totalHoursClass,
 } from "./constants";
 import type { TotalRowProps } from "./types";
 
 const props = withDefaults(defineProps<TotalRowProps>(), {
-  level: 1,
   starred: false,
   totalHours: "",
   disabled: false,
@@ -39,52 +37,53 @@ const starLabel = computed(() =>
 </script>
 
 <template>
-  <ListRow :class="ROW_CLASS">
-    <ListCell :class="['min-w-0 gap-2', INDENT_CLASS[level]]">
-      <slot name="prefix">
-        <Button
-          variant="ghost"
-          size="sm"
-          :label="starLabel"
-          :tooltip="starLabel"
-          @click="emit('star')"
-        >
-          <template #icon>
-            <FilledStarIcon
-              v-if="starred"
-              class="size-4 text-ink-amber-5"
-              aria-hidden="true"
-            />
-            <span
-              v-else
-              class="lucide-star size-4 text-ink-gray-7"
-              aria-hidden="true"
-            />
-          </template>
-        </Button>
-      </slot>
+  <div :class="ROW_CLASS">
+    <div class="flex min-w-0 flex-1 items-center gap-2">
+      <span class="flex w-4 shrink-0 items-center justify-center">
+        <slot name="prefix">
+          <Tooltip :text="starLabel">
+            <button
+              type="button"
+              class="flex size-4 items-center justify-center rounded-4 hover:bg-surface-gray-2"
+              :aria-label="starLabel"
+              @click="emit('star')"
+            >
+              <FilledStarIcon
+                v-if="starred"
+                class="size-4 text-ink-amber-5"
+                aria-hidden="true"
+              />
+              <span
+                v-else
+                class="lucide-star-off size-4 -scale-x-100 text-ink-gray-4"
+                aria-hidden="true"
+              />
+            </button>
+          </Tooltip>
+        </slot>
+      </span>
       <LevelLabels :levels="levels" variant="total" />
-    </ListCell>
+    </div>
 
-    <ListCell
+    <div
       v-for="(entry, index) in totalTimeEntries"
       :key="index"
-      :class="DAY_CELL_CLASS"
+      :class="BUTTON_CELL_CLASS"
     >
       <TimeCell
         :time="entry.time"
         :disabled="disabled || entry.disabled"
-        time-class="text-base-medium text-ink-gray-8"
+        class="text-base-medium text-ink-gray-8"
         @click="emit('cellClick', index, entry.date)"
       />
-    </ListCell>
+    </div>
 
-    <ListCell :class="DAY_CELL_CLASS">
+    <div :class="CELL_CLASS">
       <span :class="totalHoursClass({ theme: totalHoursTheme })">
         {{ totalHours }}
       </span>
-    </ListCell>
+    </div>
 
-    <ListCell :class="ACTION_CELL_CLASS" />
-  </ListRow>
+    <div :class="ACTION_CELL_CLASS" />
+  </div>
 </template>

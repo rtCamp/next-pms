@@ -2,11 +2,13 @@ const { test, expect } = require("../../playwright.fixture.cjs");
 import * as allure from "allure-js-commons";
 import path from "path";
 import { signedInContext } from "../../helpers/storageStateHelper";
+import { dueDateText } from "../../helpers/taskHelper";
 import { weekStatuses } from "../../helpers/weekTimeHelper";
 import { GrowthPage } from "../../pageObjects/growthPage";
 import { NavigationPage } from "../../pageObjects/navigationPage";
 import { NotesPage } from "../../pageObjects/notesPage";
 import { ProjectRisksPage } from "../../pageObjects/projectRisksPage";
+import { ProjectTrackingPage } from "../../pageObjects/projectTrackingPage";
 import { TeamTimesheetPage } from "../../pageObjects/teamTimesheetPage";
 import {
   createDocument,
@@ -15,9 +17,10 @@ import {
   updateDocument,
 } from "../../utils/api/apiClient";
 import { apiRequest } from "../../utils/api/timesheetRequests";
+import { formatMoney } from "../../utils/currency";
 import { getFormattedDate, weekLabel } from "../../utils/dateUtils";
 import { readJSONFile } from "../../utils/fileUtils";
-import { findProjectId } from "../../utils/testCase";
+import { findProjectId, loadTestCase } from "../../utils/testCase";
 import { scaleTimeout } from "../../utils/timeouts";
 
 // TC388 (data/manager/access.js) seeds one login user per role and a project to open.
@@ -361,10 +364,83 @@ test.describe("Access & Roles", () => {
         const risks = new ProjectRisksPage(page);
         await risks.goto(projectId, { tab: "reports" });
         await expect(
-          page.getByText("Project reports", { exact: true }),
+          page.getByText("Project Reports", { exact: true }),
         ).toBeVisible();
         await expect(page.getByText("Done", { exact: true })).toBeVisible();
         await expect(risks.generateReport).toHaveCount(0);
+      },
+    );
+  });
+
+  test("TC427: A Projects User reads a project's contracts and rates but is not offered to add, edit or delete them; a Projects Manager is", async ({
+    browser,
+    jsonDir,
+  }) => {
+    allure.story("Access & Roles");
+    test.setTimeout(scaleTimeout(120000));
+    const billed = await loadTestCase(jsonDir, "TC427");
+    const {
+      custom_project_budget_hours: [contract],
+      custom_project_billing_team: [rate],
+    } = billed.data.payloadCreateProject;
+    const hours = String(contract.hours_purchased);
+
+    /** Each table with its row found by a printed value, as a row may have no menu to find it by. */
+    const openTables = async (page) => {
+      const tracking = new ProjectTrackingPage(page);
+      await tracking.goto(billed.projectId);
+      const table = (card, rowText, addLabel, cells) => {
+        const row = card.getByRole("row").filter({ hasText: rowText });
+        return {
+          row,
+          cells,
+          add: card.getByRole("button", { name: addLabel }),
+          menu: row.getByRole("button", { name: /actions/ }),
+        };
+      };
+      const start = dueDateText(contract.start_date);
+      return [
+        table(tracking.contractsCard, start, "Add contract", [
+          start,
+          dueDateText(contract.end_date),
+          hours,
+          "0",
+          hours,
+          "",
+          "",
+        ]),
+        table(tracking.ratesCard, rate.user_name, "Add project rate", [
+          // The avatar's initial comes before the name.
+          new RegExp(`${rate.user_name}$`),
+          `${formatMoney(rate.hourly_billing_rate)}/h`,
+          dueDateText(rate.valid_from),
+        ]),
+      ];
+    };
+
+    await signedInAs(
+      browser,
+      persona("AcProjUser"),
+      "projuser-billing",
+      async ({ page }) => {
+        for (const { row, cells, add, menu } of await openTables(page)) {
+          await expect(row).toBeVisible();
+          await expect(add).toHaveCount(0);
+          await expect(menu).toHaveCount(0);
+          // The whole row: no empty cell is left where the menu would be.
+          await expect(row.getByRole("cell")).toHaveText(cells);
+        }
+      },
+    );
+    await signedInAs(
+      browser,
+      persona("AcProjMgr"),
+      "projmgr-billing",
+      async ({ page }) => {
+        for (const { add, menu } of await openTables(page)) {
+          await expect(add).toBeVisible();
+          await expect(menu).toBeVisible();
+        }
       },
     );
   });

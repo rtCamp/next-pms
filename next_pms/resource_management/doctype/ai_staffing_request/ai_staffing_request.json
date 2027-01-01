@@ -10,6 +10,7 @@
   "partly_staffed",
   "column_break_project",
   "project",
+  "uses_shared_project",
   "sow_link",
   "unfilled_roles",
   "error_section",
@@ -63,6 +64,15 @@
    "read_only": 1
   },
   {
+   "default": "0",
+   "depends_on": "uses_shared_project",
+   "description": "The project holds several deals' allocations until they are approved; it isn't this deal's own.",
+   "fieldname": "uses_shared_project",
+   "fieldtype": "Check",
+   "label": "Shared Project",
+   "read_only": 1
+  },
+  {
    "fieldname": "sow_link",
    "fieldtype": "Data",
    "label": "SOW Sheet",
@@ -107,7 +117,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-11 12:00:00.000000",
+ "modified": "2026-12-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Resource Management",
  "name": "AI Staffing Request",

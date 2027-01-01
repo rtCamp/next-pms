@@ -28,32 +28,27 @@ export const CHILD_TABLE_FILTER_FIELDS: Record<string, [string, string]> = {
 export const RAG_STATUSES: RagStatus[] = ["red", "amber", "green"];
 
 export const RAG_OPTIONS = [
-  { label: "Green", value: "green" },
-  { label: "Amber", value: "amber" },
   { label: "Red", value: "red" },
+  { label: "Amber", value: "amber" },
+  { label: "Green", value: "green" },
 ];
 
 export const PROJECT_STATUS_OPTIONS: {
   label: string;
   value: ProjectStatus | "";
 }[] = [
-  { label: "All statuses", value: "" },
   { label: "Open", value: "Open" },
   { label: "Completed", value: "Completed" },
   { label: "Cancelled", value: "Cancelled" },
+  { label: "All", value: "" },
 ];
 
-/** Billing types in sentence case, keyed by their stored value. */
-export const BILLING_TYPE_LABELS: Record<string, string> = {
-  "Non-Billable": "Non-billable",
-  "Fixed Cost": "Fixed cost",
-  Retainer: "Retainer",
-  "Time and Material": "Time and material",
-};
-
-export const BILLING_TYPE_OPTIONS = Object.entries(BILLING_TYPE_LABELS).map(
-  ([value, label]) => ({ label, value }),
-);
+export const BILLING_TYPE_OPTIONS = [
+  "Non-Billable",
+  "Fixed Cost",
+  "Retainer",
+  "Time and Material",
+].map((type) => ({ label: type, value: type }));
 
 /** The query params a saved view stores, besides its column layout. */
 export const FILTER_PARAM_KEYS = [
@@ -79,79 +74,67 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
   {
     key: "name",
     label: "Project name",
-    width: "300px",
+    width: "240px",
     sortField: "project_name",
   },
   {
     key: "phase",
     label: "Phase",
-    width: "150px",
+    width: "160px",
     sortField: "custom_project_phase",
   },
   {
-    // Right-aligned columns are wider than the board's, for the info icon and pin menu
-    // it doesn't have.
     key: "burn_rate_per_week",
     label: "Burn rate/week",
-    width: "176px",
-    cellClass: "justify-end tabular-nums",
-    align: "end",
+    width: "150px",
     sortField: "burn_rate_per_week",
   },
   {
     key: "cost_burn_percent",
     label: "Cost burn",
-    width: "180px",
-    cellClass: "pl-4",
+    width: "140px",
     sortField: "cost_burn_percent",
   },
   {
     key: "total_budget",
     label: "Total budget",
-    width: "150px",
-    cellClass: "justify-end tabular-nums",
-    align: "end",
+    width: "130px",
     sortField: "total_budget",
   },
   {
     key: "profit_margin",
     label: "Profit margin",
-    width: "150px",
-    cellClass: "justify-end tabular-nums",
-    align: "end",
+    width: "130px",
     sortField: "profit_margin",
   },
   {
     key: "start_date",
     label: "Start date",
     width: "130px",
-    cellClass: "pl-4 tabular-nums",
     sortField: "expected_start_date",
   },
   {
     key: "next_milestone",
     label: "Next milestone",
     width: "150px",
-    cellClass: "tabular-nums",
     sortField: "custom_next_milestone",
   },
   {
     key: "end_date",
     label: "End date",
-    width: "130px",
-    cellClass: "tabular-nums",
+    width: "120px",
     sortField: "expected_end_date",
   },
   {
     key: "project_manager",
     label: "Project manager",
-    width: "190px",
+    width: "200px",
     sortField: "custom_project_manager_name",
   },
   {
     key: "engineering_manager",
     label: "Lead engineer",
-    width: "190px",
+    width: "200px",
     sortField: "custom_engineering_manager_name",
   },
   {
@@ -163,23 +146,20 @@ export const PROJECT_LIST_COLUMNS: ProjectListColumn[] = [
   },
   {
     key: "customer",
-    label: "Client",
-    width: "190px",
+    label: "Client name",
+    width: "180px",
     sortField: "customer",
   },
   {
     key: "contract_end_date",
     label: "Contract end date",
     width: "170px",
-    cellClass: "tabular-nums",
     sortField: "contract_end_date",
   },
   {
     key: "lifetime_value_to_date",
     label: "Lifetime value to date",
-    width: "220px",
-    cellClass: "justify-end tabular-nums",
-    align: "end",
+    width: "170px",
     defaultHidden: true,
   },
   {
@@ -208,12 +188,12 @@ export const PROJECT_SORT_FIELDS = [
   { field: "custom_project_manager_name", label: "Project manager" },
   { field: "custom_engineering_manager_name", label: "Lead engineer" },
   { field: "project_type", label: "Project type" },
-  { field: "customer", label: "Client" },
+  { field: "customer", label: "Client name" },
   { field: "contract_end_date", label: "Contract end date" },
   { field: "modified", label: "Last Updated On" },
 ];
 
-export const KANBAN_COLUMN_WIDTH = 296;
+export const KANBAN_COLUMN_WIDTH = 284;
 
 /** A press that moves further than this is a drag, not a click on the card. */
 export const CLICK_DRAG_THRESHOLD_PX = 5;

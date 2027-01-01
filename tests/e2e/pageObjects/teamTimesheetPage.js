@@ -51,7 +51,7 @@ export class TeamTimesheetPage extends TimesheetTabPage {
       exact: true,
     });
     this.addTimeOffButton = header.getByRole("button", {
-      name: "Add time off",
+      name: "Add time-off",
       exact: true,
     });
     this.searchInput = page.getByPlaceholder("Search members");
@@ -104,18 +104,15 @@ export class TeamTimesheetPage extends TimesheetTabPage {
     await this.weekHeaders.first().waitFor({ timeout: scaleTimeout(40000) });
   }
 
-  get viewSwitcher() {
-    return pageHeader(this.page)
-      .getByRole("navigation", { name: "Breadcrumb" })
-      .getByRole("button");
-  }
-
-  async switchTab(to) {
-    await this.viewSwitcher.click();
+  /** The Timesheets breadcrumb switches tab through a menu named after the current one. */
+  async switchTab(from, to) {
+    await pageHeader(this.page)
+      .getByRole("button", { name: from, exact: true })
+      .click();
     await this.page.getByRole("menuitem", { name: to, exact: true }).click();
   }
 
-  get viewOptions() {
+  get breadcrumbOptions() {
     return this.page.getByRole("menuitem");
   }
 

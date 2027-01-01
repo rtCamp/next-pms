@@ -16,7 +16,6 @@ export {
   APPROVAL_STATUS_BADGE,
   APPROVAL_STATUS_PARAMS,
   FALLBACK_DAILY_WORKING_HOURS,
-  GRID_COLUMNS,
   NO_APPROVAL_STATUS,
   SUBMIT_ACTION_LABEL,
   TIME_ENTRY_COMMENT_KIT,
@@ -28,7 +27,6 @@ export {
   totalHoursClass,
 } from "./constants";
 export {
-  compareHours,
   computeProjectCells,
   computeTaskCells,
   computeTimeOffCells,

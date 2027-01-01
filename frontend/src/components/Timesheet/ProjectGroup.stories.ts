@@ -7,7 +7,6 @@ import {
   RESPONSIVENESS_TASK,
   WEEK_DATES,
 } from "./WeekGroup.fixtures";
-import { inGrid } from "./gridStory";
 
 const TASKS = {
   [RESPONSIVENESS_TASK.name]: RESPONSIVENESS_TASK,
@@ -18,7 +17,6 @@ const meta = {
   title: "Components/Timesheet/ProjectGroup",
   component: ProjectGroup,
   tags: ["autodocs"],
-  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     label: "Blue Harbour CMS Migration",

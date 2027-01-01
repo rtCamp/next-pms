@@ -45,7 +45,7 @@ export const CALENDAR_HELP = {
     summary:
       "The people following this entry. They get an email digest of its changes and comments.",
     details: [
-      "Select Follow document in the row menu to follow an entry, or Unfollow document to stop.",
+      "Select Follow Document in the row menu to follow an entry, or Unfollow Document to stop.",
       "Emails go only to people who turned on Send Notifications For Documents Followed By Me in their user settings in Desk.",
     ],
     wiki: "Project-Detail#behaviour--states-1",

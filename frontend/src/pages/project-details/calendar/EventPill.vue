@@ -13,7 +13,7 @@ defineProps<{ item: TimelineItem }>();
     <div
       :class="
         cn(
-          'flex w-full cursor-pointer items-center gap-1 rounded-4 p-1 text-sm max-md:justify-center max-md:gap-0',
+          'flex w-full cursor-pointer items-center gap-1 rounded-4 p-1 text-xs max-md:justify-center max-md:gap-0',
           TYPE_COLOR[item.type],
           item.isComplete && 'opacity-60',
         )

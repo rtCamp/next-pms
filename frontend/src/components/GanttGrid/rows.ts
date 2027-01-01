@@ -201,6 +201,7 @@ export function allocationEventData(
     billable: bar.billable,
     tentative: bar.tentative,
     isAiCreated: bar.isAiCreated,
+    inSharedProject: bar.inSharedProject,
     aiReason: bar.aiReason,
     note: bar.note,
     override: bar.override,

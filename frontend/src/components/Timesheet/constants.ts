@@ -12,18 +12,16 @@ import type {
   TotalHoursTheme,
 } from "./types";
 
-/** The grid's tracks: label, seven days, total and action. */
-export const GRID_COLUMNS = [
-  "minmax(320px,1fr)",
-  ...Array<string>(8).fill("4rem"),
-  "3rem",
-];
-/** The label's indent at each `RowLevel`. */
-export const INDENT_CLASS = ["pl-3", "pl-7.5", "pl-13.5", "pl-19.5"] as const;
+/** Shared layout so every row lines its columns up with the header. */
 export const ROW_CLASS =
-  "border-b border-outline-gray-1 py-2 transition-colors";
-export const DAY_CELL_CLASS = "justify-center";
-export const ACTION_CELL_CLASS = "justify-end";
+  "flex w-full items-center justify-between border-b border-outline-gray-1 px-1 py-2 transition-colors";
+export const CELL_CLASS =
+  "flex h-7 w-16 shrink-0 items-center justify-end whitespace-nowrap px-2 py-1.5";
+/** A cell holding a `TimeCell` button, which brings its own right padding. */
+export const BUTTON_CELL_CLASS =
+  "flex h-7 w-16 shrink-0 items-center justify-end whitespace-nowrap pl-2";
+export const ACTION_CELL_CLASS =
+  "flex h-7 w-12 shrink-0 items-center justify-end whitespace-nowrap";
 
 export const APPROVAL_STATUS_BADGE: Record<
   ApprovalStatusValue,

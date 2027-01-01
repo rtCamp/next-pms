@@ -26,7 +26,7 @@ const { notes, noteId, loading, loadError, refresh } = provideNotes();
     >
       <p
         v-if="!loading && !notes.length"
-        class="py-10 text-center text-sm text-ink-gray-5"
+        class="py-10 text-center text-sm text-ink-gray-4"
       >
         No notes found
       </p>

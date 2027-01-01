@@ -83,7 +83,7 @@ const record = computed(() => ({
         <p v-else class="text-sm text-ink-gray-5">No description provided.</p>
       </section>
       <section class="mb-4.5">
-        <h3 class="mb-2 text-lg-semibold leading-tighter text-ink-gray-8">
+        <h3 class="mb-2 text-lg-medium text-ink-gray-7">
           Desired outcome / ROI
         </h3>
         <RichText
@@ -98,9 +98,7 @@ const record = computed(() => ({
       </section>
       <section class="mb-4.5">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
-            Additional documents
-          </h3>
+          <h3 class="text-lg-medium text-ink-gray-7">Additional documents</h3>
           <DocumentUploadButton
             v-if="permissions.canEdit"
             :doctype="GROWTH_DOCTYPE"
@@ -120,30 +118,24 @@ const record = computed(() => ({
           empty-message="No action items yet."
         >
           <template #title>
-            <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
-              Action items
-            </h3>
+            <h3 class="text-lg-medium text-ink-gray-7">Action items</h3>
           </template>
         </LinkedTodos>
       </section>
       <section class="mb-4.5">
-        <h3 class="mb-2 text-lg-semibold leading-tighter text-ink-gray-8">
-          Details
-        </h3>
+        <h3 class="mb-2 text-lg-medium text-ink-gray-7">Details</h3>
         <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- labels size to their text beside the values; no grid template token for it -->
         <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-base">
           <template v-for="{ label, value } in details" :key="label">
             <dt class="text-ink-gray-5">{{ label }}</dt>
-            <dd class="tabular-nums text-ink-gray-7">{{ value }}</dd>
+            <dd class="text-ink-gray-7">{{ value }}</dd>
           </template>
         </dl>
       </section>
       <section class="mb-4.5">
         <div class="mb-3 flex items-center justify-between">
           <div class="flex min-w-0 items-center gap-1.5">
-            <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
-              Updates
-            </h3>
+            <h3 class="text-lg-medium text-ink-gray-7">Updates</h3>
             <InfoHoverCard :help="GROWTH_HELP.updates" />
           </div>
           <Button

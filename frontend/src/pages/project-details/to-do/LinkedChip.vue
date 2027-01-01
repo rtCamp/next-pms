@@ -20,7 +20,7 @@ function open() {
     <Button
       variant="ghost"
       size="sm"
-      class="group min-w-0"
+      class="group min-w-0 max-w-64"
       :aria-label="`Open ${record.type.toLowerCase()} ${record.title}`"
       @click="open"
     >

@@ -3,7 +3,7 @@
     "doctype": "Employee",
     "fieldname": "bank_ac_no",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -11,7 +11,7 @@
     "doctype": "Employee",
     "fieldname": "bank_name",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -19,7 +19,7 @@
     "doctype": "Employee",
     "fieldname": "blood_group",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -27,7 +27,7 @@
     "doctype": "Employee",
     "fieldname": "ctc",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -35,7 +35,7 @@
     "doctype": "Employee",
     "fieldname": "date_of_issue",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -51,7 +51,7 @@
     "doctype": "Employee",
     "fieldname": "family_background",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -59,7 +59,7 @@
     "doctype": "Employee",
     "fieldname": "health_details",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -67,7 +67,7 @@
     "doctype": "Employee",
     "fieldname": "health_insurance_no",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -75,7 +75,7 @@
     "doctype": "Employee",
     "fieldname": "health_insurance_provider",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -83,7 +83,7 @@
     "doctype": "Employee",
     "fieldname": "iban",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -91,7 +91,7 @@
     "doctype": "Employee",
     "fieldname": "ifsc_code",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -99,7 +99,7 @@
     "doctype": "Employee",
     "fieldname": "marital_status",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -107,7 +107,7 @@
     "doctype": "Employee",
     "fieldname": "micr_code",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -115,7 +115,7 @@
     "doctype": "Employee",
     "fieldname": "pan_number",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -123,7 +123,7 @@
     "doctype": "Employee",
     "fieldname": "passport_number",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -131,7 +131,7 @@
     "doctype": "Employee",
     "fieldname": "payroll_cost_center",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -139,7 +139,7 @@
     "doctype": "Employee",
     "fieldname": "place_of_issue",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -147,7 +147,7 @@
     "doctype": "Employee",
     "fieldname": "provident_fund_account",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -155,7 +155,7 @@
     "doctype": "Employee",
     "fieldname": "salary_currency",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -163,7 +163,7 @@
     "doctype": "Employee",
     "fieldname": "salary_mode",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },
@@ -179,7 +179,7 @@
     "doctype": "Employee",
     "fieldname": "valid_upto",
     "property": "permlevel",
-    "value": "1",
+    "value": "3",
     "property_type": "Int",
     "module": "Next PMS"
   },

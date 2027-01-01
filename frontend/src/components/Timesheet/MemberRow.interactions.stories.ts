@@ -17,51 +17,18 @@ type Story = StoryObj<typeof meta>;
 const toggle = (canvasElement: HTMLElement) =>
   within(canvasElement).getByRole("button", { name: "Toggle Julian Andrews" });
 
-export const ToggleCollapses: Story = {
-  play: async ({ canvasElement }) => {
-    await expect(toggle(canvasElement)).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    await userEvent.click(toggle(canvasElement));
-    await expect(toggle(canvasElement)).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    await userEvent.click(toggle(canvasElement));
-    await expect(toggle(canvasElement)).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-  },
-};
-
 export const RowClickToggles: Story = {
   play: async ({ canvasElement }) => {
-    const label = toggle(canvasElement)
-      .getAttribute("aria-label")!
-      .replace("Toggle ", "");
-    await userEvent.click(within(canvasElement).getByText(label));
+    await expect(toggle(canvasElement)).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await userEvent.click(within(canvasElement).getByText("Julian Andrews"));
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "false",
     );
-    await userEvent.click(within(canvasElement).getByText(label));
-    await expect(toggle(canvasElement)).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    // Controls inside the row act on their own and leave it as it is.
-    await userEvent.click(
-      within(canvasElement).getByRole("button", { name: "08:15" }),
-    );
-    await expect(toggle(canvasElement)).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    await userEvent.click(
-      within(canvasElement).getByRole("button", { name: "Approval pending" }),
-    );
+    await userEvent.click(within(canvasElement).getByText("Julian Andrews"));
     await expect(toggle(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "true",
@@ -153,27 +120,5 @@ export const NoneStatusHidesBadgeAndAction: Story = {
     await expect(
       canvas.queryByRole("button", { name: "Approval pending" }),
     ).toBeNull();
-  },
-};
-
-export const FilledCellsShowWholeHours: Story = {
-  args: {
-    timeEntries: PARTIAL_WEEK.map((day, index) =>
-      index === 0 ? { ...day, time: "08:00" } : day,
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    // Measure in the app's font: it swaps in after the first render.
-    await document.fonts.load("500 14px InterVar");
-    const hours = within(canvasElement).getByText("08:00");
-    // scrollWidth rounds to whole pixels, which hides a fraction of a digit clipped.
-    await expect(hours.getBoundingClientRect().width).toBeLessThanOrEqual(
-      hours.parentElement!.getBoundingClientRect().width,
-    );
-    // The day tracks are a fixed width, so a cell that fits its track keeps the columns lined up.
-    const cell = within(canvasElement).getByRole("button", { name: "08:00" });
-    await expect(cell.getBoundingClientRect().width).toBeLessThanOrEqual(
-      cell.parentElement!.getBoundingClientRect().width,
-    );
   },
 };

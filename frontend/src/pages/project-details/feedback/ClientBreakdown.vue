@@ -33,11 +33,11 @@ const responses = computed(() =>
   >
     <Spinner class="size-5" />
   </div>
-  <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- the ratings column takes its content's width -->
-  <div v-else class="grid grid-cols-[max-content_minmax(0,1fr)] gap-6">
+  <!-- eslint-disable-next-line better-tailwindcss/no-restricted-classes -- fixed 240px breakdown column -->
+  <div v-else class="grid grid-cols-[240px_1fr] gap-6">
     <section>
-      <h3 class="mb-3.5 text-lg-semibold leading-tighter text-ink-gray-7">
-        {{ monthName }} feedback breakdown
+      <h3 class="mb-3.5 text-lg-medium leading-tighter text-ink-gray-7">
+        {{ monthName }} Feedback Breakdown
       </h3>
       <p
         v-if="!breakdown.data.ratings.length"
@@ -54,7 +54,7 @@ const responses = computed(() =>
       </div>
     </section>
     <section>
-      <h3 class="mb-3.5 text-lg-semibold leading-tighter text-ink-gray-7">
+      <h3 class="mb-3.5 text-lg-medium leading-tighter text-ink-gray-7">
         Responses
       </h3>
       <p v-if="!responses.length" class="text-base text-ink-gray-5">
@@ -67,7 +67,7 @@ const responses = computed(() =>
           class="flex flex-col gap-1"
         >
           <p class="text-base-medium text-ink-gray-7">{{ response.label }}</p>
-          <p class="text-p-base text-ink-gray-6">
+          <p class="text-base leading-normal text-ink-gray-6">
             {{ response.answer }}
           </p>
         </div>

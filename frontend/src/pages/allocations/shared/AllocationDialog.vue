@@ -234,6 +234,11 @@ function avatarOf(option: unknown) {
           required
           size="md"
           variant="outline"
+          :description="
+            state.needsOwnProject
+              ? 'This project only holds plans. Select the deal\'s own project to approve.'
+              : undefined
+          "
           :error="state.errors.projectId"
           :options="state.projectLookup.options"
           :loading="state.projectLookup.loading || state.access.loading"

@@ -23,7 +23,7 @@ const rows = computed(() => sortReports(props.reports));
 <template>
   <section class="flex flex-col gap-3">
     <div class="flex items-center justify-between">
-      <h2 class="text-lg-semibold text-ink-gray-8">Project reports</h2>
+      <h2 class="text-2xl-semibold text-ink-gray-8">Project Reports</h2>
       <Tooltip v-if="reports.length" :text="RESYNC_TOOLTIP">
         <Button variant="subtle" label="Resync" @click="$emit('resync')" />
       </Tooltip>
@@ -52,17 +52,17 @@ const rows = computed(() => sortReports(props.reports));
         <ListRows v-slot="{ item }" :items="rows" row-key="id">
           <ListRow class="min-h-11 items-start py-2.5">
             <ListCell
-              class="min-w-0 items-start pt-0.5 text-base tabular-nums text-ink-gray-7"
+              class="min-w-0 items-start pt-0.5 text-base text-ink-gray-7"
             >
               <span class="truncate">{{ item.index }}</span>
             </ListCell>
             <ListCell
-              class="min-w-0 items-start pt-0.5 text-base tabular-nums text-ink-gray-7"
+              class="min-w-0 items-start pt-0.5 text-base text-ink-gray-7"
             >
               <span class="truncate">{{ item.date_range }}</span>
             </ListCell>
             <ListCell
-              class="min-w-0 items-start pt-0.5 text-base tabular-nums text-ink-gray-7"
+              class="min-w-0 items-start pt-0.5 text-base text-ink-gray-7"
             >
               <span class="truncate">
                 {{ formatGeneratedOn(item.generated_on) }}
@@ -82,19 +82,19 @@ const rows = computed(() => sortReports(props.reports));
                 v-else-if="item.status === 'Failed'"
                 class="flex w-full min-w-0 flex-col gap-1"
               >
-                <span class="text-base-semibold leading-tight text-ink-red-6">
+                <span class="font-semibold leading-tight text-ink-red-6">
                   Failed
                 </span>
                 <p
                   v-if="item.failure_reason"
-                  class="line-clamp-3 break-words text-p-sm text-ink-gray-7"
+                  class="line-clamp-3 break-words text-xs leading-relaxed text-ink-gray-7"
                   :title="item.failure_reason"
                 >
                   {{ item.failure_reason }}
                 </p>
                 <span
                   v-if="item.run_id"
-                  class="shrink-0 select-all truncate font-mono text-xs text-ink-gray-5"
+                  class="shrink-0 select-all truncate font-mono text-2xs text-ink-gray-5"
                 >
                   Trace ID: {{ item.run_id }}
                 </span>
@@ -106,7 +106,7 @@ const rows = computed(() => sortReports(props.reports));
                 v-if="item.status === 'Done' && item.report_link"
                 variant="ghost"
                 icon="lucide-arrow-up-right"
-                label="View report"
+                label="View Report"
                 :href="item.report_link"
               />
             </ListCell>

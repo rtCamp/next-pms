@@ -6,13 +6,11 @@ import {
   WEEKEND_ONLY,
   WEEK_DATES,
 } from "./WeekGroup.fixtures";
-import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/TimeOffWeekRow",
   component: TimeOffWeekRow,
   tags: ["autodocs"],
-  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     dates: WEEK_DATES,

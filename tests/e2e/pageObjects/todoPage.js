@@ -221,11 +221,11 @@ export class TodoPage {
   }
 
   doneButton(title) {
-    return this.row(title).getByRole("checkbox", { name: /^Mark as done: / });
+    return this.row(title).getByRole("button", { name: "Mark as done" });
   }
 
   reopenButton(title) {
-    return this.row(title).getByRole("checkbox", { name: /^Reopen: / });
+    return this.row(title).getByRole("button", { name: "Reopen" });
   }
 
   /** The link to the assignee's Desk profile; the row prints no email. */

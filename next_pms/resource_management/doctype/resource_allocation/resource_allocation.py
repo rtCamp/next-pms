@@ -6,6 +6,7 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, today
 from frappe.utils.background_jobs import is_job_enqueued
 
+from next_pms.resource_management.ai_staffing import get_shared_project
 from next_pms.resource_management.api.project import (
     _get_employees_resrouce_data_for_given_project,
     _get_resource_management_project_view_data,
@@ -49,6 +50,7 @@ class ResourceAllocation(Document):
         )
 
         ai_allocation_reason: DF.SmallText | None
+        ai_staffing_request: DF.Link | None
         allocation_end_date: DF.Date
         allocation_start_date: DF.Date
         currency: DF.Link | None
@@ -80,6 +82,7 @@ class ResourceAllocation(Document):
 
         self.set_project_currency()
         self.validate_project_and_customer()
+        self.validate_approved_out_of_shared_project()
         # Overlap is judged on the days each side actually books, so this document's
         # leave-derived rows have to be in place before the check reads them.
         self.apply_leave_availability()
@@ -145,6 +148,16 @@ class ResourceAllocation(Document):
 
         return bool(mine) and bool(mine & self.booked_dates(other, start, end))
 
+    def is_held_for_another_deal_than(self, other) -> bool:
+        """Until they are approved, a shared project can hold one person for several deals at once."""
+        return bool(
+            cint(self.is_ai_created)
+            and other.is_ai_created
+            and self.ai_staffing_request
+            and other.ai_staffing_request
+            and self.ai_staffing_request != other.ai_staffing_request
+        )
+
     def validate_no_overlap(self):
         """Block a second allocation for the same employee + project that books a day this one books."""
         if not self.project:
@@ -169,8 +182,11 @@ class ResourceAllocation(Document):
                 "total_allocated_hours",
                 "hours_allocated_per_day",
                 "include_weekends",
+                "is_ai_created",
+                "ai_staffing_request",
             ],
         )
+        candidates = [row for row in candidates if not self.is_held_for_another_deal_than(row)]
         attach_extra_entries(candidates)
 
         existing = next((row for row in candidates if self.books_a_day_shared_with(row)), None)
@@ -221,6 +237,20 @@ class ResourceAllocation(Document):
         if self.customer and (self.is_new() or self.has_value_changed("customer") or self.has_value_changed("project")):
             if frappe.db.get_value("Customer", self.customer, "disabled"):
                 frappe.throw(frappe._("Cannot allocate to disabled customer {0}.").format(self.customer))
+
+    def validate_approved_out_of_shared_project(self):
+        """A shared project only holds plans, so approving one moves it to its deal's own project."""
+        if not self.ai_staffing_request or cint(self.is_ai_created):
+            return
+        if not (self.has_value_changed("is_ai_created") or self.has_value_changed("project")):
+            return
+        held_in = frappe.db.get_value("AI Staffing Request", self.ai_staffing_request, "project")
+        if not self.project or self.project in (held_in, get_shared_project()):
+            frappe.throw(
+                frappe._(
+                    "Choose the deal's own project to approve this allocation. The shared project only holds plans."
+                )
+            )
 
     def apply_leave_availability(self):
         """Drop leave and holiday days from this allocation, and keep its total in step.

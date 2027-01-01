@@ -11,6 +11,7 @@ import {
 } from "frappe-ui/list";
 import { InfoHoverCard } from "@/components/InfoHoverCard";
 import { useProjectDetails } from "@/pages/project-details/useProjectDetails";
+import { useSession } from "@/session";
 import ContractDialog from "./ContractDialog.vue";
 import {
   formatContractDate,
@@ -52,7 +53,13 @@ const COLUMNS = [
 const TRACKED_HOURS = ["hoursUsed", "hoursLeft"] as const;
 
 const { doc, setValue } = useProjectDetails();
+const session = useSession();
 const { tracking, reload: reloadTracking } = useTracking();
+
+const canEdit = computed(() => session.can("edit_project_billing"));
+const columns = computed(() =>
+  COLUMNS.filter((column) => canEdit.value || column.key !== "actions"),
+);
 
 const rows = computed(() =>
   tracking.value?.contracts
@@ -121,13 +128,14 @@ function remove(row: ContractRow) {
   <section
     v-if="rows"
     aria-label="Contracts"
-    class="flex min-w-0 flex-1 flex-col gap-3 rounded-6 border border-outline-gray-1 bg-surface-base p-4"
+    class="flex min-w-0 flex-1 flex-col gap-3 rounded-7 border border-outline-gray-1 bg-surface-elevation-1 p-3"
   >
     <div class="flex items-center justify-between">
-      <h3 class="text-lg-semibold leading-tighter text-ink-gray-8">
+      <h3 class="text-base-semibold leading-tighter text-ink-gray-8">
         Contracts
       </h3>
       <Button
+        v-if="canEdit"
         variant="subtle"
         icon="lucide-plus"
         label="Add contract"
@@ -136,7 +144,7 @@ function remove(row: ContractRow) {
     </div>
     <div class="overflow-x-auto">
       <List
-        :columns="COLUMNS.map((column) => column.width)"
+        :columns="columns.map((column) => column.width)"
         :row-height="40"
         aria-label="Contracts"
         class="min-w-min list-gap-4 list-row-px-2"
@@ -145,7 +153,7 @@ function remove(row: ContractRow) {
         <ListHeader class="data-[slot=list-header]:h-6">
           <!-- eslint-enable better-tailwindcss/no-restricted-classes -->
           <ListHeaderCell
-            v-for="column in COLUMNS"
+            v-for="column in columns"
             :key="column.key"
             :class="'right' in column && 'justify-end'"
           >
@@ -157,35 +165,31 @@ function remove(row: ContractRow) {
         </ListHeader>
         <p
           v-if="!rows.length"
-          class="py-10 text-center text-sm leading-tighter text-ink-gray-5"
+          class="py-10 text-center text-sm leading-tighter text-ink-gray-4"
         >
           No contracts yet
         </p>
         <ListRows v-else v-slot="{ item }" :items="rows" row-key="id">
           <ListRow>
-            <ListCell
-              class="min-w-0 text-base leading-tighter tabular-nums text-ink-gray-6"
-            >
+            <ListCell class="min-w-0 text-base leading-tighter text-ink-gray-6">
               <span class="truncate">{{
                 formatContractDate(item.startDate)
               }}</span>
             </ListCell>
-            <ListCell
-              class="min-w-0 text-base leading-tighter tabular-nums text-ink-gray-6"
-            >
+            <ListCell class="min-w-0 text-base leading-tighter text-ink-gray-6">
               <span class="truncate">{{
                 formatContractDate(item.endDate)
               }}</span>
             </ListCell>
             <ListCell
-              class="min-w-0 justify-end text-base leading-tighter tabular-nums text-ink-gray-6"
+              class="min-w-0 justify-end text-base leading-tighter text-ink-gray-6"
             >
               <span class="truncate">{{ item.hoursBought }}</span>
             </ListCell>
             <ListCell
               v-for="key in TRACKED_HOURS"
               :key="key"
-              class="min-w-0 justify-end text-base leading-tighter tabular-nums text-ink-gray-6"
+              class="min-w-0 justify-end text-base leading-tighter text-ink-gray-6"
             >
               <span v-if="item[key] !== null" class="truncate">{{
                 item[key]
@@ -197,19 +201,15 @@ function remove(row: ContractRow) {
                 </span>
               </Tooltip>
             </ListCell>
-            <ListCell
-              class="min-w-0 text-base leading-tighter tabular-nums text-ink-gray-6"
-            >
+            <ListCell class="min-w-0 text-base leading-tighter text-ink-gray-6">
               <span class="truncate">{{ item.salesOrder }}</span>
             </ListCell>
-            <ListCell
-              class="min-w-0 text-base leading-tighter tabular-nums text-ink-gray-6"
-            >
+            <ListCell class="min-w-0 text-base leading-tighter text-ink-gray-6">
               <span class="truncate">{{ item.salesInvoice }}</span>
             </ListCell>
-            <ListCell class="justify-end">
+            <ListCell v-if="canEdit" class="justify-end">
               <RowActions
-                :label="`Contract actions for ${formatContractDate(item.startDate)} to ${formatContractDate(item.endDate)}`"
+                label="Contract actions"
                 @edit="editing = item"
                 @delete="remove(item)"
               />

@@ -29,13 +29,13 @@ const options = FEEDBACK_VIEWS.map((option) => ({
           icon-right="lucide-chevron-down"
           :aria-label="`View: ${label}`"
         >
-          <span class="text-lg-semibold text-ink-gray-8">{{ label }}</span>
+          <span class="text-2xl-semibold text-ink-gray-7">{{ label }}</span>
         </Button>
       </Dropdown>
       <InfoHoverCard v-if="view === 'client'" :help="FEEDBACK_HELP.client" />
     </div>
     <Button variant="solid" :href="SCHEDULE_FEEDBACK_URL">
-      <span class="text-sm-medium leading-tighter">Schedule feedback</span>
+      <span class="text-sm-medium leading-tighter">Schedule Feedback</span>
     </Button>
   </div>
 </template>

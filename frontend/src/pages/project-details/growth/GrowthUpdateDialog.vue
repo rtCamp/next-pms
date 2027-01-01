@@ -101,7 +101,7 @@ async function submit() {
     :padding-top="120"
     :dismissible="!saving"
   >
-    <form class="space-y-4" novalidate @submit.prevent="submit">
+    <form class="-mt-2 space-y-4" novalidate @submit.prevent="submit">
       <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- frappe-ui's Select renders a <label> from `label` -->
       <Select
         v-model="form.status"
@@ -126,7 +126,7 @@ async function submit() {
       <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- frappe-ui's Select renders a <label> from `label` -->
       <Select
         v-model="form.client_priority"
-        label="Priority for client"
+        label="Priority for Client"
         size="md"
         variant="outline"
         :options="PRIORITY_OPTIONS"
