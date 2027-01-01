@@ -305,23 +305,13 @@ test.describe("Manager: Dashboards", () => {
     await expect(dashboard.heading("Notifications")).toBeVisible();
     await expect(dashboard.notification(title)).toHaveCount(0);
     await expect(dashboard.notification(stays.title)).toBeVisible();
-    // The tray lists the same unread notifications as the card.
-    const targets = (links) =>
-      links.evaluateAll((els) => els.map((el) => el.getAttribute("href")));
-    const unread = await targets(
-      dashboard.section("Notifications").getByRole("link"),
-    );
-    expect(unread.length).toBeGreaterThan(0);
+    // See all opens the tray, whose Unread tab holds the one still unread.
     await dashboard.seeAll.click();
     await expect(dashboard.tray).toBeVisible();
+    await dashboard.tray.getByRole("radio", { name: /Unread/ }).click();
     await expect(
-      dashboard.tray.getByRole("link", {
-        name: new RegExp(`^${stays.title}`),
-      }),
+      dashboard.tray.getByRole("link", { name: new RegExp(stays.title) }),
     ).toBeVisible();
-    await expect
-      .poll(() => targets(dashboard.tray.getByRole("link")))
-      .toEqual(unread);
   });
 
   test("TC364: Previous range, Today and Next range move the calendar by 14 days, and the date picker jumps to the chosen week", async () => {

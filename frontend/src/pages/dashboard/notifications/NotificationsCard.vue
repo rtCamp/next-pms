@@ -1,23 +1,28 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { Button } from "frappe-ui";
+import { Button, dayjs } from "frappe-ui";
 import {
   notificationIcon,
+  notificationTimeLabel,
   type NotificationEntry,
 } from "@/components/NotificationTray";
 import { useNotifications } from "@/composables/useNotifications";
 
 defineOptions({ inheritAttrs: false });
 
-const { notifications, loading, trayOpen, markAsViewed, openNotification } =
-  useNotifications();
+const {
+  recentUnread: unread,
+  recentUnreadLoading: loading,
+  trayOpen,
+  markAsViewed,
+  openNotification,
+} = useNotifications();
 
-const unread = computed(() => notifications.value.filter((n) => !n.read));
+const now = dayjs().format();
 
 // A modified or middle click opens the link elsewhere and only marks it viewed.
 function onClick(event: MouseEvent, notification: NotificationEntry) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
-    markAsViewed(notification.id);
+    markAsViewed([notification.id]);
     return;
   }
   event.preventDefault();
@@ -31,7 +36,7 @@ function onClick(event: MouseEvent, notification: NotificationEntry) {
     <Button variant="ghost" label="See all" @click="trayOpen = true" />
   </div>
   <p
-    v-if="!loading && !notifications.length"
+    v-if="!loading && !unread.length"
     class="py-10 text-center text-base text-ink-gray-4"
   >
     No notifications yet.
@@ -59,11 +64,11 @@ function onClick(event: MouseEvent, notification: NotificationEntry) {
               {{ item.title }}
             </span>
             <span class="shrink-0 text-xs text-ink-gray-5">
-              {{ item.timeLabel }}
+              {{ notificationTimeLabel(item.createdAt, now) }}
             </span>
           </span>
           <span class="text-p-sm text-ink-gray-6">
-            {{ item.message.map((segment) => segment.text).join("") }}
+            {{ item.text }}
           </span>
         </span>
       </a>

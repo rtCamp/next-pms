@@ -27,7 +27,7 @@ export class NavigationPage {
 
     this.searchInput = page.getByPlaceholder("Search or type a command");
     this.searchResults = page.getByRole("option");
-    this.noSearchResults = page.getByText("No results found.", { exact: true });
+    this.noSearchResults = page.getByText(/^No results( for ".*")?$/);
 
     this.tray = page.getByRole("dialog", { name: "Notifications" });
     this.trayItems = this.tray.getByRole("link");
