@@ -158,7 +158,7 @@ export class TimesheetTabPage {
   }
 
   // --------------------------------------
-  // Add time and Add time-off dialogs
+  // Add time and Add time off dialogs
   // --------------------------------------
 
   /** Picks a value in one of a dialog's comboboxes by its placeholder. */

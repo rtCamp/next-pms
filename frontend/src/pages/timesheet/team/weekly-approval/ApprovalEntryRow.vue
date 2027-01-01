@@ -77,7 +77,7 @@ watch(description, () => (descriptionError.value = ""));
 
 <template>
   <div
-    class="group flex gap-3 border-b border-outline-gray-1 px-3.5 py-4 last:border-b-0"
+    class="group flex gap-3 border-b border-outline-gray-1 px-4 py-4 last:border-b-0"
   >
     <TaskStatus :status="entry.taskStatus" />
     <div class="min-w-0 flex-1 space-y-1">
@@ -114,7 +114,7 @@ watch(description, () => (descriptionError.value = ""));
       </div>
       <template v-else>
         <RichText
-          class="prose-sm mt-3 text-ink-gray-7"
+          class="pt-2 text-p-sm text-ink-gray-7"
           :content="entry.description"
         />
         <RejectionReason

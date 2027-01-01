@@ -4,11 +4,13 @@ import { TASK_STATUSES } from "@/components/TaskStatus";
 import TaskCard from "./TaskCard.vue";
 import TaskRow from "./TaskRow.vue";
 import { CARD, LOCKED, WEEK, WITH_STATUSES } from "./TaskRow.fixtures";
+import { inGrid } from "./gridStory";
 
 const meta = {
   title: "Components/Timesheet/TaskRow",
   component: TaskRow,
   tags: ["autodocs"],
+  decorators: [inGrid],
   parameters: { layout: "padded" },
   args: {
     label: "UI Responsiveness Testing",

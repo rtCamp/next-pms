@@ -32,7 +32,7 @@ test.describe("Employee: Submit a week for approval", () => {
     jsonDir,
   }) => {
     allure.story("Timesheet");
-    // Five seeded days, a slow submit and a status poll need more than the default.
+    // Five full seeded days, a slow submit and a status poll need more than the default.
     test.setTimeout(scaleTimeout(80000));
     const data = (await readJSONFile(path.join(jsonDir, "TC220.json")))[
       "TC220"
@@ -63,7 +63,7 @@ test.describe("Employee: Submit a week for approval", () => {
         {
           task: data.payloadDeleteTask.taskID,
           description: "<p>TC220 - time to send for approval</p>",
-          hours: "1",
+          hours: "8",
           date: dateInWeek(3, day),
           employee: process.env.EMP_ID,
         },
@@ -133,6 +133,99 @@ test.describe("Employee: Submit a week for approval", () => {
       await updateDocument("Project", project, {
         custom_engineering_manager: "",
       });
+    }
+  });
+
+  test("TC425: A week short of its expected hours shows the shortfall and can still be submitted", async ({
+    jsonDir,
+  }) => {
+    allure.story("Timesheet");
+    // A slow submit and a status poll need more than the default.
+    test.setTimeout(scaleTimeout(80000));
+    const data = (await readJSONFile(path.join(jsonDir, "TC425.json")))[
+      "TC425"
+    ];
+    const project = await findProjectId(data.payloadCreateProject);
+    const label = weekLabel(5);
+
+    const booked = () =>
+      getDocList(
+        "Timesheet",
+        [
+          ["employee", "=", process.env.EMP_ID],
+          ["parent_project", "=", project],
+        ],
+        { fields: ["name", "docstatus"] },
+      );
+    const clear = async () => {
+      for (const { name, docstatus } of await booked()) {
+        if (docstatus === 1) await cancelDocument("Timesheet", name);
+        await deleteDocument("Timesheet", name);
+      }
+    };
+    await clear();
+    await createTimesheet(
+      {
+        task: data.payloadDeleteTask.taskID,
+        description: "<p>TC425 - one hour of a full week</p>",
+        hours: "1",
+        date: dateInWeek(5, "Mon"),
+        employee: process.env.EMP_ID,
+      },
+      "admin",
+    );
+
+    try {
+      await weeks.goto();
+      // The page loads four weeks at a time; the filter brings this one up.
+      await weeks.filterByDate(dateInWeek(5, "Mon"), dateInWeek(5, "Sun"));
+      await weeks.expandWeek(label);
+      await weeks.submitButton(label).click();
+      await weeks.submitDialog.waitFor();
+
+      // The shortfall is a note under the week, not a blocking alert.
+      // A spinner can also be a status while the approvers load, so match the note's text.
+      await expect(
+        weeks.submitDialog
+          .getByRole("status")
+          .filter({ hasText: /\d+:\d+ short of \d+:\d+/ }),
+      ).toBeVisible();
+      await expect(weeks.submitDialog.getByRole("alert")).toHaveCount(0);
+      const sendTo = weeks.submitDialog.getByRole("combobox", {
+        name: "Send to (required)",
+      });
+      await expect(sendTo).toHaveValue(process.env.REP_MAN_NAME);
+      const submit = weeks.submitDialog.getByRole("button", {
+        name: "Submit",
+        exact: true,
+      });
+      await expect(submit).toBeEnabled();
+
+      // The call can take over ten seconds on a busy site; the dialog closes after it.
+      const submitted = weeks.page.waitForResponse(
+        (res) =>
+          res.url().includes("timesheet.submit_for_approval") &&
+          res.request().method() === "POST",
+        { timeout: scaleTimeout(45000) },
+      );
+      await submit.click();
+      expect((await submitted).ok()).toBe(true);
+      await expect(weeks.submitDialog).toBeHidden({
+        timeout: scaleTimeout(15000),
+      });
+
+      // The grid only follows the server through a realtime event, so read a fresh load.
+      await expect
+        .poll(
+          async () => {
+            await weeks.reload(label);
+            return weeks.weekStatus(label);
+          },
+          { timeout: scaleTimeout(60000), intervals: [3000] },
+        )
+        .toBe("Approval pending");
+    } finally {
+      await clear();
     }
   });
 });

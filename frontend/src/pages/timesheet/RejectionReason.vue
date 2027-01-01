@@ -8,7 +8,7 @@ defineProps<{ reason: string }>();
     role="alert"
     class="flex flex-col gap-2 rounded-5 border border-outline-red-3 p-2"
   >
-    <p class="text-xs-bold text-ink-red-7">Rejection reason</p>
-    <p class="text-xs text-ink-red-6">{{ reason }}</p>
+    <p class="text-xs-semibold text-ink-red-7">Rejection reason</p>
+    <p class="text-p-xs text-ink-red-6">{{ reason }}</p>
   </div>
 </template>
