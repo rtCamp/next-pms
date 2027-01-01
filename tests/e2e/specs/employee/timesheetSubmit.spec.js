@@ -74,7 +74,7 @@ test.describe("Employee: Submit a week for approval", () => {
     // The manager is EMP's reporting manager and this project's manager; the reviewer is
     // only its engineering manager.
     await updateDocument("Project", project, {
-      custom_engineering_manager: reviewer.user.email,
+      custom_engineering_manager: reviewer.user.name,
     });
 
     try {
