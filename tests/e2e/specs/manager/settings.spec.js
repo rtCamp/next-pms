@@ -36,19 +36,19 @@ const systemWeeks = async () =>
 /** A personal number of weeks that differs from the system's. */
 const otherWeeks = (system) => (system === 2 ? 3 : 2);
 
-const personalDoc = (email) => getDocument("PMS User Setting", email);
+const personalDoc = (userId) => getDocument("PMS User Setting", userId);
 /** The user's personal settings as a case needs them; the app creates the document on first use. */
-const setPersonal = async (email, values) => {
+const setPersonal = async (userId, values) => {
   const [existing] = await getDocList("PMS User Setting", [
-    ["name", "=", email],
+    ["name", "=", userId],
   ]);
-  if (existing) await updateDocument("PMS User Setting", email, values);
-  else await createDocument("PMS User Setting", { user: email, ...values });
+  if (existing) await updateDocument("PMS User Setting", userId, values);
+  else await createDocument("PMS User Setting", { user: userId, ...values });
 };
 
 test.describe("Settings: personal and system configuration", () => {
   let data;
-  let email;
+  let userId;
   /** @type {import('@playwright/test').BrowserContext} */ let context;
   /** @type {import('@playwright/test').Page} */ let page;
   /** @type {SettingsPage} */ let settings;
@@ -56,7 +56,7 @@ test.describe("Settings: personal and system configuration", () => {
   test.beforeAll(async ({ jsonDir }) => {
     data = (await readJSONFile(path.join(jsonDir, `${FIXTURE}.json`)))[FIXTURE];
     const { user } = data.employees.SetAdmin;
-    email = user.email;
+    userId = user.name;
     await storeStorageState(user, false, AUTH);
   });
 
@@ -88,7 +88,7 @@ test.describe("Settings: personal and system configuration", () => {
     allure.story("Settings");
     const system = await systemWeeks();
     const own = otherWeeks(system);
-    await setPersonal(email, {
+    await setPersonal(userId, {
       use_system_auto_expand_weeks: 1,
       auto_expand_weeks_by_default: own,
     });
@@ -107,7 +107,7 @@ test.describe("Settings: personal and system configuration", () => {
     allure.story("Settings");
     const system = await systemWeeks();
     const own = otherWeeks(system);
-    await setPersonal(email, {
+    await setPersonal(userId, {
       use_system_auto_expand_weeks: 1,
       auto_expand_weeks_by_default: 0,
     });
@@ -118,7 +118,7 @@ test.describe("Settings: personal and system configuration", () => {
     await settings.save();
     await expect(settings.toast(SAVED)).toBeVisible();
 
-    const saved = await personalDoc(email);
+    const saved = await personalDoc(userId);
     expect(saved.auto_expand_weeks_by_default).toBe(own);
     expect(saved.use_system_auto_expand_weeks).toBe(0);
 
@@ -134,7 +134,7 @@ test.describe("Settings: personal and system configuration", () => {
     allure.story("Settings");
     const system = await systemWeeks();
     const own = otherWeeks(system);
-    await setPersonal(email, {
+    await setPersonal(userId, {
       use_system_auto_expand_weeks: 0,
       auto_expand_weeks_by_default: own,
     });
