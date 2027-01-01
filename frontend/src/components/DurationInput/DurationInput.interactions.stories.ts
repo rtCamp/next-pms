@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import DurationInput from "./DurationInput.vue";
 import visual from "./DurationInput.stories";
 
@@ -96,6 +96,32 @@ export const Slider: Story = {
       expect(canvas.getByText("30m over")).toBeInTheDocument();
     });
     await expect(slider).toHaveAttribute("aria-valuetext", "4h 30m");
+  },
+};
+
+export const SmoothDragReportsPressBeforeCommit: Story = {
+  args: { snap: "smooth", modelValue: 1, onDragging: fn() },
+  play: async ({ canvasElement, args }) => {
+    const thumb = within(canvasElement).getByRole("slider");
+    const { x, y, width, height } = thumb.getBoundingClientRect();
+    const pointer = (buttons: number) => ({
+      bubbles: true,
+      pointerId: 1,
+      pointerType: "mouse",
+      isPrimary: true,
+      button: 0,
+      buttons,
+      clientX: x + width / 2,
+      clientY: y + height / 2,
+    });
+
+    thumb.dispatchEvent(new PointerEvent("pointerdown", pointer(1)));
+    await expect(args.onDragging).toHaveBeenLastCalledWith(true);
+    await expect(args["onUpdate:modelValue"]).not.toHaveBeenCalled();
+
+    thumb.dispatchEvent(new PointerEvent("pointerup", pointer(0)));
+    await expect(args.onDragging).toHaveBeenLastCalledWith(false);
+    await expect(args.onDragging).toHaveBeenCalledTimes(2);
   },
 };
 

@@ -26,7 +26,11 @@ const props = withDefaults(defineProps<DurationInputProps>(), {
   variant: "subtle",
 });
 
-const emit = defineEmits<{ "update:modelValue": [value: number] }>();
+const emit = defineEmits<{
+  "update:modelValue": [value: number];
+  /** The slider was pressed or released. */
+  dragging: [dragging: boolean];
+}>();
 
 const generatedId = useId();
 const inputId = computed(() => props.id ?? generatedId);
@@ -99,7 +103,9 @@ function onSliderChange(values: number[] | undefined) {
 }
 
 function startDrag() {
-  if (!props.disabled) isDragging.value = true;
+  if (props.disabled || isDragging.value) return;
+  isDragging.value = true;
+  emit("dragging", true);
 }
 
 // reka-ui's `valueCommit` only fires when the value changed, so a press without
@@ -112,6 +118,7 @@ function endDrag() {
     setModel(hours);
   }
   isDragging.value = false;
+  emit("dragging", false);
 }
 
 function onFocus(event: FocusEvent) {

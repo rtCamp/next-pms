@@ -92,6 +92,7 @@ const collapsedEntryNames = ref<string[]>([]);
 let interactiveModeInitialized = false;
 const stayEngaged = ref(false);
 const resizeActive = ref(false);
+const durationDragging = ref(false);
 const submitError = ref<string | null>(null);
 const errors = reactive<TimeEntryFormErrors>({});
 let proceedAfterSave: (() => void) | null = null;
@@ -154,9 +155,13 @@ const editUnchanged = computed(() => {
   );
 });
 
+// A smooth duration drag changes the form only on release, so the press engages.
 const baseEngaged = computed(
   () =>
-    mode.value !== "default" || hasUnsavedChanges.value || resizeActive.value,
+    mode.value !== "default" ||
+    hasUnsavedChanges.value ||
+    resizeActive.value ||
+    durationDragging.value,
 );
 watch(baseEngaged, (engaged) => {
   if (engaged) stayEngaged.value = true;
@@ -464,6 +469,7 @@ const entryViews = computed(() => displayEntries.value.map(toEntryView));
           :submit-error="submitError"
           @save="submit"
           @comment-pointerdown="onCommentPointerdown"
+          @duration-dragging="durationDragging = $event"
         >
           <Button
             variant="subtle"
@@ -512,6 +518,7 @@ const entryViews = computed(() => displayEntries.value.map(toEntryView));
         :submit-error="submitError"
         @save="submit"
         @comment-pointerdown="onCommentPointerdown"
+        @duration-dragging="durationDragging = $event"
       />
       <div v-else class="flex w-full justify-between gap-2">
         <Button

@@ -36,6 +36,8 @@ const emit = defineEmits<{
   save: [];
   /** A pointer went down in the comment, e.g. on its resize handle. */
   commentPointerdown: [event: PointerEvent];
+  /** The duration slider was pressed or released. */
+  durationDragging: [dragging: boolean];
 }>();
 
 defineSlots<{
@@ -74,6 +76,7 @@ function onCommentKeydown(event: KeyboardEvent) {
       :max-duration="maxDuration"
       :disabled="mutating"
       :error="errors.duration"
+      @dragging="emit('durationDragging', $event)"
     />
     <div v-if="mode === 'edit'" class="flex w-full flex-col gap-1.5">
       <FormLabel label="Edit date" size="sm" required />
