@@ -101,6 +101,11 @@ def get_columns(meta):
             "fieldtype": "Float",
         },
         {
+            "fieldname": "tentative_hours",
+            "label": _("Tentative Hours"),
+            "fieldtype": "Float",
+        },
+        {
             "fieldname": "available_hours",
             "label": _("Available Hours"),
             "fieldtype": "Float",
@@ -140,6 +145,7 @@ def get_resource_allocation_fields():
         "project_name",
         "customer",
         "is_billable",
+        "status",
         "note",
         "total_allocated_hours",
     ]
@@ -315,6 +321,12 @@ def calculate_hours_and_revenue(employees, resource_allocations, start_date, end
         holidays = leaves_holidays["holidays"]
         leaves = leaves_holidays["leaves"]
 
+        # Tentative work is not booked yet, so its hours stay in Available Hours
+        tentative_billable_allocations = [
+            resource for resource in employee_allocations if resource.is_billable and resource.status == "Tentative"
+        ]
+        employee_allocations = [resource for resource in employee_allocations if resource.status != "Tentative"]
+
         billable_allocations = [resource for resource in employee_allocations if resource.is_billable]
         non_billable_allocations = [resource for resource in employee_allocations if not resource.is_billable]
         employee_free_hours = calculate_employee_available_hours(
@@ -337,6 +349,9 @@ def calculate_hours_and_revenue(employees, resource_allocations, start_date, end
         )
 
         employee["booked_hous"] = employee_billable_hours
+        employee["tentative_hours"] = calculate_employee_hours(
+            daily_hours, start_date, end_date, tentative_billable_allocations, holidays, leaves
+        )
         employee["available_hours"] = employee_free_hours + employee_non_billable_hours
         employee["booked_revenue"] = calculate_revenue_batch(
             employee.employee,
