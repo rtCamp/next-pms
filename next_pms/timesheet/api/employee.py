@@ -96,14 +96,13 @@ def get_user_from_employee(employee: str):
 def get_employee_working_hours(employee: str | None = None) -> dict:
     """returns the working hours and working frequency for the given employee or current user's employee if employee is not provided.
 
-    Falls back in order:
-      1. Employee.custom_working_hours + Employee.custom_work_schedule
-      2. HR Settings.standard_working_hours (if custom_working_hours is unset)
-      3. 8 hours / "Per Day" (if both above are unset)
+    The endpoint only. Code that calculates for an employee calls `read_employee_working_hours`:
+    the fallback to the current user below would give it the wrong person's hours.
 
     Args:
         employee (str | None): Employee document name (e.g. "HR-EMP-00001").
-            If None or not provided, resolves to the current user's linked Employee.
+            If None, not provided or outside `get_employee_detail_scope`, resolves to the
+            current user's linked Employee.
             Returns {"working_hour": 0, "working_frequency": "Per Day"} if no
             employee can be resolved.
 
@@ -120,6 +119,18 @@ def get_employee_working_hours(employee: str | None = None) -> dict:
     if not employee or not get_employee_detail_scope().allows(employee):
         employee = get_employee_from_user()
 
+    return read_employee_working_hours(employee)
+
+
+def read_employee_working_hours(employee: str | None) -> dict:
+    """The employee's own working hours, whoever the session user is. Not whitelisted: callers
+    decide who may see the result.
+
+    Falls back in order:
+      1. Employee.custom_working_hours + Employee.custom_work_schedule
+      2. HR Settings.standard_working_hours (if custom_working_hours is unset)
+      3. 8 hours / "Per Day" (if both above are unset)
+    """
     if not employee:
         return _empty_working_hours()
 
@@ -141,7 +152,7 @@ def get_employee_working_hours(employee: str | None = None) -> dict:
 
 
 def get_employee_daily_working_norm(employee: str) -> int:
-    working_details = get_employee_working_hours(employee)
+    working_details = read_employee_working_hours(employee)
     if working_details.get("working_frequency") != "Per Day":
         return working_details.get("working_hour") / 5
     return working_details.get("working_hour")

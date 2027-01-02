@@ -21,7 +21,7 @@ from next_pms.timesheet.utils.constant import (
 from .employee import (
     get_employee_daily_working_norm,
     get_employee_from_user,
-    get_employee_working_hours,
+    read_employee_working_hours,
     validate_current_employee,
 )
 from .project import check_project_access
@@ -307,7 +307,7 @@ def build_timesheet_data(
             )
         return data, has_more
 
-    hour_detail = get_employee_working_hours(employee)
+    hour_detail = read_employee_working_hours(employee)
     res = {**hour_detail}
 
     if not employee and frappe.session.user == "Administrator":
@@ -749,9 +749,9 @@ def get_timesheet_state(employee: str, start_date: str, end_date: str):
 @validate_current_employee(ptype="write")
 def get_remaining_hour_for_employee(employee: str, date: str):
     """Return the daily working-hour norm and the remaining available hours for the given employee on the given date."""
-    from .employee import get_employee_working_hours
+    from .employee import read_employee_working_hours
 
-    working_hours = get_employee_working_hours(employee)
+    working_hours = read_employee_working_hours(employee)
     if not working_hours.get("working_frequency") == "Per Day":
         working_hours.update({"working_hour": working_hours.get("working_hour") / 5})
 

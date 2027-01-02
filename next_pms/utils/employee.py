@@ -59,9 +59,9 @@ def get_employee_salary(
 
 
 def get_employee_monthly_working_hours(employee: str):
-    from next_pms.timesheet.api.employee import get_employee_working_hours
+    from next_pms.timesheet.api.employee import read_employee_working_hours
 
-    work_info = get_employee_working_hours(employee)
+    work_info = read_employee_working_hours(employee)
     return get_monthly_working_hours(work_info.get("working_hour"), work_info.get("working_frequency"))
 
 

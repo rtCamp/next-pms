@@ -28,7 +28,7 @@ from next_pms.resource_management.api.utils.query import (
 from next_pms.timesheet.api import filter_employees
 from next_pms.timesheet.api.employee import (
     apply_working_hours_fallback,
-    get_employee_working_hours,
+    read_employee_working_hours,
 )
 
 
@@ -600,7 +600,7 @@ def _get_resource_management_team_view_data(
     for employee in employees:
         employee_resource_allocation = resource_allocation_map.get(employee.name, [])
 
-        working_hours = get_employee_working_hours(employee.name)
+        working_hours = read_employee_working_hours(employee.name)
 
         # convert working hours in date format to hours per day
         daily_working_hours = (
