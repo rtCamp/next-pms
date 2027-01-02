@@ -13,11 +13,17 @@ import { useQueryPatch } from "@/composables/useQueryPatch";
 import { useSession } from "@/session";
 import { errorMessage } from "@/utils/errors";
 import { queryString } from "@/utils/query";
+import { NO_PINS } from "@/composables/useColumnLayout";
+import { parseWidths, serializeWidths } from "@/components/ListTable";
 import {
   COLUMN_ORDER_PARAM,
+  COLUMN_WIDTHS_PARAM,
+  DEFAULT_PINNED_COLUMNS,
   FILTER_PARAM_KEYS,
   PINNED_COLUMNS_PARAM,
+  PROJECT_LIST_COLUMNS,
 } from "../constants";
+import { defaultCurrency } from "@/pages/projects/useProjectFilters";
 import {
   DEFAULT_COLUMN_ORDER,
   layoutParams,
@@ -48,17 +54,36 @@ type ViewDialogState =
     }
   | { mode: "edit"; view: ProjectView; layout?: ColumnLayout };
 
-/** The column layout a view saves, as the server stores it. */
+const COLUMN_KEYS: ReadonlySet<string> = new Set(
+  PROJECT_LIST_COLUMNS.map((column) => column.key),
+);
+
+/**
+ * The column layout a view saves, as the server stores it. No pins are saved as
+ * `["none"]`, since an empty list means the default pins. Widths ride in the
+ * view's filters, which the server stores as they come.
+ */
 function viewLayoutFields(layout: ColumnLayout) {
-  return { columns: layout.order, pinnedColumns: layout.pinned };
+  return {
+    columns: layout.order,
+    pinnedColumns: layout.pinned.length ? layout.pinned : [NO_PINS],
+  };
 }
 
 /** A view's saved column layout; one saved without a layout gets the default. */
 function savedLayout(view: ProjectView): ColumnLayout {
   const order = parseKeys(view.columns);
+  const rawPins = Array.isArray(view.pinnedColumns) ? view.pinnedColumns : [];
+  const pinned = rawPins.includes(NO_PINS)
+    ? []
+    : rawPins.length
+      ? parseKeys(rawPins)
+      : DEFAULT_PINNED_COLUMNS;
+  const widths = view.filters?.[COLUMN_WIDTHS_PARAM];
   return {
     order: order.length > 0 ? order : DEFAULT_COLUMN_ORDER,
-    pinned: parseKeys(view.pinnedColumns),
+    pinned,
+    widths: parseWidths(typeof widths === "string" ? widths : "", COLUMN_KEYS),
   };
 }
 
@@ -161,7 +186,8 @@ function createProjectViews() {
       if (appliedView === view.name) return;
       const hasLayout =
         COLUMN_ORDER_PARAM in route.query ||
-        PINNED_COLUMNS_PARAM in route.query;
+        PINNED_COLUMNS_PARAM in route.query ||
+        COLUMN_WIDTHS_PARAM in route.query;
       applyView(view, {
         replace: true,
         layout: appliedView !== undefined || !hasLayout,
@@ -183,19 +209,26 @@ function createProjectViews() {
   const currentLayout = computed<ColumnLayout>(() => ({
     order: columns.order.value,
     pinned: columns.pinned.value,
+    widths: columns.widths.value,
   }));
 
   /** The URL's filters, sort or column layout differ from the active view's. */
   const isDirty = computed(() => {
     const view = activeView.value;
     if (!view) return false;
-    const filtersDiffer = FILTER_PARAM_KEYS.some(
-      (key) => queryString(route.query[key]) !== savedFilterValue(view, key),
-    );
+    const filtersDiffer = FILTER_PARAM_KEYS.some((key) => {
+      const current = queryString(route.query[key]);
+      const saved = savedFilterValue(view, key);
+      // The page fills in the default currency for a view saved without one.
+      if (key === "currency" && !saved) return current !== defaultCurrency();
+      return current !== saved;
+    });
     const saved = savedLayout(view);
     const layoutDiffers =
       currentLayout.value.order.join(",") !== saved.order.join(",") ||
-      currentLayout.value.pinned.join(",") !== saved.pinned.join(",");
+      currentLayout.value.pinned.join(",") !== saved.pinned.join(",") ||
+      serializeWidths(currentLayout.value.widths) !==
+        serializeWidths(saved.widths);
     return filtersDiffer || layoutDiffers;
   });
 
@@ -244,9 +277,12 @@ function createProjectViews() {
           icon: details.icon,
           dt: "Project",
           type: state.type,
-          filters: Object.fromEntries(
-            FILTER_PARAM_KEYS.map((key) => [key, state.filters[key] || null]),
-          ),
+          filters: {
+            ...Object.fromEntries(
+              FILTER_PARAM_KEYS.map((key) => [key, state.filters[key] || null]),
+            ),
+            [COLUMN_WIDTHS_PARAM]: serializeWidths(state.layout.widths) || null,
+          },
         },
       });
       if (createViewCall.error) throw createViewCall.error;
@@ -262,7 +298,16 @@ function createProjectViews() {
           ...state.view,
           ...(state.layout ? viewLayoutFields(state.layout) : {}),
           filters: isActive
-            ? { ...state.view.filters, ...currentFilters.value }
+            ? {
+                ...state.view.filters,
+                ...currentFilters.value,
+                ...(state.layout
+                  ? {
+                      [COLUMN_WIDTHS_PARAM]:
+                        serializeWidths(state.layout.widths) || null,
+                    }
+                  : {}),
+              }
             : state.view.filters,
           label: details.label,
           icon: details.icon,

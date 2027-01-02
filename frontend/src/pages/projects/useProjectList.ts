@@ -43,7 +43,10 @@ function createProjectList() {
     const frappeFilters = buildProjectFilters(filters.value);
     return {
       view: "list",
-      search: filters.value.search || undefined,
+      search:
+        filters.value.searchOperator === "like"
+          ? filters.value.search || undefined
+          : undefined,
       filters: frappeFilters.length ? JSON.stringify(frappeFilters) : undefined,
       order_by: `${sort.value.field} ${sort.value.order}`,
       currency: filters.value.currency || undefined,

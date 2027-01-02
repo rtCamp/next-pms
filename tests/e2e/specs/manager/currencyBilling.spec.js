@@ -207,20 +207,21 @@ test.describe("Manager: Currency & Billing", () => {
     await expect(projectPage.rowOf(usd)).toBeVisible();
 
     // 5,000 rupees is the bigger number but the smaller amount; so are its 500 a week.
+    // A header click sorts ascending first, then descending.
     for (const column of ["Total budget", "Burn rate/week"]) {
-      await projectPage.clickHeader(column);
-      await expect(projectPage.columnHeader(column)).toHaveAttribute(
-        "aria-sort",
-        "descending",
-      );
-      await expect.poll(() => projectPage.projectOrder()).toEqual([usd, inr]);
-
       await projectPage.clickHeader(column);
       await expect(projectPage.columnHeader(column)).toHaveAttribute(
         "aria-sort",
         "ascending",
       );
       await expect.poll(() => projectPage.projectOrder()).toEqual([inr, usd]);
+
+      await projectPage.clickHeader(column);
+      await expect(projectPage.columnHeader(column)).toHaveAttribute(
+        "aria-sort",
+        "descending",
+      );
+      await expect.poll(() => projectPage.projectOrder()).toEqual([usd, inr]);
     }
 
     // With no currency chosen the sort is dropped, and the two columns no longer sort.
@@ -237,7 +238,7 @@ test.describe("Manager: Currency & Billing", () => {
     }
     await projectPage.sortMenuOption("Total budget").hover({ force: true });
     await expect(page.getByRole("tooltip", { name: SORT_HINT })).toBeVisible();
-    await page.keyboard.press("Escape");
+    await projectPage.closeSortMenu();
 
     // Picking a currency brings them back.
     await projectPage.chooseCurrency("USD");

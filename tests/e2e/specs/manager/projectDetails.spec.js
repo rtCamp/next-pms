@@ -213,7 +213,7 @@ test.describe("Manager: Project details", () => {
             saved.custom_engineering_manager,
           ];
         })
-        .toEqual([process.env.REP_MAN_EMAIL, engineer.user.email]);
+        .toEqual([process.env.REP_MAN_EMAIL, engineer.user.name]);
 
       const list = new ProjectsListPage(page);
       await list.open({ search: DETAIL });

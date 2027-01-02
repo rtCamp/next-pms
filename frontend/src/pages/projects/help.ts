@@ -2,6 +2,7 @@ import type { HelpTip } from "@/components/HelpPanel";
 import { BudgetBurnBar } from "@/components/BudgetBurnBar";
 import type { FieldHelp } from "@/components/InfoHoverCard";
 import RagDot from "./cells/RagDot.vue";
+import { RAG_LABELS } from "./constants";
 import type { RagStatus } from "./types";
 
 const FORECAST_COST =
@@ -14,16 +15,20 @@ export const PROJECT_LIST_HELP = {
       "The coloured dot before a project's name shows how the project is doing.",
     legend: [
       {
-        label: "Needs attention",
+        label: RAG_LABELS.red,
         component: RagDot,
         props: { status: "red" },
       },
       {
-        label: "Keep an eye on it",
+        label: RAG_LABELS.amber,
         component: RagDot,
         props: { status: "amber" },
       },
-      { label: "On track", component: RagDot, props: { status: "green" } },
+      {
+        label: RAG_LABELS.green,
+        component: RagDot,
+        props: { status: "green" },
+      },
     ],
     details: [
       "It is worked out automatically from cost and hours burn, open risks, overdue milestones, overdue invoices and customer feedback. The worst one decides the colour.",
@@ -38,7 +43,7 @@ export const PROJECT_LIST_HELP = {
     formula: "Value of billable time logged ÷ weeks since the Start date",
     details: [
       "A project less than a week old counts as one week.",
-      "Shows N/A when no billable time is logged or the project has no start date.",
+      "Shows — when no billable time is logged or the project has no start date.",
     ],
     wiki: "Projects#list-view",
   },
@@ -126,7 +131,7 @@ export const PROJECT_LIST_HELP = {
     title: "Lifetime value to date",
     summary:
       "The lifetime value entered on the project's form in Desk. It isn't calculated from invoices or time logged.",
-    details: ["Shows N/A when nobody has entered a value."],
+    details: ["Shows — when nobody has entered a value."],
     wiki: "Projects#list-view",
   },
 } satisfies Record<string, FieldHelp>;
@@ -146,9 +151,9 @@ export const CURRENCY_SORT_TOOLTIP =
   "Select a Currency first. Amounts in different currencies can't be compared.";
 
 export const PROJECT_HEALTH_TOOLTIP: Record<RagStatus, string> = {
-  red: "Project health: needs attention",
-  amber: "Project health: keep an eye on it",
-  green: "Project health: on track",
+  red: `Health: ${RAG_LABELS.red}`,
+  amber: `Health: ${RAG_LABELS.amber}`,
+  green: `Health: ${RAG_LABELS.green}`,
 };
 
 export const KANBAN_CARD_TOOLTIP = {
@@ -185,9 +190,9 @@ export const PROJECTS_TIPS: HelpTip[] = [
   {
     id: "sort-list",
     title: "Sort the list",
-    body: "Change the order of the projects in List view. Selecting a column name sorts by it too.",
+    body: "Change the order of the projects in List view. Selecting a column name sorts by it too, and right-clicking it offers both orders.",
     steps: [
-      "Select Sort in the toolbar.",
+      "Select ⋯ at the end of the toolbar, then Sort.",
       "Select a field, such as Start date. Select it again to reverse the order.",
     ],
     wiki: "Projects#view-switcher-and-toolbar",
@@ -198,8 +203,8 @@ export const PROJECTS_TIPS: HelpTip[] = [
     title: "Add a column",
     body: "Show a hidden column, such as Project type, at the end of the table.",
     steps: [
-      "In List view, select Columns in the toolbar.",
-      "Select Add Column and pick a column from the list.",
+      "In List view, select ⋯ at the end of the toolbar, then Columns.",
+      "Select a column without a tick, such as Project type.",
     ],
     wiki: "Projects#customise-columns",
     motion: () => import("@/assets/motions/add-column?motion"),
@@ -207,10 +212,10 @@ export const PROJECTS_TIPS: HelpTip[] = [
   {
     id: "remove-column",
     title: "Remove a column",
-    body: "Hide a column you don't need. Reset to Default in Columns brings back the default columns.",
+    body: "Hide a column you don't need. Reset columns in Columns brings back the default columns.",
     steps: [
-      "In List view, select Columns in the toolbar.",
-      "Select × next to the column.",
+      "In List view, select ⋯ at the end of the toolbar, then Columns.",
+      "Select a ticked column. You can also right-click a column name and select Hide column.",
     ],
     wiki: "Projects#customise-columns",
     motion: () => import("@/assets/motions/remove-column?motion"),
@@ -218,21 +223,18 @@ export const PROJECTS_TIPS: HelpTip[] = [
   {
     id: "reorder-columns",
     title: "Move a column",
-    body: "Change the order of the columns in List view. You can also drag a column header sideways in the table.",
-    steps: [
-      "In List view, select Columns in the toolbar.",
-      "Drag a column by its handle to a new place in the list.",
-    ],
+    body: "Change the order of the columns in List view. You can also drag a column header sideways, or drag a column by its handle in Columns.",
+    steps: ["Right-click a column name.", "Select Move left or Move right."],
     wiki: "Projects#customise-columns",
     motion: () => import("@/assets/motions/reorder-columns?motion"),
   },
   {
     id: "pin-column",
     title: "Pin a column",
-    body: "Pinned columns stay at the left of the table as you scroll sideways. You can pin up to 3, also from the arrow beside a column name.",
+    body: "Pinned columns stay at the left of the table as you scroll sideways. You can pin up to 3.",
     steps: [
-      "In List view, select Columns in the toolbar.",
-      "Select the pin next to a column. Select it again to unpin it.",
+      "Right-click a column name.",
+      "Select Pin column. Select Unpin column to undo it.",
     ],
     wiki: "Projects#customise-columns",
     motion: () => import("@/assets/motions/pin-column?motion"),

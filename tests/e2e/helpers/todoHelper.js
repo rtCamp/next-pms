@@ -167,5 +167,8 @@ export const linkedTodoNames = async (doctype, name) =>
     ({ todo }) => todo,
   );
 
+/** By email: Frappe names a new user with a random ID, so the email may not be its name. */
 export const fullNameOf = async (email) =>
-  (await getDocument("User", email)).full_name;
+  (
+    await getDocList("User", [["email", "=", email]], { fields: ["full_name"] })
+  )[0]?.full_name;
